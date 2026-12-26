@@ -1,0 +1,55 @@
+[
+  {
+    "id": "services",
+    "key": [
+      ["services", "service", "offer", "do you do", "help with"],
+      ["what", "offer", "list", "which", "you"]
+    ],
+    "reply": "SERVICES"
+  },
+  {
+    "id": "websites",
+    "key": [
+      ["website", "websites", "site", "web app", "nextjs"],
+      ["build", "make", "need", "want", "create", "redesign"]
+    ],
+    "reply": "WEBSITES"
+  },
+  {
+    "id": "price",
+    "key": [
+      ["price", "cost", "how much", "charge", "quote", "budget"],
+      ["website", "site", "app", "project", "branding", "logo"]
+    ],
+    "reply": "PRICE"
+  },
+  {
+    "id": "book",
+    "key": [
+      ["book", "schedule", "arrange", "set up"],
+      ["meeting", "call", "session", "appointment", "chat"]
+    ],
+    "reply": "BOOK -> form"
+  },
+  {
+    "id": "contact",
+    "key": [
+      ["contact", "reach", "email", "get in touch", "talk to"],
+      ["you", "safi", "someone", "team"]
+    ],
+    "reply": "CONTACT -> form"
+  },
+  {
+    "id": "crm",
+    "key": ["private crm", ["what", "about", "tell me", "built", "project"]],
+    "reply": "PRIVATE CRM"
+  },
+  {
+    "id": "coolify",
+    "key": [
+      ["coolify", "hetzner"],
+      ["vercel", "move", "price", "cost", "cheaper", "blog", "post"]
+    ],
+    "reply": "COOLIFY POST"
+  }
+]
