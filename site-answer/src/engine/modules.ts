@@ -1,0 +1,248 @@
+import type { ProjectIndex, Line } from './project-index'
+import { rankEntries, scoreAction, type Scored } from './score'
+import type { Action, ActionReply, ActionState, Choice, Command, Entry, Field, Messages, Reply, SmallTalk, State } from './types'
+import { stem, words } from './understand'
+
+/** What a module proposes. The arbiter chooses one. */
+export type Proposal = Omit<Reply, 'state'> & { state: State }
+
+export type Turn = { text: string; line: Line; state: State; index: ProjectIndex; command?: Command }
+
+const say = (key: keyof Messages, turn: Turn) => ({
+  text: turn.index.settings.messages[key],
+  sourceId: `settings:${key}`,
+})
+
+const entryChoice = (entry: Entry): Choice => ({ id: entry.id, label: entry.title })
+
+const choicesFor = (ids: string[], index: ProjectIndex): Choice[] =>
+  ids.flatMap((id) => index.entries.get(id)?.entry ?? []).map(entryChoice)
+
+export function offer(id: string | undefined, index: ProjectIndex): Choice | undefined {
+  const action = id ? index.actions.get(id)?.action : undefined
+  return action && { id: action.id, label: action.name }
+}
+
+/** The entry's own next questions, or others on the same topic. */
+function suggestionsFor(entry: Entry, index: ProjectIndex): Choice[] {
+  if (entry.suggestions?.length) return choicesFor(entry.suggestions, index).slice(0, 3)
+  if (!entry.topic) return []
+  const same: Choice[] = []
+  for (const { entry: other } of index.entries.values()) {
+    if (other.topic === entry.topic && other.id !== entry.id) same.push(entryChoice(other))
+    if (same.length === 3) break
+  }
+  return same
+}
+
+export function answerWith(entry: Entry, score: number, turn: Turn): Proposal {
+  return {
+    outcome: 'answered',
+    text: entry.answer,
+    link: entry.link,
+    suggestions: suggestionsFor(entry, turn.index),
+    offerAction: offer(entry.action, turn.index),
+    sourceId: `entry:${entry.id}`,
+    score,
+    state: { ...turn.state, lastEntry: entry.id },
+  }
+}
+
+// Actions
+
+const EMAIL = /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[a-z]{2,}$/i
+
+/** The value to keep, or which message explains what is wrong. */
+export function checkField(field: Field, text: string): { value: string } | { error: keyof Messages } {
+  const value = text.trim()
+  if (!value || (!field.required && /^(skip|none|no)$/i.test(value))) {
+    return field.required ? { error: 'required' } : { value: '' }
+  }
+  if (field.type === 'email') return EMAIL.test(value) ? { value } : { error: 'invalidEmail' }
+  if (field.type === 'phone') {
+    const digits = value.replace(/\D/g, '').length
+    return /^[+\d\s().-]+$/.test(value) && digits >= 6 && digits <= 15 ? { value } : { error: 'invalidPhone' }
+  }
+  if (field.type === 'choice') {
+    const option = field.options?.find((o) => o.toLowerCase() === value.toLowerCase())
+    return option ? { value: option } : { error: 'invalidChoice' }
+  }
+  return { value }
+}
+
+function actionReply(action: Action, progress: ActionState, turn: Turn, error?: keyof Messages, first = false): Proposal {
+  const { step, answers } = progress
+  const state = { ...turn.state, action: progress }
+  const base = { outcome: 'action' as const, score: 1, state }
+  const field = action.fields[step]
+  if (!field) {
+    // An action with no fields has nothing to confirm.
+    if (!action.fields.length) return finish(action, progress, turn)
+    return { ...base, ...say('summary', turn), action: { id: action.id, status: 'summary', answers } }
+  }
+  const remembered = field.type === 'email' ? turn.state.email : /name/i.test(field.name) ? turn.state.name : undefined
+  const ask: ActionReply = { id: action.id, status: 'asking', field, suggested: remembered, answers }
+  if (error) ask.error = turn.index.settings.messages[error]
+  const text = first && action.intro ? `${action.intro}\n\n${field.prompt}` : field.prompt
+  return { ...base, text, sourceId: `action:${action.id}`, action: ask }
+}
+
+function finish(action: Action, progress: ActionState, turn: Turn): Proposal {
+  return {
+    outcome: 'action',
+    text: action.successText,
+    sourceId: `action:${action.id}`,
+    score: 1,
+    action: { id: action.id, status: 'confirmed', answers: progress.answers },
+    state: { ...turn.state, action: undefined },
+  }
+}
+
+export function beginAction(action: Action, turn: Turn): Proposal {
+  return actionReply(action, { id: action.id, step: 0, answers: {} }, turn, undefined, true)
+}
+
+/** Takes the answer to the current field, or handles cancel, back and confirm. */
+export function actionInProgress(turn: Turn): Proposal | undefined {
+  const progress = turn.state.action
+  const action = progress && turn.index.actions.get(progress.id)?.action
+  if (!progress || !action) return undefined
+  const typed = words(turn.text).join(' ')
+  const is = (command: Command, pattern: RegExp) => turn.command === command || (!turn.command && pattern.test(typed))
+
+  if (is('cancel', /^(cancel|stop|quit|exit|never ?mind|forget it)( it| this| that)?( please)?$/)) {
+    return {
+      outcome: 'action', ...say('cancelled', turn), score: 1,
+      action: { id: action.id, status: 'cancelled', answers: {} },
+      state: { ...turn.state, action: undefined },
+    }
+  }
+  if (is('back', /^(go )?(back|previous)$/)) {
+    return actionReply(action, { ...progress, step: Math.max(0, progress.step - 1) }, turn)
+  }
+  const field = action.fields[progress.step]
+  if (!field) {
+    if (is('confirm', /^(yes|yep|yeah|confirm|send|send it|ok|okay|correct|looks good)( please)?$/)) return finish(action, progress, turn)
+    return aside(turn, action, progress) ?? actionReply(action, progress, turn)
+  }
+  if (turn.command) return actionReply(action, progress, turn)
+
+  const checked = checkField(field, turn.text)
+  // A question in the middle is answered, and then the same field is asked again.
+  const isQuestion = /\?\s*$/.test(turn.text) || /^(what|how|why|who|when|where|do you|can you|is|are) /.test(typed)
+  if ('error' in checked || (isQuestion && field.type !== 'longtext')) {
+    const answered = aside(turn, action, progress)
+    if (answered) return answered
+  }
+  if ('error' in checked) return actionReply(action, progress, turn, checked.error)
+  const answers = { ...progress.answers, [field.name]: checked.value }
+  const state = { ...turn.state }
+  if (field.type === 'email' && checked.value) state.email = checked.value
+  if (/^(full_?)?name$/i.test(field.name) && checked.value) state.name = checked.value
+  return actionReply(action, { ...progress, step: progress.step + 1, answers }, { ...turn, state })
+}
+
+function aside(turn: Turn, action: Action, progress: ActionState): Proposal | undefined {
+  const best = rankEntries(turn.line, turn.index)[0]
+  if (!best || best.score < ANSWER) return undefined
+  const { action: again } = actionReply(action, progress, turn)
+  return { ...answerWith(best.item.entry, best.score, turn), suggestions: undefined, offerAction: undefined, action: again }
+}
+
+export function startAction(turn: Turn): Proposal | undefined {
+  const best = [...turn.index.actions.values()]
+    .map((item) => ({ item, score: scoreAction(item, turn.line, turn.index) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || (b.item.action.priority ?? 0) - (a.item.action.priority ?? 0))[0]
+  return best && { ...beginAction(best.item.action, turn), score: best.score }
+}
+
+// Small talk
+
+const FILLER = 'there all everyone again so much a lot very for your the help you safi mate sir man guys bot good and that is ok okay great cool nice i am how are doing today'
+const CORE: Record<Exclude<SmallTalk, 'aboutBot'>, string> = {
+  greeting: 'hi hii hello hey heya hiya yo howdy salam greetings morning afternoon evening',
+  thanks: 'thanks thank thankyou cheers appreciated',
+  goodbye: 'bye goodbye cya later goodnight',
+}
+const ABOUT_BOT =
+  /\b(are you|is this|is that|you are|am i (talking|speaking|chatting) (to|with)) (just )?(a |an )?(real|human|bot|chatbot|robot|ai|person|automated|machine|chatgpt|llm|computer)\b/
+
+export function smallTalk(turn: Turn): Proposal | undefined {
+  const said = words(turn.text)
+  if (!said.length) return undefined
+  const reply = (key: SmallTalk): Proposal => ({ outcome: 'smalltalk', ...say(key, turn), score: 1, state: turn.state })
+  if (said.length <= 9 && ABOUT_BOT.test(said.join(' '))) return reply('aboutBot')
+  // The visitor's own name is part of a greeting: "hi, i'm Sam".
+  const own = [turn.index.settings.botName, turn.state.name ?? ''].flatMap(words)
+  const filler = new Set([...FILLER.split(' '), ...own])
+  for (const key of ['thanks', 'goodbye', 'greeting'] as const) {
+    const core = new Set(CORE[key].split(' '))
+    if (said.some((w) => core.has(w)) && said.every((w) => core.has(w) || filler.has(w))) return reply(key)
+  }
+  return undefined
+}
+
+// Entries
+
+export const ASK = 0.45
+export const ANSWER = 0.6
+/** How far ahead of second place an answer has to be. */
+const CLEAR = 0.05
+
+export function entries(turn: Turn, ranked: Scored[] = rankEntries(turn.line, turn.index)): Proposal | undefined {
+  const near = ranked.filter((r) => r.score >= ASK).slice(0, 3)
+  const [first, second] = near
+  if (!first) return undefined
+  if (first.score >= ANSWER && (!second || first.score - second.score >= CLEAR)) {
+    return answerWith(first.item.entry, first.score, turn)
+  }
+  return {
+    outcome: 'choices', ...say('choices', turn), score: first.score,
+    choices: near.map((r) => entryChoice(r.item.entry)),
+    state: turn.state,
+  }
+}
+
+/** "how much" after an answer about websites is read as "how much, websites". */
+export function followUp(turn: Turn): Proposal | undefined {
+  const last = turn.state.lastEntry ? turn.index.entries.get(turn.state.lastEntry) : undefined
+  if (!last || turn.line.content.length > 1 || turn.line.stems.length > 5) return undefined
+  const subject = last.groups[0]?.[0] ?? [...last.title].slice(0, 1)
+  const own = turn.line.stems
+  const line = {
+    stems: [...own, ...subject],
+    content: [...new Set([...turn.line.content, ...subject])],
+  }
+  // The entry has to answer what was asked, not only share the subject.
+  const asked = rankEntries(line, turn.index).filter(
+    (r) => r.item !== last && r.matched.some((m) => !subject.includes(m) && m.split(' ').some((w) => own.includes(w))),
+  )
+  const best = asked[0]
+  return best && best.score >= ANSWER ? answerWith(best.item.entry, best.score, turn) : undefined
+}
+
+export function unknown(turn: Turn): Proposal {
+  const { settings } = turn.index
+  return {
+    outcome: 'unknown', ...say('unknown', turn), score: 0,
+    suggestions: choicesFor(settings.suggestedEntries ?? [], turn.index).slice(0, 4),
+    offerAction: offer(settings.contactAction, turn.index),
+    state: turn.state,
+  }
+}
+
+/** Remembers a name or email the visitor mentions. It never replies. */
+export function observe(text: string, state: State, index: ProjectIndex): State {
+  const next = { ...state }
+  const email = text.match(/[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}/i)?.[0]
+  if (email) next.email = email
+  const named =
+    text.match(/\b(?:my name is|my name's|call me)\s+([\p{L}][\p{L}'-]*)/iu) ??
+    text.match(/^\s*(?:(?:hi|hello|hey)\b[\s,.!]*)?(?:i am|i'm|i\u2019m|im|this is)\s+([\p{L}][\p{L}'-]*)\s*[.!]*\s*$/iu)
+  const name = named?.[1]
+  if (name && !index.known.has(stem(name.toLowerCase())) && !/(ing|ed)$/i.test(name)) {
+    next.name = name[0].toUpperCase() + name.slice(1)
+  }
+  return next
+}

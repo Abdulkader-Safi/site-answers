@@ -1,11 +1,11 @@
 ---
 id: "build-the-answer-engine-2026-12-26"
-status: "todo"
+status: "done"
 priority: "critical"
 assignee: "claude"
 dueDate: null
 created: "2026-12-26T19:44:25.000Z"
-modified: "2026-12-26T19:44:25.000Z"
+modified: "2026-12-26T19:49:35.000Z"
 labels: ["m0", "engine"]
 order: 3
 ---
@@ -16,12 +16,12 @@ order: 3
 
 ## To do
 
-- [ ] Understand: clean, expand chat spelling, stem, synonyms, one-letter slips
-- [ ] Modules: actionInProgress, startAction, smallTalk, entries, followUp, unknown
-- [ ] Scoring for keyword groups and for generated keywords, both 0 to 1
-- [ ] Arbiter with `ASK` and `ANSWER` thresholds
-- [ ] Every reply carries a `sourceId`
-- [ ] A test that the folder imports nothing from outside itself
+- [x] Understand: clean, expand chat spelling, stem, synonyms, one-letter slips
+- [x] Modules: actionInProgress, startAction, smallTalk, entries, followUp, unknown
+- [x] Scoring for keyword groups and for generated keywords, both 0 to 1
+- [x] Arbiter with `ASK` and `ANSWER` thresholds
+- [x] Every reply carries a `sourceId`
+- [x] A test that the folder imports nothing from outside itself
 
 ## Covers
 
@@ -30,3 +30,7 @@ FR-ANS-01 to FR-ANS-04, FR-ANS-06, FR-ANS-07, FR-ACT-02. Acceptance text is in `
 ## After
 
 - [[Read PyBot before writing the engine]]
+
+## Done
+
+In `site-answer/src/engine`, with 22 tests in `site-answer/tests/engine`. Thresholds are still the starting values and get tuned on the development set.
