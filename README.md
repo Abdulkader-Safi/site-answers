@@ -2,12 +2,11 @@
 
 A self-hosted chatbot with no LLM. One app serves many websites, each site adds one script tag, and the bot answers only from that site's content. Based on the design of [PyBot](https://github.com/huggingface/pybot), rebuilt with Next.js and Payload.
 
-Status, 2026-12-26: planning. Spec stages 01 to 05 are signed off. The build spec, `docs/spec/06-build-spec.md`, is waiting for Safi's sign-off. No code yet.
+Status, 2026-12-26: building M0, the answer engine. The spec is signed off. See `PROGRESS.md` for where things stand and `docs/site-answers-todo` for the task board.
 
-## Start the build
+## Where things are
 
-Read `docs/spec/06-build-spec.md`. If it looks right, open Claude Code in this folder and paste:
-
-> I sign off docs/spec/06-build-spec.md. Mark it signed off, then build it, starting with M0. Follow section 13.
-
-Before M0, fill in `tests/questions/safi-questions.md`: about 35 questions a visitor might really ask, and 15 off-topic.
+- `docs/spec/06-build-spec.md`: what is being built. Start here.
+- `docs/site-answers-todo`: one markdown card per task, read with mdk.
+- `site-answer/`: the app. The engine is in `site-answer/src/engine`.
+- `tests/questions/`: the question sets that measure the answers.

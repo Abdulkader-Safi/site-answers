@@ -2,7 +2,7 @@
 
 > **This is the hand-off document for Claude Code.** It is self-contained: build from this file alone. It pulls together the product, users, requirements and tech decisions from stages 1 to 5. Where it says "see Stage N", that is optional background.
 
-Status: draft, waiting for sign-off. Generated 2026-12-26 from stages 01 to 05, all signed off that day. Don't edit this file to add something: change the earlier stage, then regenerate.
+Status: signed off 2026-12-26. Generated 2026-12-26 from stages 01 to 05, all signed off that day. Don't edit this file to add something: change the earlier stage, then regenerate.
 
 ## 1. What we're building
 
