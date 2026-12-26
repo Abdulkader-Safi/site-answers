@@ -10,6 +10,8 @@ export type IndexedEntry = Keyed & {
   entry: Entry
   /** Content stems of each example question. */
   questions: Set<string>[]
+  /** Every stem of each example question, small words included. */
+  wording: Set<string>[]
   title: Set<string>
   /** Every content stem the entry mentions outside its answer. */
   all: Set<string>
@@ -94,10 +96,12 @@ export function buildIndex(input: { entries: Entry[]; actions?: Action[]; settin
   const mentions = new Map<string, IndexedEntry[]>()
   for (const entry of input.entries) {
     const groups = (entry.keyGroups ?? []).map(keys)
-    const questions = entry.questions.map((q) => new Set(learn(q).content))
+    const lines = entry.questions.map(learn)
+    const questions = lines.map((l) => new Set(l.content))
+    const wording = lines.map((l) => new Set(l.stems))
     const title = new Set(learn(entry.title).content)
     const all = new Set([...title, ...questions.flatMap((q) => [...q]), ...keyWords(groups)])
-    const item = { entry, groups, avoid: keys(entry.avoid), phrases: [], questions, title, all }
+    const item = { entry, groups, avoid: keys(entry.avoid), phrases: [], questions, wording, title, all }
     entries.set(entry.id, item)
     for (const word of all) {
       const list = mentions.get(word)

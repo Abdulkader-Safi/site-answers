@@ -20,6 +20,7 @@ The Payload 3.97.0 template is in `site-answer/`, while section 4 of the spec pu
 - [ ] Postgres 17 and the first migration
 - [ ] Remove template leftovers
 - [ ] Exact versions pinned
+- [ ] ESLint runs (the template misses `@eslint/eslintrc`)
 
 ## Covers
 

@@ -8,6 +8,10 @@ const MIN_KEYED = 4
 /** Share of a keyed score that comes from the groups. The rest is how much of the line was covered. */
 const GROUP_SHARE = 0.55
 const PRIORITY_BONUS = 0.03
+/** Added in full when the line is an example question word for word. It separates entries that otherwise tie. */
+const WORDING_BONUS = 0.15
+/** A line of small words only ("what do you do") has to be this close to an example question. */
+const SAME_WORDING = 0.75
 
 export type Scored = { item: IndexedEntry; score: number; matched: string[] }
 
@@ -82,6 +86,18 @@ function wordScore(item: IndexedEntry, line: Line, index: ProjectIndex): { score
   return best
 }
 
+/** How alike the line and the closest example question are, small words included. 0 to 1. */
+function likeness(item: IndexedEntry, line: Line): number {
+  const said = new Set(line.stems)
+  let best = 0
+  for (const question of item.wording) {
+    let shared = 0
+    for (const w of said) if (question.has(w)) shared++
+    best = Math.max(best, shared / (said.size + question.size - shared || 1))
+  }
+  return best
+}
+
 /** Entries that fit the line, best first. */
 export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
   const pool = new Set(index.keyed)
@@ -91,8 +107,12 @@ export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
     if (blocked(item.avoid, line)) continue
     const byKey = keyedScore(item, line, index)
     const byWord = line.content.length ? wordScore(item, line, index) : { score: 0, matched: [] }
-    const best = byKey.score >= byWord.score ? byKey : byWord
-    if (best.score > 0) scored.push({ item, ...best, score: best.score + PRIORITY_BONUS * (item.entry.priority ?? 0) })
+    let best = byKey.score >= byWord.score ? byKey : byWord
+    const alike = line.stems.length && (best.score > 0 || !line.content.length) ? likeness(item, line) : 0
+    if (!line.content.length && alike >= SAME_WORDING) best = { score: alike, matched: line.stems }
+    if (best.score <= 0) continue
+    const score = best.score + WORDING_BONUS * alike + PRIORITY_BONUS * (item.entry.priority ?? 0)
+    scored.push({ item, ...best, score })
   }
   return scored.sort((a, b) => b.score - a.score || (a.item.entry.id < b.item.entry.id ? -1 : 1))
 }

@@ -1,0 +1,1357 @@
+{
+  "project": "abdulkadersafi",
+  "settings": {
+    "botName": "Safi",
+    "suggestedEntries": [
+      "services",
+      "portfolio",
+      "pricing",
+      "contact"
+    ],
+    "contactAction": "book-meeting",
+    "synonyms": [
+      {
+        "word": "call",
+        "alternatives": [
+          "zoom",
+          "video call",
+          "phone call",
+          "google meet",
+          "teams call"
+        ]
+      },
+      {
+        "word": "website",
+        "alternatives": [
+          "web site",
+          "webpage",
+          "homepage"
+        ]
+      },
+      {
+        "word": "price",
+        "alternatives": [
+          "pricing",
+          "prices"
+        ]
+      }
+    ],
+    "messages": {
+      "greeting": "Hi, I'm Safi's automated bot. Ask about services, projects or the blog.",
+      "thanks": "You're welcome.",
+      "goodbye": "Bye. Come back any time.",
+      "aboutBot": "I'm an automated bot, not a person. I answer with text Safi wrote, and I can pass a message to him.",
+      "unknown": "I don't have an answer for that. You can try one of these, or send Safi a message.",
+      "choices": "Did you mean one of these?",
+      "summary": "Please check your details before I send them.",
+      "cancelled": "Cancelled. Nothing was sent.",
+      "required": "I need this one to continue.",
+      "invalidEmail": "That doesn't look like a full email address. Try one like name@example.com.",
+      "invalidPhone": "That doesn't look like a phone number. Use digits, with the country code if you can.",
+      "invalidChoice": "Please pick one of the options."
+    }
+  },
+  "actions": [
+    {
+      "id": "book-meeting",
+      "name": "Book a meeting",
+      "priority": 2,
+      "keyGroups": [
+        [
+          "book",
+          "schedule",
+          "arrange",
+          "set up",
+          "setup",
+          "hop on",
+          "jump on",
+          "have a",
+          "get on",
+          "plan",
+          "reserve"
+        ],
+        [
+          "meeting",
+          "call",
+          "appointment",
+          "consultation",
+          "demo",
+          "slot"
+        ]
+      ],
+      "phrases": [
+        "talk to safi",
+        "speak to safi",
+        "speak with safi",
+        "talk to someone",
+        "talk to a human",
+        "call me",
+        "meet with you",
+        "call with you",
+        "meeting with you",
+        "can we talk",
+        "can we meet"
+      ],
+      "avoid": [
+        "how do i build",
+        "booking system",
+        "booking form",
+        "booking app",
+        "booking website",
+        "cancel my"
+      ],
+      "intro": "Happy to set that up.",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "prompt": "What's your name?",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "prompt": "What email should Safi reply to?",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "when",
+          "label": "Preferred time",
+          "prompt": "When suits you? A day and a rough time is enough.",
+          "type": "datetime"
+        }
+      ],
+      "successText": "Thanks. Safi replies within 1 working day."
+    },
+    {
+      "id": "start-project",
+      "name": "Start a project",
+      "priority": 1,
+      "keyGroups": [
+        [
+          "start",
+          "begin",
+          "discuss",
+          "kick off"
+        ],
+        [
+          "project",
+          "work together",
+          "working together"
+        ]
+      ],
+      "phrases": [
+        "hire you",
+        "hire safi",
+        "work with you on",
+        "send a brief",
+        "request a quote",
+        "start a project"
+      ],
+      "avoid": [
+        "how do i start",
+        "side project",
+        "open source",
+        "open source project",
+        "when can you start"
+      ],
+      "intro": "Tell me a little about it.",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Name",
+          "prompt": "What's your name?",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "prompt": "What email should Safi reply to?",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "need",
+          "label": "What you need",
+          "prompt": "What do you need built?",
+          "type": "longtext",
+          "required": true
+        }
+      ],
+      "successText": "Thanks. Safi replies within 1 working day with next steps."
+    }
+  ],
+  "entries": [
+    {
+      "id": "services",
+      "title": "What services does Safi offer?",
+      "topic": "services",
+      "answer": "Safi builds five things: **systems** (CRMs, admin panels, internal tools), **websites**, **mobile apps**, **automation**, and **UI and UX design**. You can start with one and add the others later.",
+      "questions": [
+        "What services do you offer",
+        "What do you do",
+        "What can you build for me",
+        "What can you help me with",
+        "What kind of work do you do",
+        "Do you do freelance work"
+      ],
+      "keyGroups": [
+        [
+          "service",
+          "what do you do",
+          "can you do",
+          "help me with",
+          "you build",
+          "kind of work",
+          "you offer"
+        ],
+        [
+          "what",
+          "which",
+          "list",
+          "offer",
+          "do you",
+          "kind"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services",
+        "label": "Services"
+      },
+      "suggestions": [
+        "websites",
+        "systems",
+        "pricing"
+      ]
+    },
+    {
+      "id": "websites",
+      "title": "Does Safi build websites?",
+      "topic": "services",
+      "answer": "Yes. You approve the design, Safi builds it on a CMS, and your team can change the pages without calling him. It comes with a short guide, 30 minutes of training and 30 days of fixes after launch.",
+      "questions": [
+        "Do you build websites",
+        "Can you make me a website",
+        "I need a website for my business",
+        "Can you redesign my website",
+        "Do you do web development",
+        "I need a landing page",
+        "Can you build an online shop"
+      ],
+      "keyGroups": [
+        [
+          "website",
+          "site",
+          "web page",
+          "landing page",
+          "web development",
+          "online shop",
+          "online store",
+          "ecommerce",
+          "web design"
+        ],
+        [
+          "build",
+          "make",
+          "need",
+          "want",
+          "create",
+          "develop",
+          "design",
+          "redesign",
+          "do you do",
+          "can you",
+          "looking for",
+          "help",
+          "offer",
+          "new"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/freelance-web-developer",
+        "label": "Websites"
+      },
+      "suggestions": [
+        "website-price",
+        "website-time",
+        "edit-site"
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Does Safi build CRMs and internal tools?",
+      "topic": "services",
+      "answer": "Yes. Safi builds CRMs, admin panels and internal tools that replace spreadsheets and chat threads. Each person gets a login and sees only what they should, and every change is logged.",
+      "questions": [
+        "Do you build CRMs",
+        "Can you make an admin panel",
+        "I need an internal tool",
+        "Can you build a dashboard for my company",
+        "We run everything on spreadsheets",
+        "Can you build custom software",
+        "I need a system for my business",
+        "Can you build an inventory or HR system"
+      ],
+      "keyGroups": [
+        [
+          "crm",
+          "admin panel",
+          "internal tool",
+          "dashboard",
+          "system",
+          "custom software",
+          "spreadsheet",
+          "inventory",
+          "erp"
+        ],
+        [
+          "build",
+          "make",
+          "need",
+          "want",
+          "create",
+          "develop",
+          "design",
+          "redesign",
+          "do you do",
+          "can you",
+          "looking for",
+          "help",
+          "offer",
+          "new",
+          "replace",
+          "we use"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "design system"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services/systems",
+        "label": "Systems"
+      },
+      "suggestions": [
+        "pricing",
+        "automation"
+      ]
+    },
+    {
+      "id": "mobile-apps",
+      "title": "Does Safi build mobile apps?",
+      "topic": "services",
+      "answer": "Yes, with the server and admin panel behind it. Safi starts with a web app that installs from the browser on iPhone and Android, and the same app can go to the App Store and Google Play later. You get a test build every two weeks.",
+      "questions": [
+        "Do you build mobile apps",
+        "Can you make an app for my business",
+        "I need an iPhone app",
+        "Can you build an android app",
+        "Can you put my app on the app store",
+        "I have an app idea"
+      ],
+      "keyGroups": [
+        [
+          "mobile app",
+          "app",
+          "iphone",
+          "android",
+          "ios"
+        ],
+        [
+          "build",
+          "make",
+          "need",
+          "want",
+          "create",
+          "develop",
+          "design",
+          "redesign",
+          "do you do",
+          "can you",
+          "looking for",
+          "help",
+          "offer",
+          "new",
+          "idea",
+          "app store",
+          "for my",
+          "for our"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/mobile-application-development-kuwait",
+        "label": "Mobile apps"
+      },
+      "suggestions": [
+        "native-apps",
+        "app-time",
+        "pricing"
+      ]
+    },
+    {
+      "id": "native-apps",
+      "title": "Does Safi build native apps?",
+      "topic": "services",
+      "answer": "Safi starts with a web app that installs from the browser. React Native or Flutter, one codebase for iPhone and Android, is there on request and is quoted after scoping.",
+      "questions": [
+        "Do you build native apps",
+        "Do you work with flutter",
+        "Can you build my app in react native",
+        "Is the app native or web"
+      ],
+      "keyGroups": [
+        [
+          "native",
+          "flutter",
+          "react native"
+        ],
+        [
+          "do you",
+          "can you",
+          "you build",
+          "you work",
+          "my app",
+          "the app"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/mobile-application-development-kuwait",
+        "label": "Mobile apps"
+      }
+    },
+    {
+      "id": "automation",
+      "title": "Can Safi automate our work?",
+      "topic": "services",
+      "answer": "Yes. Safi builds software and AI agents that do the copying, checking and reminding your team does by hand. If a tool has an API, he can usually connect it. A person still approves the big decisions.",
+      "questions": [
+        "Can you automate my business",
+        "Do you build AI agents",
+        "Can you connect our tools together",
+        "Do you do n8n automation",
+        "I want to stop copying data by hand",
+        "Can you build a chatbot for my business",
+        "Can you add AI to my business"
+      ],
+      "keyGroups": [
+        [
+          "automate",
+          "automation",
+          "ai agent",
+          "ai",
+          "chatbot",
+          "workflow",
+          "connect our",
+          "integrate",
+          "by hand"
+        ],
+        [
+          "build",
+          "make",
+          "need",
+          "want",
+          "create",
+          "develop",
+          "design",
+          "redesign",
+          "do you do",
+          "can you",
+          "looking for",
+          "help",
+          "offer",
+          "new",
+          "my business",
+          "my company",
+          "our tool",
+          "you do",
+          "your",
+          "stop"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/automation",
+        "label": "Automation"
+      },
+      "suggestions": [
+        "pricing",
+        "systems"
+      ]
+    },
+    {
+      "id": "ui-ux",
+      "title": "Does Safi do UI and UX design?",
+      "topic": "services",
+      "answer": "Yes. You get flows, a clickable prototype and a design system in Figma, plus a specs page written for the developer. Have Safi build it, or hand the files to your own developers.",
+      "questions": [
+        "Do you do UI design",
+        "Can you design my app",
+        "Do you do UX",
+        "Can you make a prototype in figma",
+        "Can you build a design system for us",
+        "Can my developers build from your design files"
+      ],
+      "keyGroups": [
+        [
+          "ui",
+          "ux",
+          "figma",
+          "prototype",
+          "design",
+          "design system",
+          "wireframe",
+          "mockup"
+        ],
+        [
+          "do you",
+          "can you",
+          "you do",
+          "you make",
+          "i need",
+          "for us",
+          "my app",
+          "your design"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "website"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services/ui-ux-design",
+        "label": "UI and UX"
+      }
+    },
+    {
+      "id": "pricing",
+      "title": "How much does Safi charge?",
+      "topic": "pricing",
+      "answer": "You get one fixed quote for your project, agreed before work starts. The quote is free, with no obligation. Tell Safi what you need and he replies within 1 working day.",
+      "questions": [
+        "How much do you charge",
+        "What are your prices",
+        "What is your hourly rate",
+        "Can I get a quote",
+        "How much does a project cost",
+        "How much for an app",
+        "Is the quote free",
+        "What are your rates",
+        "Pricing"
+      ],
+      "keyGroups": [
+        [
+          "how much",
+          "price",
+          "cost",
+          "charge",
+          "rate",
+          "quote",
+          "fee",
+          "budget",
+          "expensive",
+          "estimate"
+        ],
+        [
+          "you",
+          "your",
+          "project",
+          "app",
+          "system",
+          "crm",
+          "logo",
+          "get a",
+          "free",
+          "design",
+          "work",
+          "safi",
+          "mine",
+          "my"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/contact",
+        "label": "Get a quote"
+      },
+      "suggestions": [
+        "process",
+        "payment-plan"
+      ],
+      "action": "start-project"
+    },
+    {
+      "id": "website-price",
+      "title": "How much does a website cost?",
+      "topic": "pricing",
+      "answer": "It depends on the number of pages and languages, so there is no list price. You get one fixed quote before work starts, and the quote is free.",
+      "questions": [
+        "How much does a website cost",
+        "How much is a website",
+        "What do you charge for a website",
+        "Price for a landing page",
+        "How much for an online shop",
+        "Website price"
+      ],
+      "keyGroups": [
+        [
+          "how much",
+          "price",
+          "cost",
+          "charge",
+          "quote",
+          "fee",
+          "budget",
+          "rate"
+        ],
+        [
+          "website",
+          "site",
+          "landing page",
+          "web page",
+          "online shop",
+          "online store",
+          "ecommerce"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "hosting",
+        "domain",
+        "vps"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/contact",
+        "label": "Get a quote"
+      },
+      "suggestions": [
+        "website-time",
+        "process"
+      ],
+      "action": "start-project"
+    },
+    {
+      "id": "payment-plan",
+      "title": "Is there a monthly plan after launch?",
+      "topic": "pricing",
+      "answer": "Yes, if you want one. After the 30 days of fixes there is a monthly plan with changes, fixes and hosting care. Server bills are charged at cost.",
+      "questions": [
+        "Do you offer maintenance",
+        "Is there a monthly plan",
+        "Can you look after my site after launch",
+        "Do you do hosting",
+        "Who maintains it after launch",
+        "Is hosting included",
+        "Do you offer support after the project"
+      ],
+      "keyGroups": [
+        [
+          "maintenance",
+          "maintain",
+          "monthly plan",
+          "look after",
+          "hosting",
+          "support",
+          "after launch"
+        ],
+        [
+          "you",
+          "your",
+          "offer",
+          "monthly",
+          "my",
+          "include",
+          "is there",
+          "who",
+          "site"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/systems",
+        "label": "Systems"
+      }
+    },
+    {
+      "id": "refunds",
+      "title": "What if I stop the project?",
+      "topic": "pricing",
+      "answer": "Write to Safi and he stops work. Work already done and payments already made are settled the way your quote or contract says.",
+      "questions": [
+        "What is your refund policy",
+        "Can I get a refund",
+        "Can I cancel the project",
+        "What if I want to stop",
+        "Do you give money back"
+      ],
+      "keyGroups": [
+        [
+          "refund",
+          "money back",
+          "cancel",
+          "stop the project"
+        ],
+        [
+          "you",
+          "your",
+          "i",
+          "policy",
+          "can",
+          "project"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/refund-policy",
+        "label": "Refund policy"
+      }
+    },
+    {
+      "id": "website-time",
+      "title": "How long does a website take?",
+      "topic": "process",
+      "answer": "It depends on the number of pages and languages. You get a timeline with the quote, and a working link every week while it is being built.",
+      "questions": [
+        "How long does a website take",
+        "How fast can you build a website",
+        "When will my site be ready",
+        "How long will my project take",
+        "What is your turnaround time"
+      ],
+      "keyGroups": [
+        [
+          "how long",
+          "how fast",
+          "how quick",
+          "how soon",
+          "turnaround",
+          "timeline",
+          "deadline",
+          "when will"
+        ],
+        [
+          "website",
+          "site",
+          "project",
+          "build",
+          "take you",
+          "your",
+          "landing page",
+          "ready"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "app"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services/freelance-web-developer",
+        "label": "Websites"
+      }
+    },
+    {
+      "id": "app-time",
+      "title": "How long does an app take?",
+      "topic": "process",
+      "answer": "It depends on the screens and what the app connects to. You get a timeline with the quote, and a test build on your phone every two weeks.",
+      "questions": [
+        "How long does an app take",
+        "How long to build a mobile app",
+        "When will my app be ready"
+      ],
+      "keyGroups": [
+        [
+          "how long",
+          "how fast",
+          "how quick",
+          "how soon",
+          "timeline",
+          "when will"
+        ],
+        [
+          "app",
+          "mobile app"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/mobile-application-development-kuwait",
+        "label": "Mobile apps"
+      }
+    },
+    {
+      "id": "process",
+      "title": "How does Safi work?",
+      "topic": "process",
+      "answer": "Three steps. **Discover:** a plan with the timeline, a fixed price and what to skip. **Design and build:** a working link every week. **Run and improve:** 30 days of fixes after launch, then a monthly plan if you want it.",
+      "questions": [
+        "How do you work",
+        "What is your process",
+        "How does it work",
+        "What are the steps",
+        "What happens after I contact you",
+        "How do we get started"
+      ],
+      "keyGroups": [
+        [
+          "process",
+          "you work",
+          "it work",
+          "step",
+          "what happen",
+          "get started",
+          "workflow"
+        ],
+        [
+          "how",
+          "what",
+          "your"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services",
+        "label": "Services"
+      },
+      "suggestions": [
+        "pricing",
+        "code-ownership"
+      ]
+    },
+    {
+      "id": "code-ownership",
+      "title": "Who owns the code?",
+      "topic": "process",
+      "answer": "You do, once the final payment is in. Accounts such as the domain and hosting are in your name from day one.",
+      "questions": [
+        "Who owns the code",
+        "Do I own the website",
+        "Will I get the source code",
+        "Do I get the design files"
+      ],
+      "keyGroups": [
+        [
+          "own",
+          "ownership",
+          "source code",
+          "the code",
+          "belong"
+        ],
+        [
+          "who",
+          "i",
+          "website",
+          "code",
+          "get",
+          "me"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "your own",
+        "my own"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services/systems",
+        "label": "Systems"
+      }
+    },
+    {
+      "id": "edit-site",
+      "title": "Can my team edit the site?",
+      "topic": "process",
+      "answer": "Yes. The site is built on a CMS, so your team can change a price, add a page or swap a picture. You get a short guide and 30 minutes of training.",
+      "questions": [
+        "Can my team edit the website after launch",
+        "Can I update the site myself",
+        "Will I be able to change the text",
+        "Do I need you for every change",
+        "Do you train my team",
+        "Which CMS do you use"
+      ],
+      "keyGroups": [
+        [
+          "edit",
+          "update",
+          "change",
+          "cms",
+          "train"
+        ],
+        [
+          "my team",
+          "myself",
+          "we",
+          "website",
+          "site",
+          "page",
+          "text",
+          "my own"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/freelance-web-developer",
+        "label": "Websites"
+      }
+    },
+    {
+      "id": "arabic",
+      "title": "Does Safi work in Arabic?",
+      "topic": "services",
+      "answer": "Yes. Safi designs and builds in Arabic and English, and the whole layout runs right to left in Arabic.",
+      "questions": [
+        "Do you do Arabic websites",
+        "Can you build it in Arabic and English",
+        "Do you support right to left",
+        "Do you speak Arabic",
+        "Can the site be bilingual"
+      ],
+      "keyGroups": [
+        [
+          "arabic",
+          "rtl",
+          "right to left",
+          "bilingual",
+          "two language"
+        ],
+        [
+          "do you",
+          "can you",
+          "website",
+          "site",
+          "app",
+          "support",
+          "english",
+          "speak",
+          "build"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "filament",
+        "laralcn",
+        "obsidian"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services",
+        "label": "Services"
+      }
+    },
+    {
+      "id": "skills",
+      "title": "What does Safi build with?",
+      "topic": "about",
+      "answer": "The project picks the framework. At work Safi uses TypeScript, JavaScript, PHP, C#, Python and Go, with React, Next.js, React Native, Laravel, NestJS, .NET and PostgreSQL.",
+      "questions": [
+        "What is your tech stack",
+        "What technologies do you use",
+        "Which programming languages do you know",
+        "Do you know Laravel",
+        "Do you work with React",
+        "What are your skills",
+        "Do you use nextjs",
+        "Can you code in python"
+      ],
+      "keyGroups": [
+        [
+          "tech stack",
+          "technology",
+          "skill",
+          "programming language",
+          "language",
+          "laravel",
+          "react",
+          "nextjs",
+          "python",
+          "php",
+          "typescript",
+          "stack",
+          "golang",
+          "c#"
+        ],
+        [
+          "do you know",
+          "you know",
+          "you use",
+          "you work",
+          "your",
+          "are you good",
+          "you code",
+          "you experience",
+          "you write"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "arabic",
+        "speak"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "rust",
+      "title": "Does Safi know Rust?",
+      "topic": "about",
+      "answer": "Yes, as a language he has learned. Rust is on his list of learned languages, next to C, C++, Zig, Lua and Visual Basic. It is not on the list he uses at work.",
+      "questions": [
+        "Do you know Rust",
+        "Have you used Rust",
+        "What is your Rust experience"
+      ],
+      "keyGroups": [
+        [
+          "rust",
+          "zig",
+          "lua"
+        ],
+        [
+          "you know",
+          "you use",
+          "your",
+          "have you",
+          "experience"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "about",
+      "title": "Who is Safi?",
+      "topic": "about",
+      "answer": "Abdulkader Safi is a lead software engineer at DSRPT. He is from Lebanon and based in Kuwait, and he designs, builds and hosts websites, apps and systems.",
+      "questions": [
+        "Who is Safi",
+        "Who are you",
+        "Tell me about yourself",
+        "Who is Abdulkader Safi",
+        "What is your background",
+        "Who is behind this site"
+      ],
+      "keyGroups": [
+        [
+          "who",
+          "about yourself",
+          "background",
+          "about safi",
+          "about him",
+          "introduce"
+        ],
+        [
+          "you",
+          "your",
+          "safi",
+          "he",
+          "yourself",
+          "behind"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      },
+      "suggestions": [
+        "experience",
+        "location",
+        "portfolio"
+      ]
+    },
+    {
+      "id": "experience",
+      "title": "How much experience does Safi have?",
+      "topic": "about",
+      "answer": "Safi has written code for 14 years and has done it for a living since 2020. He started as an intern and is now lead software engineer at DSRPT.",
+      "questions": [
+        "How many years of experience do you have",
+        "How experienced are you",
+        "Where do you work",
+        "Where have you worked",
+        "What did you study",
+        "Can I see your CV",
+        "How long have you been coding"
+      ],
+      "keyGroups": [
+        [
+          "experience",
+          "cv",
+          "resume",
+          "where do you work",
+          "you worked",
+          "study",
+          "university",
+          "degree",
+          "been coding",
+          "been programming"
+        ],
+        [
+          "you",
+          "your",
+          "safi",
+          "he",
+          "how many",
+          "year"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "portfolio",
+      "title": "What has Safi built?",
+      "topic": "projects",
+      "answer": "More than 40 projects are on the site: systems, websites, apps and open source tools. Three to start with are Private CRM, SiteVet and Wasfatech.",
+      "questions": [
+        "Can I see your work",
+        "Show me past projects",
+        "What have you built",
+        "Do you have a portfolio",
+        "Can you show me examples",
+        "What projects have you done",
+        "Who are your clients"
+      ],
+      "keyGroups": [
+        [
+          "portfolio",
+          "project",
+          "example",
+          "past work",
+          "previous work",
+          "your work",
+          "you built",
+          "case study",
+          "client"
+        ],
+        [
+          "you",
+          "your",
+          "show",
+          "see",
+          "past",
+          "previous"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "redesign",
+        "my project",
+        "a project"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/work",
+        "label": "Projects"
+      },
+      "suggestions": [
+        "crm-project",
+        "open-source",
+        "services"
+      ]
+    },
+    {
+      "id": "crm-project",
+      "title": "What is Private CRM?",
+      "topic": "projects",
+      "answer": "Private CRM is one of Safi's own projects: a CRM where AI does the data entry and a person checks it. Each connected AI app gets its own access, read-only at first.",
+      "questions": [
+        "What is Private CRM",
+        "Tell me about Private CRM",
+        "Tell me about your CRM project",
+        "Did you build a CRM before"
+      ],
+      "keyGroups": [
+        [
+          "private crm",
+          "crm project",
+          "your crm",
+          "safi crm"
+        ],
+        [
+          "what",
+          "about",
+          "tell",
+          "did you",
+          "you"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/work/safi-crm",
+        "label": "Private CRM"
+      }
+    },
+    {
+      "id": "open-source",
+      "title": "Does Safi have open source projects?",
+      "topic": "projects",
+      "answer": "Yes: 5 packages, 4 Obsidian plugins and 6 VS Code extensions, all public and MIT licensed.",
+      "questions": [
+        "Do you have open source projects",
+        "What open source have you made",
+        "Do you make vs code extensions",
+        "Where is your github"
+      ],
+      "keyGroups": [
+        [
+          "open source",
+          "github",
+          "vs code extension",
+          "obsidian plugin",
+          "package"
+        ],
+        [
+          "you",
+          "your",
+          "safi"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/work",
+        "label": "Projects"
+      }
+    },
+    {
+      "id": "location",
+      "title": "Where is Safi based?",
+      "topic": "about",
+      "answer": "Safi is based in Kuwait City and works remotely with clients worldwide.",
+      "questions": [
+        "Where are you based",
+        "Where are you located",
+        "Are you in Kuwait",
+        "Do you work remotely",
+        "Do you work with clients abroad",
+        "What country are you in",
+        "Can you work with us from another country"
+      ],
+      "keyGroups": [
+        [
+          "where",
+          "based",
+          "located",
+          "location",
+          "country",
+          "remote",
+          "abroad",
+          "overseas",
+          "kuwait",
+          "timezone",
+          "office"
+        ],
+        [
+          "you",
+          "your",
+          "safi",
+          "work with"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "work before",
+        "where do you work",
+        "where have you worked",
+        "you study",
+        "github"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/contact",
+        "label": "Contact"
+      }
+    },
+    {
+      "id": "availability",
+      "title": "Is Safi taking on new projects?",
+      "topic": "availability",
+      "answer": "You can send a brief at any time, and Safi replies within 1 working day. The plan he sends back has the timeline for your project.",
+      "questions": [
+        "Are you available",
+        "Are you taking new projects",
+        "Are you free to start next month",
+        "When can you start",
+        "How soon can you start",
+        "How fast do you reply",
+        "Are you accepting new clients"
+      ],
+      "keyGroups": [
+        [
+          "available",
+          "availability",
+          "taking",
+          "accepting",
+          "can you start",
+          "you free",
+          "you busy",
+          "you reply",
+          "you respond"
+        ],
+        [
+          "you",
+          "your",
+          "new",
+          "start",
+          "when",
+          "how",
+          "now"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/contact",
+        "label": "Contact"
+      },
+      "action": "start-project"
+    },
+    {
+      "id": "contact",
+      "title": "How do I contact Safi?",
+      "topic": "contact",
+      "answer": "Use the contact page. It takes your name, email and a message, and Safi replies within 1 working day.",
+      "questions": [
+        "How do I contact you",
+        "How can I reach you",
+        "What is your email",
+        "Can I message you",
+        "Do you have whatsapp",
+        "What is your phone number"
+      ],
+      "keyGroups": [
+        [
+          "contact",
+          "reach",
+          "email",
+          "phone",
+          "whatsapp",
+          "get in touch",
+          "message"
+        ],
+        [
+          "you",
+          "your",
+          "safi",
+          "him"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/contact",
+        "label": "Contact"
+      },
+      "action": "book-meeting"
+    }
+  ]
+}
