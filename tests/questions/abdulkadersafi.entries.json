@@ -68,7 +68,12 @@
           "have a",
           "get on",
           "plan",
-          "reserve"
+          "reserve",
+          "time for",
+          "quick",
+          "want a",
+          "need a",
+          "request"
         ],
         [
           "meeting",
@@ -76,7 +81,11 @@
           "appointment",
           "consultation",
           "demo",
-          "slot"
+          "slot",
+          "chat",
+          "time with",
+          "some time",
+          "session"
         ]
       ],
       "phrases": [
@@ -90,7 +99,10 @@
         "call with you",
         "meeting with you",
         "can we talk",
-        "can we meet"
+        "can we meet",
+        "book appointment",
+        "meet you",
+        "meet safi"
       ],
       "avoid": [
         "how do i build",
@@ -98,7 +110,12 @@
         "booking form",
         "booking app",
         "booking website",
-        "cancel my"
+        "cancel my",
+        "how much",
+        "cost",
+        "chat app",
+        "chat bot",
+        "what is a"
       ],
       "intro": "Happy to set that up.",
       "fields": [
@@ -155,7 +172,10 @@
         "side project",
         "open source",
         "open source project",
-        "when can you start"
+        "when can you",
+        "when could you",
+        "how do we start",
+        "where do i"
       ],
       "intro": "Tell me a little about it.",
       "fields": [
@@ -196,17 +216,27 @@
         "What can you build for me",
         "What can you help me with",
         "What kind of work do you do",
-        "Do you do freelance work"
+        "Do you do freelance work",
+        "What exactly do you do",
+        "Can you help my business",
+        "What are you good at",
+        "What do you specialise in"
       ],
       "keyGroups": [
         [
           "service",
           "what do you do",
+          "exactly do you do",
           "can you do",
           "help me with",
+          "help my business",
+          "help my company",
           "you build",
           "kind of work",
-          "you offer"
+          "you offer",
+          "you provide",
+          "specialise",
+          "specialize"
         ],
         [
           "what",
@@ -214,10 +244,15 @@
           "list",
           "offer",
           "do you",
-          "kind"
+          "kind",
+          "can you"
         ]
       ],
       "priority": 2,
+      "avoid": [
+        "have you built",
+        "have you made"
+      ],
       "link": {
         "url": "https://abdulkadersafi.com/services",
         "label": "Services"
@@ -265,13 +300,28 @@
           "redesign",
           "do you do",
           "can you",
+          "could you",
           "looking for",
           "help",
           "offer",
-          "new"
+          "new",
+          "manage",
+          "track",
+          "set up",
+          "fix",
+          "update",
+          "improve"
         ]
       ],
       "priority": 2,
+      "avoid": [
+        "who",
+        "show me",
+        "see some",
+        "example",
+        "have you made",
+        "have you built"
+      ],
       "link": {
         "url": "https://abdulkadersafi.com/services/freelance-web-developer",
         "label": "Websites"
@@ -295,6 +345,9 @@
         "We run everything on spreadsheets",
         "Can you build custom software",
         "I need a system for my business",
+        "I need software to manage orders and staff",
+        "Can you replace our Excel sheets",
+        "I want a customer portal",
         "Can you build an inventory or HR system"
       ],
       "keyGroups": [
@@ -305,9 +358,16 @@
           "dashboard",
           "system",
           "custom software",
+          "software",
           "spreadsheet",
+          "excel",
           "inventory",
-          "erp"
+          "warehouse",
+          "stock",
+          "erp",
+          "portal",
+          "back office",
+          "database"
         ],
         [
           "build",
@@ -320,12 +380,22 @@
           "redesign",
           "do you do",
           "can you",
+          "could you",
           "looking for",
           "help",
           "offer",
           "new",
+          "manage",
+          "track",
+          "set up",
+          "fix",
+          "update",
+          "improve",
           "replace",
-          "we use"
+          "we use",
+          "better",
+          "our",
+          "company"
         ]
       ],
       "priority": 2,
@@ -373,14 +443,23 @@
           "redesign",
           "do you do",
           "can you",
+          "could you",
           "looking for",
           "help",
           "offer",
           "new",
+          "manage",
+          "track",
+          "set up",
+          "fix",
+          "update",
+          "improve",
           "idea",
           "app store",
           "for my",
-          "for our"
+          "for our",
+          "publish",
+          "store"
         ]
       ],
       "priority": 2,
@@ -437,6 +516,8 @@
         "Can you connect our tools together",
         "Do you do n8n automation",
         "I want to stop copying data by hand",
+        "We waste hours copying data between tools",
+        "Can AI answer my customers",
         "Can you build a chatbot for my business",
         "Can you add AI to my business"
       ],
@@ -450,7 +531,14 @@
           "workflow",
           "connect our",
           "integrate",
-          "by hand"
+          "automatic",
+          "automatically",
+          "by hand",
+          "manually",
+          "copying",
+          "copy data",
+          "sync",
+          "repetitive"
         ],
         [
           "build",
@@ -463,16 +551,28 @@
           "redesign",
           "do you do",
           "can you",
+          "could you",
           "looking for",
           "help",
           "offer",
           "new",
+          "manage",
+          "track",
+          "set up",
+          "fix",
+          "update",
+          "improve",
           "my business",
           "my company",
           "our tool",
+          "tool",
           "you do",
           "your",
-          "stop"
+          "stop",
+          "send",
+          "customer",
+          "hour",
+          "team"
         ]
       ],
       "priority": 2,
@@ -496,7 +596,8 @@
         "Do you do UX",
         "Can you make a prototype in figma",
         "Can you build a design system for us",
-        "Can my developers build from your design files"
+        "Can my developers build from your design files",
+        "I only need the design, I have my own developers"
       ],
       "keyGroups": [
         [
@@ -507,17 +608,22 @@
           "design",
           "design system",
           "wireframe",
-          "mockup"
+          "mockup",
+          "screen"
         ],
         [
           "do you",
           "can you",
           "you do",
           "you make",
-          "i need",
+          "need",
+          "want",
           "for us",
+          "for my",
           "my app",
-          "your design"
+          "your design",
+          "developer",
+          "draw"
         ]
       ],
       "priority": 2,
@@ -543,6 +649,8 @@
         "How much for an app",
         "Is the quote free",
         "What are your rates",
+        "Do you charge per hour or a fixed price",
+        "How much would it cost to work with you",
         "Pricing"
       ],
       "keyGroups": [
@@ -556,7 +664,9 @@
           "fee",
           "budget",
           "expensive",
-          "estimate"
+          "cheap",
+          "estimate",
+          "ballpark"
         ],
         [
           "you",
@@ -595,6 +705,8 @@
         "How much does a website cost",
         "How much is a website",
         "What do you charge for a website",
+        "How much would a small website cost me",
+        "How much is a cheap website",
         "Price for a landing page",
         "How much for an online shop",
         "Website price"
@@ -648,7 +760,10 @@
         "Do you do hosting",
         "Who maintains it after launch",
         "Is hosting included",
-        "Do you offer support after the project"
+        "Do you offer support after the project",
+        "What happens if something breaks after launch",
+        "Do you fix bugs after the site is live",
+        "Who fixes it if it breaks"
       ],
       "keyGroups": [
         [
@@ -657,8 +772,13 @@
           "monthly plan",
           "look after",
           "hosting",
+          "host",
           "support",
-          "after launch"
+          "after launch",
+          "warranty",
+          "guarantee",
+          "break",
+          "bug"
         ],
         [
           "you",
@@ -669,7 +789,10 @@
           "include",
           "is there",
           "who",
-          "site"
+          "site",
+          "fix",
+          "what happen",
+          "if"
         ]
       ],
       "priority": 2,
@@ -688,6 +811,8 @@
         "Can I get a refund",
         "Can I cancel the project",
         "What if I want to stop",
+        "What if I change my mind",
+        "What if I do not like it",
         "Do you give money back"
       ],
       "keyGroups": [
@@ -695,7 +820,10 @@
           "refund",
           "money back",
           "cancel",
-          "stop the project"
+          "stop the project",
+          "change my mind",
+          "not happy",
+          "do not like"
         ],
         [
           "you",
@@ -722,7 +850,9 @@
         "How fast can you build a website",
         "When will my site be ready",
         "How long will my project take",
-        "What is your turnaround time"
+        "What is your turnaround",
+        "How many weeks does a website take",
+        "How long until my website is live"
       ],
       "keyGroups": [
         [
@@ -730,6 +860,9 @@
           "how fast",
           "how quick",
           "how soon",
+          "how many week",
+          "how many day",
+          "how many month",
           "turnaround",
           "timeline",
           "deadline",
@@ -771,6 +904,8 @@
           "how fast",
           "how quick",
           "how soon",
+          "how many week",
+          "how many month",
           "timeline",
           "when will"
         ],
@@ -796,22 +931,30 @@
         "How does it work",
         "What are the steps",
         "What happens after I contact you",
-        "How do we get started"
+        "How do we get started",
+        "Where do I start",
+        "Can I see it while you build it"
       ],
       "keyGroups": [
         [
           "process",
-          "you work",
+          "how do you work",
           "it work",
           "step",
-          "what happen",
+          "next step",
           "get started",
-          "workflow"
+          "we begin",
+          "we start",
+          "i start",
+          "while you"
         ],
         [
           "how",
           "what",
-          "your"
+          "your",
+          "where",
+          "see",
+          "first"
         ]
       ],
       "priority": 2,
@@ -833,7 +976,9 @@
         "Who owns the code",
         "Do I own the website",
         "Will I get the source code",
-        "Do I get the design files"
+        "Do I get the design files",
+        "Is the code mine",
+        "Does the domain belong to me"
       ],
       "keyGroups": [
         [
@@ -841,7 +986,8 @@
           "ownership",
           "source code",
           "the code",
-          "belong"
+          "belong",
+          "mine"
         ],
         [
           "who",
@@ -849,7 +995,10 @@
           "website",
           "code",
           "get",
-          "me"
+          "me",
+          "domain",
+          "is",
+          "mine"
         ]
       ],
       "priority": 2,
@@ -873,7 +1022,9 @@
         "Will I be able to change the text",
         "Do I need you for every change",
         "Do you train my team",
-        "Which CMS do you use"
+        "Which CMS do you use",
+        "Can my staff add pages",
+        "Do I need to know code to update my site"
       ],
       "keyGroups": [
         [
@@ -881,11 +1032,18 @@
           "update",
           "change",
           "cms",
-          "train"
+          "train",
+          "add page",
+          "add a page",
+          "new page"
         ],
         [
           "my team",
+          "staff",
+          "employee",
           "myself",
+          "by myself",
+          "on my own",
           "we",
           "website",
           "site",
@@ -936,7 +1094,9 @@
       "avoid": [
         "filament",
         "laralcn",
-        "obsidian"
+        "obsidian",
+        "livewire",
+        "inertia"
       ],
       "link": {
         "url": "https://abdulkadersafi.com/services",
@@ -990,7 +1150,8 @@
       "priority": 2,
       "avoid": [
         "arabic",
-        "speak"
+        "speak",
+        "rust"
       ],
       "link": {
         "url": "https://abdulkadersafi.com/about",
@@ -1038,7 +1199,9 @@
         "Tell me about yourself",
         "Who is Abdulkader Safi",
         "What is your background",
-        "Who is behind this site"
+        "Who is behind this site",
+        "Who made this website",
+        "Tell me about Safi"
       ],
       "keyGroups": [
         [
@@ -1055,7 +1218,10 @@
           "safi",
           "he",
           "yourself",
-          "behind"
+          "behind",
+          "this website",
+          "this site",
+          "abdulkader"
         ]
       ],
       "priority": 2,
@@ -1081,15 +1247,21 @@
         "Where have you worked",
         "What did you study",
         "Can I see your CV",
-        "How long have you been coding"
+        "How long have you been coding",
+        "How many years have you been doing this",
+        "Where did you study",
+        "Are you a senior developer"
       ],
       "keyGroups": [
         [
           "experience",
+          "how many year",
+          "senior",
           "cv",
           "resume",
           "where do you work",
           "you worked",
+          "did you work",
           "study",
           "university",
           "degree",
@@ -1102,7 +1274,9 @@
           "safi",
           "he",
           "how many",
-          "year"
+          "year",
+          "where",
+          "before"
         ]
       ],
       "priority": 2,
@@ -1123,19 +1297,27 @@
         "Do you have a portfolio",
         "Can you show me examples",
         "What projects have you done",
-        "Who are your clients"
+        "Who are your clients",
+        "Show me websites you made",
+        "Have you made anything like this before",
+        "Do you have case studies"
       ],
       "keyGroups": [
         [
           "portfolio",
           "project",
           "example",
+          "sample",
           "past work",
           "previous work",
           "your work",
-          "you built",
+          "have you built",
+          "have you made",
+          "you have built",
+          "you have made",
           "case study",
-          "client"
+          "client",
+          "show me"
         ],
         [
           "you",
@@ -1143,14 +1325,23 @@
           "show",
           "see",
           "past",
-          "previous"
+          "previous",
+          "any",
+          "website",
+          "app",
+          "work"
         ]
       ],
       "priority": 2,
       "avoid": [
         "redesign",
         "my project",
-        "a project"
+        "a project",
+        "new project",
+        "new client",
+        "per project",
+        "take client",
+        "this website"
       ],
       "link": {
         "url": "https://abdulkadersafi.com/work",
@@ -1237,11 +1428,15 @@
         "Do you work remotely",
         "Do you work with clients abroad",
         "What country are you in",
-        "Can you work with us from another country"
+        "Can you work with us from another country",
+        "What country are you from",
+        "Do you take clients from other countries"
       ],
       "keyGroups": [
         [
-          "where",
+          "where are you",
+          "where do you live",
+          "where is safi",
           "based",
           "located",
           "location",
@@ -1251,13 +1446,18 @@
           "overseas",
           "kuwait",
           "timezone",
-          "office"
+          "office",
+          "from the us",
+          "from the uk",
+          "from another"
         ],
         [
           "you",
           "your",
           "safi",
-          "work with"
+          "work",
+          "client",
+          "we"
         ]
       ],
       "priority": 2,
@@ -1285,7 +1485,10 @@
         "When can you start",
         "How soon can you start",
         "How fast do you reply",
-        "Are you accepting new clients"
+        "Are you accepting new clients",
+        "When could you start on my project",
+        "Do you have capacity right now",
+        "How quickly do you answer"
       ],
       "keyGroups": [
         [
@@ -1293,11 +1496,14 @@
           "availability",
           "taking",
           "accepting",
-          "can you start",
+          "capacity",
+          "you start",
           "you free",
           "you busy",
           "you reply",
-          "you respond"
+          "you respond",
+          "you answer",
+          "start date"
         ],
         [
           "you",
@@ -1327,6 +1533,9 @@
         "What is your email",
         "Can I message you",
         "Do you have whatsapp",
+        "How can I get in touch",
+        "What is the best way to reach you",
+        "Where can I email you",
         "What is your phone number"
       ],
       "keyGroups": [
@@ -1337,13 +1546,18 @@
           "phone",
           "whatsapp",
           "get in touch",
-          "message"
+          "in touch",
+          "message",
+          "write to"
         ],
         [
           "you",
           "your",
           "safi",
-          "him"
+          "him",
+          "how",
+          "way",
+          "where"
         ]
       ],
       "priority": 2,

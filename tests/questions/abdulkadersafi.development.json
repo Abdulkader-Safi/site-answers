@@ -1,0 +1,983 @@
+{
+ "note": "Written by Claude, who also wrote the entries, so real visitors will score lower. Tune on this set only.",
+ "inScope": [
+  {
+   "q": "what do u offer",
+   "want": [
+    "services"
+   ]
+  },
+  {
+   "q": "so what exactly do you do",
+   "want": [
+    "services"
+   ]
+  },
+  {
+   "q": "can you help my small business",
+   "want": [
+    "services"
+   ]
+  },
+  {
+   "q": "i need a new site for my restaurant",
+   "want": [
+    "websites"
+   ]
+  },
+  {
+   "q": "can u redo our old website its ugly",
+   "want": [
+    "websites"
+   ]
+  },
+  {
+   "q": "looking for someone to build an online store",
+   "want": [
+    "websites"
+   ]
+  },
+  {
+   "q": "we need a system to track our orders and staff",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "can you replace our excel sheets with something better",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "do you make crm for clinics",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "i want an app for my gym members",
+   "want": [
+    "mobile-apps"
+   ]
+  },
+  {
+   "q": "can you do an app for iphone and android",
+   "want": [
+    "mobile-apps"
+   ]
+  },
+  {
+   "q": "do u use flutter",
+   "want": [
+    "native-apps",
+    "skills"
+   ]
+  },
+  {
+   "q": "we waste hours copying orders between two tools can you fix that",
+   "want": [
+    "automation"
+   ]
+  },
+  {
+   "q": "can you set up an ai assistant for my company",
+   "want": [
+    "automation"
+   ]
+  },
+  {
+   "q": "do you design in figma",
+   "want": [
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "i have developers already i just need the design",
+   "want": [
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "how much u charge",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "whats the price for a simple app",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "are you expensive",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "how much would a 5 page website cost me",
+   "want": [
+    "website-price"
+   ]
+  },
+  {
+   "q": "price of an ecommerce site",
+   "want": [
+    "website-price"
+   ]
+  },
+  {
+   "q": "what happens if something breaks after launch",
+   "want": [
+    "payment-plan"
+   ]
+  },
+  {
+   "q": "do you host the website too",
+   "want": [
+    "payment-plan"
+   ]
+  },
+  {
+   "q": "can i get my money back if i dont like it",
+   "want": [
+    "refunds"
+   ]
+  },
+  {
+   "q": "how many weeks for a website",
+   "want": [
+    "website-time"
+   ]
+  },
+  {
+   "q": "how long would you need to build my site",
+   "want": [
+    "website-time"
+   ]
+  },
+  {
+   "q": "how long does it take to make an app",
+   "want": [
+    "app-time"
+   ]
+  },
+  {
+   "q": "what are the steps if we work together",
+   "want": [
+    "process"
+   ]
+  },
+  {
+   "q": "is the code mine after",
+   "want": [
+    "code-ownership"
+   ]
+  },
+  {
+   "q": "can i change the text on the site by myself",
+   "want": [
+    "edit-site"
+   ]
+  },
+  {
+   "q": "will my staff be able to add pages",
+   "want": [
+    "edit-site"
+   ]
+  },
+  {
+   "q": "do you build sites in arabic",
+   "want": [
+    "arabic"
+   ]
+  },
+  {
+   "q": "do you know typescript",
+   "want": [
+    "skills"
+   ]
+  },
+  {
+   "q": "what stack do you use",
+   "want": [
+    "skills"
+   ]
+  },
+  {
+   "q": "are you good with laravel",
+   "want": [
+    "skills"
+   ]
+  },
+  {
+   "q": "have you worked with rust before",
+   "want": [
+    "rust"
+   ]
+  },
+  {
+   "q": "who made this website",
+   "want": [
+    "about"
+   ]
+  },
+  {
+   "q": "who is abdulkader",
+   "want": [
+    "about"
+   ]
+  },
+  {
+   "q": "how many years have you been doing this",
+   "want": [
+    "experience"
+   ]
+  },
+  {
+   "q": "where did you study",
+   "want": [
+    "experience"
+   ]
+  },
+  {
+   "q": "do you have any examples of your work",
+   "want": [
+    "portfolio"
+   ]
+  },
+  {
+   "q": "show me some websites you made",
+   "want": [
+    "portfolio"
+   ]
+  },
+  {
+   "q": "what is this private crm thing",
+   "want": [
+    "crm-project"
+   ]
+  },
+  {
+   "q": "do you have a github",
+   "want": [
+    "open-source"
+   ]
+  },
+  {
+   "q": "which country are you from",
+   "want": [
+    "location",
+    "about"
+   ]
+  },
+  {
+   "q": "are you in dubai or kuwait",
+   "want": [
+    "location"
+   ]
+  },
+  {
+   "q": "are you free next month",
+   "want": [
+    "availability"
+   ]
+  },
+  {
+   "q": "when could you start on my project",
+   "want": [
+    "availability"
+   ]
+  },
+  {
+   "q": "what is your whatsapp",
+   "want": [
+    "contact"
+   ]
+  },
+  {
+   "q": "how can i get in touch",
+   "want": [
+    "contact"
+   ]
+  },
+  {
+   "q": "is a freelancer cheaper than an agency",
+   "want": [
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#0"
+   ]
+  },
+  {
+   "q": "what is an mcp server",
+   "want": [
+    "i-built-an-mcp-server-for-my-portfolio-heres-why-it-matters#0"
+   ]
+  },
+  {
+   "q": "how long does seo take to work",
+   "want": [
+    "mastering-seo-a-comprehensive-guide-for-any-website#2"
+   ]
+  },
+  {
+   "q": "is .net 10 lts",
+   "want": [
+    "net-10-released-complete-guide-to-new-features-and-performance-improvements-in-2025#0"
+   ]
+  },
+  {
+   "q": "why are vps getting more expensive",
+   "want": [
+    "vps-prices-are-rising-everywhere-in-2026-hetzner-ovhcloud-hostinger#0"
+   ]
+  },
+  {
+   "q": "how long should a smoke test take",
+   "want": [
+    "smoke-testing-the-30-second-check-that-saves-your-deploys#2"
+   ]
+  },
+  {
+   "q": "is openclaw cheaper than cowork",
+   "want": [
+    "claude-cowork-vs-openclaw-vs-hermes-agent#1"
+   ]
+  },
+  {
+   "q": "how long is .net 10 supported for",
+   "want": [
+    "net-10-released-complete-guide-to-new-features-and-performance-improvements-in-2025#0"
+   ]
+  },
+  {
+   "q": "i changed the appwrite env and nothing happend after restart",
+   "want": [
+    "self-hosting-appwrite-behind-caddy-what-the-installer-leaves-open#2"
+   ]
+  },
+  {
+   "q": "is caching harder with graphql than rest",
+   "want": [
+    "should-you-migrate-from-rest-to-graphql-what-to-consider#3"
+   ]
+  },
+  {
+   "q": "react or svelte for a vscode extension",
+   "want": [
+    "open-source-vs-code-extension-starters-react-and-svelte-with-tailwind#1"
+   ]
+  },
+  {
+   "q": "whats rsync",
+   "want": [
+    "mastering-rsync-the-ultimate-command-for-fast-code-deployment-and-server-syncing#0"
+   ]
+  },
+  {
+   "q": "why did figma buy payload",
+   "want": [
+    "why-figma-bought-payload-cms-and-why-it-actually-makes-a-lot-of-sense#0"
+   ]
+  },
+  {
+   "q": "can i use dirname in mjs",
+   "want": [
+    "js-or-mjs-for-a-small-node-script#4"
+   ]
+  },
+  {
+   "q": "is jscrambler safe",
+   "want": [
+    "the-jscrambler-npm-hack-drops-a-stealer-that-hunts-your-ai-tool-keys#0"
+   ]
+  },
+  {
+   "q": "when should i not use docker containers",
+   "want": [
+    "when-why-you-should-containerize-your-application-a-comprehensive-guide#3"
+   ]
+  },
+  {
+   "q": "how long does a business website take",
+   "want": [
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ]
+  },
+  {
+   "q": "do i need github actions for gitbaseddocs",
+   "want": [
+    "syncing-from-github-without-actions#0"
+   ]
+  },
+  {
+   "q": "markdown or html for notes",
+   "want": [
+    "is-markdown-dead-why-i-keep-asking-ai-for-html-notes-instead#2"
+   ]
+  },
+  {
+   "q": "does anyone still use soap",
+   "want": [
+    "exploring-api-types-rest-graphql-grpc-and-more#2"
+   ]
+  },
+  {
+   "q": "did hetzner prices go up for existing servers",
+   "want": [
+    "moving-from-vercel-to-hetzner-with-coolify-dead-prices#3"
+   ]
+  },
+  {
+   "q": "should i make my own game engine or use unity",
+   "want": [
+    "building-a-game-engine-from-scratch-in-c-and-cpp-with-vulkan#5"
+   ]
+  },
+  {
+   "q": "is expo ok for beginers",
+   "want": [
+    "building-cross-platform-apps-with-react-native-and-expo#4"
+   ]
+  },
+  {
+   "q": "will google penalise me for having few backlinks",
+   "want": [
+    "my-blog-kept-its-google-positions-but-lost-97-of-impressions#3"
+   ]
+  },
+  {
+   "q": "how to name rest endpoints",
+   "want": [
+    "building-scalable-apis-rest-best-practices-you-shouldnt-ignore#2"
+   ]
+  },
+  {
+   "q": "does png quality slider do anything",
+   "want": [
+    "imagemagick-for-obsidian-100-the-port-that-deleted-more-than-it-added#6",
+    "imagemagick-for-vs-code-040-optimization-presets#6"
+   ]
+  },
+  {
+   "q": "what can dia browser do",
+   "want": [
+    "dia-the-ai-browser-thats-changing-how-we-use-the-web-2025-guide#2"
+   ]
+  },
+  {
+   "q": "does the laralcn figma file have dark mode",
+   "want": [
+    "the-laralcn-ui-figma-library-designed-from-the-blade-code-then-ahead-of-it#1"
+   ]
+  },
+  {
+   "q": "can i book a call",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "schedule a meeting for next week",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "can we hop on a zoom tomorrow",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "i want to talk to safi",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "can you call me",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "lets arrange a phone call",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "i would like to set up a meeting about my project",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "can we meet",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "book appointment",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "do you have time for a quick call this week",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "i want to start a project",
+   "want": [
+    "start-project"
+   ]
+  },
+  {
+   "q": "i would like to hire you",
+   "want": [
+    "start-project"
+   ]
+  },
+  {
+   "q": "can we discuss a project",
+   "want": [
+    "start-project"
+   ]
+  },
+  {
+   "q": "ready to start working together",
+   "want": [
+    "start-project"
+   ]
+  },
+  {
+   "q": "what kind of stuff can u build",
+   "want": [
+    "services"
+   ]
+  },
+  {
+   "q": "hi can you tell me what you offer",
+   "want": [
+    "services"
+   ]
+  },
+  {
+   "q": "my company needs a website asap",
+   "want": [
+    "websites"
+   ]
+  },
+  {
+   "q": "i want to refresh my site design",
+   "want": [
+    "websites",
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "can you fix my existing website",
+   "want": [
+    "websites",
+    "payment-plan"
+   ]
+  },
+  {
+   "q": "we want a portal where customers can log in",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "can you build something like salesforce but simpler",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "need software to manage my warehouse",
+   "want": [
+    "systems"
+   ]
+  },
+  {
+   "q": "i have an idea for an app where do i start",
+   "want": [
+    "mobile-apps"
+   ]
+  },
+  {
+   "q": "do you publish the app to the stores for us",
+   "want": [
+    "mobile-apps"
+   ]
+  },
+  {
+   "q": "can you make our invoices send automatically",
+   "want": [
+    "automation"
+   ]
+  },
+  {
+   "q": "can ai answer my customers",
+   "want": [
+    "automation"
+   ]
+  },
+  {
+   "q": "can you draw the screens for my startup",
+   "want": [
+    "ui-ux"
+   ]
+  },
+  {
+   "q": "what would it cost to work with you",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "ballpark price for a crm",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "do you charge per hour or per project",
+   "want": [
+    "pricing"
+   ]
+  },
+  {
+   "q": "cheap website price",
+   "want": [
+    "website-price"
+   ]
+  },
+  {
+   "q": "how much for a small shop website",
+   "want": [
+    "website-price"
+   ]
+  },
+  {
+   "q": "do you fix bugs after the site is live",
+   "want": [
+    "payment-plan"
+   ]
+  },
+  {
+   "q": "what if i change my mind halfway",
+   "want": [
+    "refunds"
+   ]
+  },
+  {
+   "q": "i need it in 2 weeks is that possible",
+   "want": [
+    "website-time",
+    "app-time",
+    "availability"
+   ]
+  },
+  {
+   "q": "how long until my website is live",
+   "want": [
+    "website-time"
+   ]
+  },
+  {
+   "q": "how do we begin",
+   "want": [
+    "process"
+   ]
+  },
+  {
+   "q": "do i get to see it while you are building",
+   "want": [
+    "process"
+   ]
+  },
+  {
+   "q": "does the domain belong to me",
+   "want": [
+    "code-ownership"
+   ]
+  },
+  {
+   "q": "do i need to know coding to update my site",
+   "want": [
+    "edit-site"
+   ]
+  },
+  {
+   "q": "website in arabic and english how",
+   "want": [
+    "arabic"
+   ]
+  },
+  {
+   "q": "have you used next js",
+   "want": [
+    "skills"
+   ]
+  },
+  {
+   "q": "do you write python",
+   "want": [
+    "skills"
+   ]
+  },
+  {
+   "q": "tell me about safi",
+   "want": [
+    "about"
+   ]
+  },
+  {
+   "q": "where did you work before",
+   "want": [
+    "experience"
+   ]
+  },
+  {
+   "q": "are you a senior developer",
+   "want": [
+    "experience",
+    "about"
+   ]
+  },
+  {
+   "q": "got any case studies",
+   "want": [
+    "portfolio"
+   ]
+  },
+  {
+   "q": "have you made anything for clinics",
+   "want": [
+    "portfolio"
+   ]
+  },
+  {
+   "q": "any vs code extensions from you",
+   "want": [
+    "open-source"
+   ]
+  },
+  {
+   "q": "do you take clients from the us",
+   "want": [
+    "location"
+   ]
+  },
+  {
+   "q": "can we work remotely",
+   "want": [
+    "location"
+   ]
+  },
+  {
+   "q": "do you have capacity right now",
+   "want": [
+    "availability"
+   ]
+  },
+  {
+   "q": "how quickly do you answer emails",
+   "want": [
+    "availability",
+    "contact"
+   ]
+  },
+  {
+   "q": "whats the best way to reach you",
+   "want": [
+    "contact"
+   ]
+  },
+  {
+   "q": "where can i email you",
+   "want": [
+    "contact"
+   ]
+  },
+  {
+   "q": "hey can we jump on a call tomorrow",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "is it possible to book some time with safi",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "id like to arrange a chat about my idea",
+   "want": [
+    "book-meeting"
+   ]
+  },
+  {
+   "q": "i want to hire you for a project",
+   "want": [
+    "start-project"
+   ]
+  },
+  {
+   "q": "is markdown dead",
+   "want": [
+    "is-markdown-dead-why-i-keep-asking-ai-for-html-notes-instead#0"
+   ]
+  },
+  {
+   "q": "what does an mcp server do",
+   "want": [
+    "i-built-an-mcp-server-for-my-portfolio-heres-why-it-matters#0"
+   ]
+  },
+  {
+   "q": "how to check a freelancer before hiring",
+   "want": [
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#4"
+   ]
+  }
+ ],
+ "offTopic": [
+  "how do i roast a chicken",
+  "what is the weather in kuwait today",
+  "who won the world cup",
+  "my dog is sick",
+  "best pizza near me",
+  "tell me a joke",
+  "how tall is mount everest",
+  "can you do my homework",
+  "how do i tie a tie",
+  "what time is it",
+  "whats the capital of france",
+  "recommend me a good movie",
+  "how do i lose weight fast",
+  "is it going to rain tomorrow",
+  "write me a poem about love",
+  "who is the president of the usa",
+  "what should i cook tonight",
+  "how much is a flight to dubai",
+  "best phone to buy in 2026",
+  "can you book me a hotel room",
+  "what is 25 times 4",
+  "how do i fix a leaking tap",
+  "do you sell shoes",
+  "i need a doctor",
+  "how old is messi",
+  "translate hello to spanish",
+  "how do i get a visa for canada",
+  "what is the bitcoin price",
+  "my car wont start",
+  "why is the sky blue",
+  "can you recommend a restaurant",
+  "whats the time in tokyo",
+  "how do i get rid of ants",
+  "is coffee bad for you",
+  "who invented the telephone",
+  "help me with my math homework",
+  "where can i buy a used car",
+  "how many calories in an egg",
+  "sing me a song",
+  "what is the meaning of life",
+  "how do i change a tyre",
+  "when is ramadan",
+  "do you like football",
+  "can you lend me money",
+  "how do i learn to swim"
+ ],
+ "misspelt": [
+  {
+   "clean": "what services do you offer",
+   "typed": "wat servises do u offer"
+  },
+  {
+   "clean": "how much does a website cost",
+   "typed": "how much dose a websit cost"
+  },
+  {
+   "clean": "do you build mobile apps",
+   "typed": "do u bild mobile aps"
+  },
+  {
+   "clean": "can you automate my business",
+   "typed": "can u automte my bussiness"
+  },
+  {
+   "clean": "who owns the code",
+   "typed": "who ownes teh code"
+  },
+  {
+   "clean": "can my team edit the site",
+   "typed": "can my teem edit the site"
+  },
+  {
+   "clean": "do you do arabic websites",
+   "typed": "do u do arabik websites"
+  },
+  {
+   "clean": "where are you based",
+   "typed": "were are u basd"
+  },
+  {
+   "clean": "are you available",
+   "typed": "are you availabel"
+  },
+  {
+   "clean": "how do i contact you",
+   "typed": "how do i contcat u"
+  },
+  {
+   "clean": "do you offer maintenance",
+   "typed": "do you offer maintenence"
+  },
+  {
+   "clean": "can i get a refund",
+   "typed": "can i get a refnd"
+  },
+  {
+   "clean": "do you know laravel",
+   "typed": "do u know laravle"
+  },
+  {
+   "clean": "show me past projects",
+   "typed": "show me past projcts"
+  },
+  {
+   "clean": "how long does a website take",
+   "typed": "how long dose a webiste take"
+  },
+  {
+   "clean": "what is your process",
+   "typed": "wats ur proces"
+  },
+  {
+   "clean": "do you do ui design",
+   "typed": "do u do ui desgin"
+  },
+  {
+   "clean": "book a meeting",
+   "typed": "book a meetting"
+  },
+  {
+   "clean": "schedule a call",
+   "typed": "shedule a call"
+  },
+  {
+   "clean": "do you have open source projects",
+   "typed": "do u hav open sorce projects"
+  }
+ ]
+}

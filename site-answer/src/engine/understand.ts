@@ -13,7 +13,7 @@ const EXPAND: Record<string, string> = {
 
 const IRREGULAR: Record<string, string> = {
   built: 'build', made: 'make', paid: 'pay', wrote: 'write', written: 'write', took: 'take',
-  bought: 'buy', cheaper: 'cheap', cheapest: 'cheap', studied: 'study', does: 'do',
+  bought: 'buy', cheaper: 'cheap', cheapest: 'cheap', studied: 'study', used: 'use', does: 'do',
 }
 
 /** Words that shape a question and never say what it is about. */
@@ -49,7 +49,7 @@ export function words(text: string): string[] {
     .toLowerCase()
     .normalize('NFKC')
     .replace(/[\u2018\u2019\u02bc`]/g, "'")
-    .replace(/\b([a-z]+)\.js\b/g, '$1js')
+    .replace(/\b([a-z]+)[. ]js\b/g, '$1js')
     .replace(/\be-mail/g, 'email')
     .replace(/\bweb ?sites?\b/g, 'website')
     .replace(/'/g, '')

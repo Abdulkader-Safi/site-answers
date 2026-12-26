@@ -13,6 +13,9 @@ const WORDING_BONUS = 0.15
 /** A line of small words only ("what do you do") has to be this close to an example question. */
 const SAME_WORDING = 0.75
 
+/** A single shared word counts in full from this share of the highest possible weight. */
+const COMMON = 0.8
+
 export type Scored = { item: IndexedEntry; score: number; matched: string[] }
 
 /** How much a word says. Rare words count more, and a word the project never used counts most. */
@@ -79,7 +82,9 @@ function wordScore(item: IndexedEntry, line: Line, index: ProjectIndex): { score
     if (!count || count < Math.min(2, line.content.length)) continue
     const share = question.size ? total(hits, index) / total(question, index) : 0
     // One shared word is thin evidence, so more of the entry's own question has to be in it.
-    const fit = count > 1 ? 0.75 + 0.25 * share : 0.4 + 0.6 * share
+    // A common word on its own ("time") says less again.
+    const alone = Math.min(1, weight([...hits, ...titleHits][0], index) / (COMMON * Math.log(1 + index.entries.size)))
+    const fit = count > 1 ? 0.75 + 0.25 * share : (0.4 + 0.6 * share) * alone
     const score = ((total(hits, index) + 0.5 * total(titleHits, index)) / whole) * fit
     if (score > best.score) best = { score, matched: [...hits, ...titleHits] }
   }
@@ -109,9 +114,10 @@ export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
     const byWord = line.content.length ? wordScore(item, line, index) : { score: 0, matched: [] }
     let best = byKey.score >= byWord.score ? byKey : byWord
     const alike = line.stems.length && (best.score > 0 || !line.content.length) ? likeness(item, line) : 0
-    if (!line.content.length && alike >= SAME_WORDING) best = { score: alike, matched: line.stems }
+    // An example question typed word for word is always a full match.
+    if (alike === 1 || (!line.content.length && alike >= SAME_WORDING)) best = { score: Math.max(best.score, alike), matched: line.stems }
     if (best.score <= 0) continue
-    const score = best.score + WORDING_BONUS * alike + PRIORITY_BONUS * (item.entry.priority ?? 0)
+    const score = best.score * (1 + WORDING_BONUS * alike) + PRIORITY_BONUS * (item.entry.priority ?? 0)
     scored.push({ item, ...best, score })
   }
   return scored.sort((a, b) => b.score - a.score || (a.item.entry.id < b.item.entry.id ? -1 : 1))
