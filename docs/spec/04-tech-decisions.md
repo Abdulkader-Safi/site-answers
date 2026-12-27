@@ -68,9 +68,10 @@ For each decision: what was chosen, what else was considered, and why, traced to
 
 ## MCP server
 
-- **Choice:** `mcp-handler` 2.6.0 with `@modelcontextprotocol/server` 2.6.0 and our own tools at `/mcp`. Sign-in reuses the OAuth code from Almanac (`~/Documents/Safi/MCP/Almanac-MCP/dashboard/src`), but its connect page uses the dashboard session in place of a password form.
-- **Considered:** `@payloadcms/plugin-mcp` 3.97.0. Its docs do not mention drafts or limiting a key to one project ([docs](https://payloadcms.com/docs/plugins/mcp)), and its generic tools return whole documents.
-- **Why:** Drafts by default, publish as a separate right, and project limits are Musts (FR-MCP-02, FR-MCP-03). Almanac already connects to Claude this way.
+- **Choice:** `@payloadcms/plugin-mcp` 3.97.0 at `/mcp`, with our own OAuth sign-in in place of its API keys. It has two small tools of ours: test a question, and run an import. The skill explains how to use Payload's tools. Sign-in reuses the OAuth code from Almanac (`~/Documents/Safi/MCP/Almanac-MCP/dashboard/src`), but its connect page uses the dashboard session in place of a password form.
+- **Considered:** Our own server with `mcp-handler` 2.6.0 and 12 tools, which M7 built. `payload-mcp-oauth` by BrainWeb: OAuth for the same plugin, but our sign-in was already there, with the right to publish for each connection.
+- **Why:** Safi chose it on 27 December 2026: less code of our own.
+- **Landmines:** The plugin saves straight to the live version unless it is asked for a draft, and can change many entries in one call. So the rules for drafts, publishing and archiving stand in the entries collection, where every tool has to pass. Replies are longer than those of our own tools, and nothing reports clashing questions after a write.
 
 ## Background jobs
 
@@ -115,7 +116,7 @@ No new hosting cost if it runs on the existing VPS. No per-message cost. SMTP is
 
 ## Licensing
 
-Private at first. Payload, Vitest and esbuild are MIT. PyBot, `mcp-handler`, the MCP SDK and Playwright are Apache-2.0. All are fine for private or commercial use with notices kept.
+Private at first. Payload, Vitest and esbuild are MIT. PyBot, `mcp-handler` and Playwright are Apache-2.0. The Payload plugin is MIT. All are fine for private or commercial use with notices kept.
 
 ## Top technical risks
 

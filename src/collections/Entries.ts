@@ -4,6 +4,7 @@ import { clashes } from '../lib/ask'
 import { idOf, newContentVersion } from '../lib/contentVersion'
 import { previousVersion } from '../lib/previousVersion'
 import { isWebAddress } from '../lib/validate'
+import { claudeRules } from '../mcp/rules'
 
 /** Set by the server, for the import and for Claude. */
 const SERVER_FIELDS = ['origin', 'source', 'sourceUrl', 'sourceKey', 'sourceHash', 'edited'] as const
@@ -28,16 +29,17 @@ export const Entries: CollectionConfig = {
   // The hooks below need the project, even when a request asks for other fields only.
   forceSelect: { project: true },
   hooks: {
+    beforeOperation: [claudeRules],
     beforeValidate: [
       // Not field access: Payload would then drop these fields when a version is restored.
       ({ data, originalDoc, req }) => {
         if (!data || req.payloadAPI === 'local') return data
         const kept = Object.fromEntries(SERVER_FIELDS.map((name) => [name, originalDoc?.[name]]))
         const changed = IMPORTED_FIELDS.some((name) => name in data && (data[name] || null) !== (originalDoc?.[name] || null))
-        const edited = Boolean(kept.edited || (kept.origin === 'import' && changed))
+        const edited = (req.context.edited as boolean | undefined) ?? Boolean(kept.edited || (kept.origin === 'import' && changed))
         // In another project the entry has no source, and the import of this one makes it again.
         const moved = originalDoc?.project && data.project && idOf(data.project) !== idOf(originalDoc.project)
-        return { ...data, ...kept, origin: kept.origin ?? 'manual', edited, ...(moved ? { source: null, sourceKey: null, sourceHash: null } : {}) }
+        return { ...data, ...kept, origin: kept.origin ?? (req.payloadAPI === 'MCP' ? 'claude' : 'manual'), edited, ...(moved ? { source: null, sourceKey: null, sourceHash: null } : {}) }
       },
     ],
     afterChange: [

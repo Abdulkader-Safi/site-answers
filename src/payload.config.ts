@@ -22,6 +22,7 @@ import { sentenceLabels } from './lib/labels'
 import { notFound } from './lib/notFound'
 import { migrations } from './migrations'
 import { archiveWords } from './lib/words'
+import { claude } from './mcp/plugin'
 import type { Config } from './payload-types'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -68,6 +69,7 @@ export default buildConfig({
         },
       },
     }),
+    claude,
   ],
   i18n: { translations: { en: archiveWords } },
   // Nothing uses it, and REST under /api is enough for the dashboard.

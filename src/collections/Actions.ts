@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { APIError, type Block, type CollectionConfig } from 'payload'
 
-import { isAdmin } from '../lib/access'
+import { hideFromClaude, isAdmin } from '../lib/access'
 import { checkAction, hideSecrets, keepApiResults } from '../lib/checkAction'
 import { idOf, newContentVersion } from '../lib/contentVersion'
 import { DeliveryError, sendResult } from '../lib/sendResult'
@@ -137,7 +137,7 @@ export const Actions: CollectionConfig = {
       },
     },
   ],
-  fields: [
+  fields: hideFromClaude([
     { name: 'name', type: 'text', required: true, admin: { description: 'Also the text of its button, such as Book a meeting.' } },
     { name: 'enabled', type: 'checkbox', defaultValue: true, label: 'Switched on' },
     {
@@ -204,5 +204,5 @@ export const Actions: CollectionConfig = {
     { name: 'sendTest', type: 'ui', admin: { components: { Field: '/admin/SendTest#SendTest' } } },
     { name: 'successText', type: 'textarea', required: true, defaultValue: 'Thanks. Your request was sent.', label: 'Last message' },
     { name: 'secrets', type: 'json', hidden: true },
-  ],
+  ]),
 }

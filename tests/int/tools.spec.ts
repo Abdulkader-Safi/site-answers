@@ -7,7 +7,6 @@ import { forProject } from '@/lib/forProject'
 import { hashOf, type Item } from '@/lib/readPage'
 import { recordMissed } from '@/lib/missed'
 import { inTransaction } from '@/lib/transaction'
-import { tools } from '@/mcp/tools'
 import { PASSWORD, payload } from './api'
 import { closeAll, connect, tokensFor, run } from './mcpClient'
 
@@ -45,55 +44,66 @@ afterAll(async () => {
   await payload.destroy()
 })
 
-it('writes drafts that visitors do not see, until a connection with the right publishes them', async () => {
-  const made = await run(writer, 'create_entries', {
-    project: 'bakery',
-    entries: [{ title: 'Do you make wedding cakes?', answer: 'Yes, order two weeks before.', questions: ['do you make wedding cakes', 'what bread do you bake'], key_groups: [['cake', 'cakes']], link_url: 'https://example.com/cakes' }],
-  })
-  const [{ id }] = made.created
-  expect(made.clashes).toMatchObject([{ entry: id, question: 'what bread do you bake', also_in: bread }])
-  expect(await inA().get('entries', id)).toMatchObject({ origin: 'claude', _status: 'draft', linkUrl: 'https://example.com/cakes' })
-  expect(await visitor('can you make wedding cakes')).not.toContain('two weeks')
-  expect(await run(writer, 'test_question', { project: 'bakery', question: 'can you make wedding cakes' })).toMatchObject({ outcome: 'answered', reply: 'Yes, order two weeks before.' })
-  expect((await run(writer, 'test_question', { project: 'bakery', question: 'can you make wedding cakes', include_drafts: false })).outcome).not.toBe('answered')
+const entry = (data: object) => ({ project: a, priority: 2, origin: 'claude', ...data })
+const cakes = { title: 'Do you make wedding cakes?', answer: 'Yes, order two weeks before.', questions: ['do you make wedding cakes'], keyGroups: [{ words: ['cake', 'cakes'] }], linkUrl: 'https://example.com/cakes' }
+const latest = async (id: number) => (await inA().find('entries', { where: { id: { equals: id } }, draft: true }))[0]
 
-  expect((await run(writer, 'publish_entries', { project: 'bakery', ids: [id] })).error).toContain('may not publish')
+it('writes drafts that visitors do not see, until a connection with the right publishes them', async () => {
+  // Whatever it asks for, and whatever it may do.
+  for (const asked of [{}, { draft: false, _status: 'published' }]) {
+    const { id } = await run(publisher, 'createEntries', entry({ ...cakes, ...asked, origin: 'manual', sourceKey: 'mine' }))
+    expect(await inA().get('entries', id)).toMatchObject({ ...cakes, keyGroups: [{ words: ['cake', 'cakes'] }], origin: 'claude', sourceKey: null, _status: 'draft' })
+    await payload.delete({ collection: 'entries', where: { id: { equals: id } } })
+  }
+  const { id } = await run(writer, 'createEntries', entry(cakes))
+  expect(await visitor('can you make wedding cakes')).not.toContain('two weeks')
+  expect(await run(writer, 'testQuestion', { project: a, question: 'can you make wedding cakes' })).toMatchObject({ outcome: 'answered', reply: 'Yes, order two weeks before.' })
+  expect((await run(writer, 'testQuestion', { project: a, question: 'can you make wedding cakes', drafts: false })).outcome).not.toBe('answered')
+
+  for (const draft of [undefined, false, true]) expect((await run(writer, 'updateEntries', { id, _status: 'published', draft })).error).toContain('may not publish')
   expect((await inA().get('entries', id))?._status).toBe('draft')
-  // All or none.
-  expect((await run(publisher, 'publish_entries', { project: 'bakery', ids: [id, 999999] })).error).toContain('999999 not found')
-  expect((await inA().get('entries', id))?._status).toBe('draft')
-  expect(await run(publisher, 'publish_entries', { project: 'bakery', ids: [id] })).toEqual({ published: [id] })
+  expect((await run(publisher, 'updateEntries', { id, _status: 'published' }))._status).toBe('published')
   expect(await visitor('can you make wedding cakes')).toContain('two weeks')
 })
 
 it('keeps the old answer for visitors while a published entry has changes', async () => {
-  const changed = await run(publisher, 'update_entry', { project: 'bakery', id: bread, answer: 'Rye and spelt.', add_questions: ['which loaves are there', 'What bread do u bake?'] })
-  expect(changed).toEqual({ id: bread, state: 'published, with changes that are not', clashes: [] })
-  expect(await visitor('what bread do you bake')).toBe('Rye bread.')
-  expect(await run(writer, 'get_entry', { project: 'bakery', id: bread })).toMatchObject({
-    answer: 'Rye and spelt.', published_answer: 'Rye bread.', questions: ['what bread do you bake', 'which loaves are there'], title: 'What bread do you bake?',
-  })
+  for (const [client, draft] of [[writer, false], [publisher, undefined]] as const) {
+    await run(client, 'updateEntries', { id: bread, answer: 'Rye and spelt.', draft })
+    expect(await visitor('what bread do you bake')).toBe('Rye bread.')
+  }
   // A second change builds on the first, also at the same moment.
-  await Promise.all(['one two', 'three four', 'five six'].map((question) => run(writer, 'update_entry', { project: 'bakery', id: bread, add_questions: [question] })))
-  expect((await run(writer, 'get_entry', { project: 'bakery', id: bread })).questions).toHaveLength(5)
-  expect((await run(writer, 'search_entries', { project: 'bakery', status: 'draft' })).entries).toMatchObject([{ id: bread, state: 'published, with changes that are not' }])
-  await run(publisher, 'publish_entries', { project: 'bakery', ids: [bread] })
+  await Promise.all([
+    run(writer, 'updateEntries', { id: bread, topic: 'bread' }),
+    run(writer, 'updateEntries', { id: bread, questions: ['what bread do you bake', 'which loaves are there'] }),
+    run(writer, 'updateEntries', { id: bread, linkUrl: 'https://example.com/bread' }),
+  ])
+  const all = { title: 'What bread do you bake?', answer: 'Rye and spelt.', topic: 'bread', linkUrl: 'https://example.com/bread', questions: ['what bread do you bake', 'which loaves are there'] }
+  expect((await run(writer, 'findEntries', { id: bread, draft: true })).docs).toMatchObject([{ ...all, _status: 'draft' }])
+  expect((await run(writer, 'findEntries', { id: bread })).docs).toMatchObject([{ answer: 'Rye bread.', _status: 'published' }])
+  await run(publisher, 'updateEntries', { id: bread, _status: 'published' })
+  expect(await inA().get('entries', bread)).toMatchObject({ ...all, _status: 'published' })
   expect(await visitor('what bread do you bake')).toBe('Rye and spelt.')
-  expect((await run(writer, 'search_entries', { project: 'bakery', query: 'SPELT bread' })).entries).toMatchObject([{ id: bread, state: 'published', example_questions: 5 }])
-  expect(await run(writer, 'search_entries', { project: 'bakery', query: 'spelt zebra' })).toEqual({ total: 0, entries: [] })
-  expect((await run(writer, 'update_entry', { project: 'bakery', id: bread })).error).toContain('Say what should change')
 })
 
 it('archives its drafts, and a published entry only with the right', async () => {
+  const deletedAt = new Date().toISOString()
   const draft = (await inA().create('entries', { title: 'T', answer: 'x' })).id
-  expect(await run(writer, 'archive_entry', { project: 'bakery', id: draft })).toEqual({ id: draft, state: 'archived' })
+  expect((await run(writer, 'updateEntries', { id: draft, deletedAt })).error).toBeUndefined()
+  expect(await inA().find('entries', { where: { id: { equals: draft } } })).toEqual([])
   // Changes that wait do not make it a draft.
-  await run(writer, 'update_entry', { project: 'bakery', id: bread, answer: 'New.' })
-  expect((await run(writer, 'archive_entry', { project: 'bakery', id: bread })).error).toContain('may not publish')
+  await run(writer, 'updateEntries', { id: bread, answer: 'New.' })
+  expect((await run(writer, 'updateEntries', { id: bread, deletedAt })).error).toContain('may not publish')
   expect(await visitor('what bread do you bake')).toBe('Rye bread.')
-  await run(publisher, 'archive_entry', { project: 'bakery', id: bread })
+  await run(publisher, 'updateEntries', { id: bread, deletedAt })
   expect(await visitor('what bread do you bake')).not.toBe('Rye bread.')
-  expect((await run(writer, 'get_entry', { project: 'bakery', id: bread })).error).toContain('not found')
+})
+
+it('changes one entry at a time', async () => {
+  for (const client of [writer, publisher]) {
+    expect((await run(client, 'updateEntries', { where: '{"title":{"exists":true}}', answer: 'x' })).error).toContain('one entry at a time')
+    expect((await run(client, 'updateEntries', { where: '{"title":{"exists":true}}', _status: 'published' })).error).toContain('one entry at a time')
+  }
+  expect(await visitor('what bread do you bake')).toBe('Rye bread.')
 })
 
 it('keeps the import away from what Claude changed, and lets it go on after new example questions', async () => {
@@ -106,18 +116,18 @@ it('keeps the import away from what Claude changed, and lets it go on after new 
 
   const id = await make()
   expect(await planned()).toBe(1)
-  await run(publisher, 'update_entry', { project: 'bakery', id, add_questions: ['another way to ask'] })
+  await run(publisher, 'updateEntries', { id, questions: ['another way to ask'] })
   // It would throw the draft away.
   expect(await planned()).toBe(0)
-  await run(publisher, 'publish_entries', { project: 'bakery', ids: [id] })
+  await run(publisher, 'updateEntries', { id, _status: 'published' })
   expect(await planned()).toBe(1)
-  await run(publisher, 'update_entry', { project: 'bakery', id, answer: 'Better.' })
-  await run(publisher, 'publish_entries', { project: 'bakery', ids: [id] })
+  await run(publisher, 'updateEntries', { id, answer: 'Better.' })
+  await run(publisher, 'updateEntries', { id, _status: 'published' })
   expect(await inA().get('entries', id)).toMatchObject({ edited: true, answer: 'Better.' })
   expect(await planned()).toBe(0)
   await payload.delete({ collection: 'entries', where: { id: { equals: id } } })
   const other = await make()
-  await run(publisher, 'archive_entry', { project: 'bakery', id: other })
+  await run(publisher, 'updateEntries', { id: other, deletedAt: new Date().toISOString() })
   expect(await planned()).toBe(0)
 })
 
@@ -125,55 +135,63 @@ it('turns a missed question into a draft that answers it', async () => {
   await miss(a, 'do you deliver to my house, mail me at ann@example.com')
   await miss(a, 'do you sell zebras')
   await miss(a, 'do you sell zebras')
-  const { total, questions } = await run(writer, 'list_missed_questions', { project: 'bakery', days: 7 })
-  expect(total).toBe(2)
-  expect(questions).toMatchObject([{ text: 'do you sell zebras', times_asked: 2 }, { text: 'do you deliver to my house, mail me at [email]' }])
+  const open = { where: JSON.stringify({ project: { equals: a }, status: { equals: 'open' }, lastAskedAt: { greater_than: new Date(Date.now() - 7 * 86_400_000).toISOString() } }), sort: '-count' }
+  const { docs } = await run(writer, 'findMissedQuestions', open)
+  expect(docs).toMatchObject([{ text: 'do you sell zebras', count: 2 }, { text: 'do you deliver to my house, mail me at [email]' }])
 
-  const { created: [{ id }] } = await run(writer, 'create_entries', { project: 'bakery', entries: [{ title: 'Do you deliver?', answer: 'Yes, in town.', questions: ['do you deliver'], key_groups: [['deliver', 'delivery']] }] })
-  expect(await run(writer, 'resolve_missed_question', { project: 'bakery', id: questions[1].id, entry_id: id })).toEqual({ id: questions[1].id, status: 'resolved', entry: { id, state: 'draft' } })
-  expect((await run(writer, 'test_question', { project: 'bakery', question: 'do you deliver to my house' })).reply).toBe('Yes, in town.')
-  expect((await run(writer, 'resolve_missed_question', { project: 'bakery', id: questions[0].id, dismiss: true })).status).toBe('dismissed')
-  expect((await run(writer, 'list_missed_questions', { project: 'bakery' })).total).toBe(0)
-  for (const args of [{}, { entry_id: id, dismiss: true }]) expect((await run(writer, 'resolve_missed_question', { project: 'bakery', id: questions[0].id, ...args })).error).toContain('Give either')
+  const { id } = await run(writer, 'createEntries', entry({ title: 'Do you deliver?', answer: 'Yes, in town.', questions: ['do you deliver'], keyGroups: [{ words: ['deliver', 'delivery'] }] }))
+  // Only the entry and the status change.
+  expect(await run(writer, 'updateMissedQuestions', { id: docs[1].id, resolvedEntry: id, text: 'planted', count: 900 })).toMatchObject({ status: 'resolved', text: docs[1].text, count: 1 })
+  expect(await latest(id)).toMatchObject({ _status: 'draft', questions: ['do you deliver', 'do you deliver to my house, mail me at'] })
+  expect((await run(writer, 'testQuestion', { project: a, question: 'do you deliver to my house' })).reply).toBe('Yes, in town.')
+  expect((await run(writer, 'updateMissedQuestions', { id: docs[0].id, status: 'dismissed' })).status).toBe('dismissed')
+  expect((await run(writer, 'findMissedQuestions', open)).docs).toEqual([])
 })
 
 it('links a missed question to a published entry without changing what visitors get', async () => {
   await miss(a, 'any sourdough loaves')
   const [row] = await missed()
-  expect(await run(publisher, 'resolve_missed_question', { project: 'bakery', id: row.id, entry_id: bread })).toMatchObject({ entry: { state: 'published, with changes that are not' } })
-  expect((await inA().get('entries', bread))?.questions).toEqual(['what bread do you bake'])
-  expect((await run(writer, 'get_entry', { project: 'bakery', id: bread })).questions).toContain('any sourdough loaves')
+  await run(writer, 'updateEntries', { id: bread, answer: 'Rye and spelt.' })
+  expect(await run(publisher, 'updateMissedQuestions', { id: row.id, resolvedEntry: bread })).toMatchObject({ status: 'resolved' })
+  expect(await inA().get('entries', bread)).toMatchObject({ answer: 'Rye bread.', questions: ['what bread do you bake'], _status: 'published' })
+  expect(await latest(bread)).toMatchObject({ answer: 'Rye and spelt.', questions: ['what bread do you bake', 'any sourdough loaves'], _status: 'draft' })
   expect((await missed())[0]).toMatchObject({ status: 'resolved', resolvedEntry: bread })
 })
 
 it('starts an import, and never agrees to archive a lot', async () => {
-  expect((await run(writer, 'run_import', { project: 'bakery' })).error).toContain('no source')
-  const add = async () => (await payload.db.create({ collection: 'sources', data: { project: a, sitemapUrl: 'https://example.com/sitemap.xml' } })).id as number
-  const source = await add()
+  const source = (await payload.db.create({ collection: 'sources', data: { project: a, sitemapUrl: 'https://example.com/sitemap.xml' } })).id as number
   const queue = vi.spyOn(payload.jobs, 'queue').mockResolvedValue({ id: 1 } as never)
   const start = vi.spyOn(payload.jobs, 'runByID').mockResolvedValue({} as never)
-  expect(await run(writer, 'run_import', { project: 'bakery' })).toEqual({ source, running: true })
+  expect((await run(writer, 'runImport', { project: a, source: 999999 })).error).toContain('Source not found')
+  expect(queue).not.toHaveBeenCalled()
+  expect(await run(writer, 'runImport', { project: a, source })).toEqual({ source, running: true })
   expect(queue).toHaveBeenCalledWith({ task: 'import', input: { project: a, source, approved: 0 } })
-  await add()
-  expect((await run(writer, 'run_import', { project: 'bakery' })).error).toContain('more than one')
-  const lastResult = { status: 'ask', added: 0, changed: 0, archived: 40, failed: Array(30).fill({ url: 'x', reason: 'y' }), examples: [] }
-  await payload.db.updateOne({ collection: 'sources', id: source, data: { lastRunAt: new Date().toISOString(), lastResult } })
-  const { sources } = await run(writer, 'get_import_status', { project: 'bakery' })
-  expect(sources[0]).toMatchObject({ source, running: false, result: { failed_pages: 30 }, note: expect.stringContaining('a person has to agree') })
-  expect(sources[0].result.failed).toHaveLength(20)
+  await payload.db.updateOne({ collection: 'sources', id: source, data: { lastResult: { status: 'ask', archived: 40 } } })
+  expect((await run(writer, 'findSources')).docs).toMatchObject([{ id: source, lastResult: { status: 'ask', archived: 40 } }])
   queue.mockRestore()
   start.mockRestore()
 })
 
 it('refuses what is not right, and says nothing about the inside', async () => {
-  const create = (entry: object) => run(writer, 'create_entries', { project: 'bakery', entries: [{ title: 'T', answer: 'x' }, { title: 'T', answer: 'x', ...entry }] })
-  for (const bad of [{ title: ' ' }, { answer: '' }, { answer: 'x'.repeat(1201) }, { link_url: 'javascript:alert(1)' }]) expect((await create(bad)).error, JSON.stringify(bad)).toBeTruthy()
-  expect((await run(writer, 'create_entries', { project: 'bakery', entries: Array(21).fill({ title: 'T', answer: 'x' }) })).error).toBeTruthy()
-  expect(await inA().count('entries')).toBe(1)
-  const failing = vi.spyOn(payload, 'count').mockRejectedValue(new Error('password=hunter2'))
-  const { error } = await run(writer, 'list_projects')
+  for (const bad of [{ title: '' }, { answer: '' }, { answer: 'x'.repeat(1201) }, { linkUrl: 'javascript:alert(1)' }]) {
+    // A draft may be unfinished. It has to be right before visitors see it.
+    const { id, error } = await run(publisher, 'createEntries', entry({ title: 'T', answer: 'x', ...bad }))
+    if (!error) expect((await run(publisher, 'updateEntries', { id, _status: 'published' })).error, JSON.stringify(bad)).toBeTruthy()
+  }
+  expect(await inA().find('entries', { where: { _status: { equals: 'published' } } })).toHaveLength(1)
+  const find = payload.find.bind(payload)
+  const failing = vi.spyOn(payload, 'find').mockImplementation(((options: { collection: string }) => {
+    if (options.collection === 'projects') throw new Error('Failed query: select secret')
+    return find(options as never)
+  }) as never)
+  const { error } = await run(writer, 'testQuestion', { project: a, question: 'x' })
   failing.mockRestore()
-  expect(error).toMatch(/^Something went wrong/)
+  expect(error).toBe('Error: something went wrong in Site Answers. Try again later.')
+})
+
+it('has only the tools that are listed here', async () => {
+  const names = ['findProjects', 'findEntries', 'createEntries', 'updateEntries', 'findMissedQuestions', 'updateMissedQuestions', 'findSources', 'testQuestion', 'runImport']
+  for (const client of [writer, publisher]) expect((await client.listTools()).tools.map(({ name }) => name).sort()).toEqual([...names].sort())
 })
 
 it('reaches nothing of another project with any tool', async () => {
@@ -184,34 +202,69 @@ it('reaches nothing of another project with any tool', async () => {
   const ourQuestion = (await missed())[0].id
   const theirSource = (await payload.db.create({ collection: 'sources', data: { project: b, sitemapUrl: `https://${SECRET}.example.com/sitemap.xml` } })).id as number
   const before = JSON.stringify([await inB().find('entries', { draft: true, trash: true }), await inB().find('missed-questions')])
+  const hidden = async (name: string, args: object, words = `${SECRET}|garage`) => {
+    const answer = JSON.stringify(await run(publisher, name, args as never))
+    expect(answer.replaceAll(`what ${SECRET} do you bake`, ''), `${name} ${JSON.stringify(args)}`).not.toMatch(new RegExp(words, 'i'))
+    return answer
+  }
 
-  // A new tool has to be added here.
-  const args: Record<string, object> = {
-    list_projects: {}, search_entries: { query: SECRET }, get_entry: { id: theirs }, create_entries: { entries: [{ title: 'Planted', answer: 'x' }] },
-    update_entry: { id: theirs, answer: 'x' }, archive_entry: { id: theirs }, publish_entries: { ids: [theirs] }, list_missed_questions: {},
-    resolve_missed_question: { id: theirQuestion, dismiss: true }, test_question: { question: `what ${SECRET} do you bake` }, run_import: { source: theirSource }, get_import_status: {},
+  const all = { limit: 100, depth: 3, trash: true }
+  for (const name of ['findProjects', 'findEntries', 'findMissedQuestions', 'findSources']) {
+    for (const more of [{}, { draft: true }, { where: `{"id":{"exists":true}}` }, { where: `{"or":[{"project":{"equals":${b}}},{"id":{"exists":true}}]}` }]) await hidden(name, { ...all, ...more })
   }
-  expect(Object.keys(args)).toEqual(tools.map(({ name }) => name))
-  expect((await publisher.listTools()).tools.map(({ name }) => name)).toEqual(Object.keys(args))
-  for (const [name, given] of Object.entries(args)) {
-    if (name !== 'list_projects') {
-      const other = await run(publisher, name, { project: 'garage', ...given })
-      expect(other.error, name).toContain('Project not found')
-      expect(other, name).toEqual(await run(publisher, name, { project: 'no-such-project', ...given }))
-    }
-    // Their IDs under our own project.
-    const answer = JSON.stringify(await run(publisher, name, { project: 'bakery', ...given }))
-    expect(answer.replaceAll(`what ${SECRET} do you bake`, ''), name).not.toMatch(new RegExp(`${SECRET}|garage`, 'i'))
+  for (const [name, id] of [['findProjects', b], ['findEntries', theirs], ['findMissedQuestions', theirQuestion], ['findSources', theirSource]] as const) {
+    expect((await hidden(name, { id })).replaceAll(String(id), '#')).toBe((await hidden(name, { id: 999999 })).replaceAll('999999', '#'))
   }
-  expect((await run(publisher, 'resolve_missed_question', { project: 'bakery', id: ourQuestion, entry_id: theirs })).error).toContain('not found')
+  for (const change of [{ answer: 'x' }, { _status: 'published' }, { deletedAt: new Date().toISOString() }]) {
+    expect((await run(publisher, 'updateEntries', { id: theirs, ...change })).error).toContain(`Entry ${theirs} not found`)
+    expect((await run(publisher, 'updateEntries', { id: 999999, ...change })).error).toContain('Entry 999999 not found')
+  }
+  expect((await run(publisher, 'updateMissedQuestions', { id: theirQuestion, status: 'dismissed' })).error).toBeTruthy()
+  await run(publisher, 'updateMissedQuestions', { where: '{"id":{"exists":true}}', status: 'dismissed' })
+  await payload.db.updateOne({ collection: 'missed-questions', id: ourQuestion, data: { status: 'open' } })
+  for (const [name, more] of [['testQuestion', { question: `what ${SECRET} do you bake` }], ['runImport', { source: theirSource }]] as const) {
+    const other = await run(publisher, name, { project: b, ...more })
+    expect(other.error, name).toContain('Project not found')
+    expect(other).toEqual(await run(publisher, name, { project: 999999, ...more }))
+    await hidden(name, { project: a, ...more })
+  }
+  // Something of ours cannot be put there, or tied to something of theirs.
+  expect((await run(publisher, 'createEntries', entry({ project: b, title: 'Planted', answer: 'x' }))).error).toBeTruthy()
+  await run(publisher, 'updateEntries', { id: bread, project: b })
+  expect((await latest(bread)).project).toBe(a)
+  expect((await run(publisher, 'updateMissedQuestions', { id: ourQuestion, resolvedEntry: theirs })).error).toContain('not in this project')
   expect((await inA().get('missed-questions', ourQuestion))?.status).toBe('open')
+  expect((await run(publisher, 'updateEntries', { id: bread, suggestions: [theirs], _status: 'published' })).error).toBeTruthy()
   expect(JSON.stringify([await inB().find('entries', { draft: true, trash: true }), await inB().find('missed-questions')])).toBe(before)
 })
 
-it('gives nothing of requests or conversations', async () => {
+it('shows nothing of an action but its id, and never where requests are sent', async () => {
+  const to = { id: 'to', email: `${SECRET}@example.com` }
+  const action = (await payload.db.create({ collection: 'actions', data: { project: a, name: SECRET, successText: 'x', results: [{ id: 'mail', blockType: 'email', subject: 's', to: [to] }] } as never })).id as number
+  await payload.update({ collection: 'projects', id: a, data: { contactAction: action, notifyEmails: [{ email: to.email }] } })
+  await inA().update('entries', bread, { action, _status: 'published' })
+  for (const name of ['findProjects', 'findEntries', 'findMissedQuestions', 'findSources']) {
+    for (const more of [{}, { draft: true }, { populate: { actions: { results: true } } }]) expect(JSON.stringify(await run(publisher, name, { depth: 5, ...more })), name).not.toContain(SECRET)
+  }
+  // Not by searching for it either.
+  for (const [name, path] of [['findEntries', 'action.name'], ['findEntries', 'project.notifyEmails.email'], ['findProjects', 'notifyEmails.email'], ['findProjects', 'contactAction.name']]) {
+    expect((await run(publisher, name, { where: JSON.stringify({ [path]: { like: SECRET } }) })).error, path).toContain('cannot be queried')
+  }
+  // The entry keeps its action.
+  const changed = await run(publisher, 'updateEntries', { id: bread, answer: 'Rye.', _status: 'published', depth: 5 })
+  expect(changed).toMatchObject({ action: { id: action }, answer: 'Rye.', _status: 'published' })
+  expect(await inA().get('entries', bread)).toMatchObject({ action, answer: 'Rye.' })
+  expect(JSON.stringify(changed)).not.toContain(SECRET)
+  await payload.update({ collection: 'projects', id: a, data: { contactAction: null, notifyEmails: [] } })
+})
+
+it('gives nothing of requests, conversations or users', async () => {
   const conversation = (await inA().create('conversations', { visitorToken: 't', lastMessageAt: new Date().toISOString(), visitorName: SECRET } as never)).id
   await inA().create('messages', { conversation, clientMessageId: 'x', role: 'visitor', text: SECRET })
   await inA().create('submissions', { actionName: SECRET, fieldLabels: [], data: { email: SECRET } })
-  const args: Record<string, object> = { get_entry: { id: bread }, test_question: { question: 'who wrote to you' } }
-  for (const { name, reads } of tools) if (reads) expect(JSON.stringify(await run(publisher, name, { project: 'bakery', ...args[name] })), name).not.toContain(SECRET)
+  await miss(a, 'ours')
+  await payload.db.create({ collection: 'sources', data: { project: a, sitemapUrl: 'https://example.com/sitemap.xml' } })
+  for (const name of ['findProjects', 'findEntries', 'findMissedQuestions', 'findSources']) {
+    expect(JSON.stringify(await run(publisher, name, { limit: 100, depth: 5, trash: true, draft: true })), name).not.toMatch(new RegExp(`${SECRET}|hash|salt|editor@|admin@`))
+  }
 })

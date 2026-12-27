@@ -11,6 +11,7 @@ import * as migration_20261227_090409_deliver from './20261227_090409_deliver';
 import * as migration_20261227_093923_missed from './20261227_093923_missed';
 import * as migration_20261227_101523_connections from './20261227_101523_connections';
 import * as migration_20261227_105418_button from './20261227_105418_button';
+import * as migration_20261227_115526_payload_mcp from './20261227_115526_payload_mcp';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261227_105418_button.up,
     down: migration_20261227_105418_button.down,
-    name: '20261227_105418_button'
+    name: '20261227_105418_button',
+  },
+  {
+    up: migration_20261227_115526_payload_mcp.up,
+    down: migration_20261227_115526_payload_mcp.down,
+    name: '20261227_115526_payload_mcp'
   },
 ];

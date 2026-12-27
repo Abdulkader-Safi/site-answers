@@ -1,3 +1,5 @@
+import config from '@payload-config'
+import { handleEndpoints } from 'payload'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { GET as serverInfo } from '@/app/.well-known/oauth-authorization-server/route'
@@ -200,12 +202,23 @@ it('asks for a sign-in without a good token', async () => {
   }
 })
 
+it('has no other way in than its own sign-in', async () => {
+  const { access_token } = await tokensFor(editor)
+  const session = (await payload.login({ collection: 'users', data: { email: (await payload.findByID({ collection: 'users', id: editor })).email, password: PASSWORD } })).token
+  const at = (headers: Record<string, string>) =>
+    handleEndpoints({ config, request: new Request('http://localhost:3000/api/mcp', { method: 'POST', body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers } }) })
+  for (const authorization of ['', `Bearer ${session}`, `JWT ${session}`, 'Bearer ', 'payload-mcp-api-keys API-Key x']) expect((await at({ authorization })).status, authorization).toBe(401)
+  expect((await at({ authorization: `Bearer ${access_token}` })).status).toBe(200)
+  for (const method of ['GET', 'POST'] as const) expect((await api(method, '/payload-mcp-api-keys', { token: session, body: method === 'POST' ? { label: 'x' } : undefined })).status).toBe(403)
+})
+
 it('lists the projects of the user who connected, as they are now', async () => {
   const app = await connect((await tokensFor(editor)).access_token)
-  expect(await run(app, 'list_projects')).toEqual({ can_publish: false, projects: [{ project: 'a', name: 'A', status: 'active', entries: 1, open_missed_questions: 0 }] })
+  const names = async (client: typeof app) => (await run(client, 'findProjects', { sort: 'name' })).docs?.map(({ name }: { name: string }) => name) ?? []
+  expect(await names(app)).toEqual(['A'])
   await payload.update({ collection: 'users', id: editor, data: { projects: [] } })
-  expect((await run(app, 'list_projects')).projects).toEqual([])
+  expect(await names(app)).toEqual([])
   await payload.update({ collection: 'users', id: editor, data: { projects: [{ project: a }] } })
   const boss = await connect((await tokensFor(admin, true)).access_token)
-  expect(await run(boss, 'list_projects')).toMatchObject({ can_publish: true, projects: [{ project: 'a' }, { project: 'b' }] })
+  expect(await names(boss)).toEqual(['A', 'B'])
 })
