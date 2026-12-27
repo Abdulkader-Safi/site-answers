@@ -238,6 +238,26 @@ it('reaches nothing of another project with any tool', async () => {
   expect(JSON.stringify([await inB().find('entries', { draft: true, trash: true }), await inB().find('missed-questions')])).toBe(before)
 })
 
+it('shows nothing of an action but its id, and never where requests are sent', async () => {
+  const to = { id: 'to', email: `${SECRET}@example.com` }
+  const action = (await payload.db.create({ collection: 'actions', data: { project: a, name: SECRET, successText: 'x', results: [{ id: 'mail', blockType: 'email', subject: 's', to: [to] }] } as never })).id as number
+  await payload.update({ collection: 'projects', id: a, data: { contactAction: action, notifyEmails: [{ email: to.email }] } })
+  await inA().update('entries', bread, { action, _status: 'published' })
+  for (const name of ['findProjects', 'findEntries', 'findMissedQuestions', 'findSources']) {
+    for (const more of [{}, { draft: true }, { populate: { actions: { results: true } } }]) expect(JSON.stringify(await run(publisher, name, { depth: 5, ...more })), name).not.toContain(SECRET)
+  }
+  // Not by searching for it either.
+  for (const [name, path] of [['findEntries', 'action.name'], ['findEntries', 'project.notifyEmails.email'], ['findProjects', 'notifyEmails.email'], ['findProjects', 'contactAction.name']]) {
+    expect((await run(publisher, name, { where: JSON.stringify({ [path]: { like: SECRET } }) })).error, path).toContain('cannot be queried')
+  }
+  // The entry keeps its action.
+  const changed = await run(publisher, 'updateEntries', { id: bread, answer: 'Rye.', _status: 'published', depth: 5 })
+  expect(changed).toMatchObject({ action: { id: action }, answer: 'Rye.', _status: 'published' })
+  expect(await inA().get('entries', bread)).toMatchObject({ action, answer: 'Rye.' })
+  expect(JSON.stringify(changed)).not.toContain(SECRET)
+  await payload.update({ collection: 'projects', id: a, data: { contactAction: null, notifyEmails: [] } })
+})
+
 it('gives nothing of requests, conversations or users', async () => {
   const conversation = (await inA().create('conversations', { visitorToken: 't', lastMessageAt: new Date().toISOString(), visitorName: SECRET } as never)).id
   await inA().create('messages', { conversation, clientMessageId: 'x', role: 'visitor', text: SECRET })

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { APIError, Forbidden, ValidationError, type CollectionConfig, type Condition, type Field } from 'payload'
 
-import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
+import { adminOnly, isAdmin, nobody, notClaude, projectIds } from '../lib/access'
 import { explain } from '../lib/ask'
 import { newContentVersion } from '../lib/contentVersion'
 import { PROJECT_COLLECTIONS } from '../lib/forProject'
@@ -200,7 +200,7 @@ export const Projects: CollectionConfig = {
               fields: [{ name: 'origin', type: 'text', required: true, validate: isOrigin }],
             },
             { name: 'timezone', type: 'text', required: true, defaultValue: 'UTC', validate: isTimezone },
-            { name: 'notifyEmails', type: 'array', label: 'Send requests to', labels: { singular: 'email', plural: 'emails' }, fields: [{ name: 'email', type: 'email', required: true }] },
+            { name: 'notifyEmails', type: 'array', access: { read: notClaude }, label: 'Send requests to', labels: { singular: 'email', plural: 'emails' }, fields: [{ name: 'email', type: 'email', required: true }] },
             {
               name: 'contactAction',
               type: 'relationship',

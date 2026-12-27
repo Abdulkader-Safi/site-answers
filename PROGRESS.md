@@ -38,6 +38,8 @@ Tasks are cards in `docs/site-answers-todo`.
 - Claude's access now runs on Payload's own MCP plugin, with our sign-in. The rules for drafts and publishing are in `src/mcp/rules.ts`. The M7 trial was done again with a new session, with the same result. With 20 large projects the app used 1.10 GiB of its 1.5 GiB.
 - Payload does not validate a field that its condition hides. Pictures are checked in a hook for that reason.
 - `scripts/patchPayload.mjs` repairs a bug in Payload 3.97.0 (issue 18425). Remove it when a stable version has the fix.
+- Payload's MCP tools fill in linked documents. A new collection that an entry, project, missed question or source points to has to be closed to Claude with `hideFromClaude`, unless it may read it.
+- The cleanup before the first test in `tests/int/actions.spec.ts` hung for 30 seconds once, with two test runs and a type check at the same time. It takes under one second otherwise. The cause is not known.
 - A write straight to the database also moves `updatedAt`, unless it is sent as `null`.
 
 ## M7 checks
