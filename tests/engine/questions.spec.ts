@@ -34,4 +34,5 @@ it('answers every hand-written example question with its own entry', () => {
     .flatMap((e) => e.questions.map((q) => ({ q, id: e.id, got: answer({ text: q, state: {}, index }).sourceId })))
     .filter(({ id, got }) => got !== `entry:${id}`)
   expect(wrong).toEqual([])
-})
+  // Over a thousand questions in one test. Speed is checked above, one reply at a time.
+}, 30_000)
