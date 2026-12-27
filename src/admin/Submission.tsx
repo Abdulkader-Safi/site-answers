@@ -11,14 +11,14 @@ export const Submission: UIFieldServerComponent = async ({ id, req }) => {
     ? await req.payload.findByID({ collection: 'submissions', id: Number(id), depth: 0, trash: true, overrideAccess: false, user: req.user }).catch(() => null)
     : null
   if (!found) return null
-  const labels = found.fieldLabels as Record<string, string>
+  const labels = found.fieldLabels as { name: string; label: string }[]
   const data = found.data as Record<string, string>
   return (
     <section aria-labelledby="request" style={{ maxWidth: '640px' }}>
       <h3 id="request">{found.actionName}</h3>
       <table>
         <tbody>
-          {Object.entries(labels).map(([name, label]) => (
+          {labels.map(({ name, label }) => (
             <tr key={name}>
               <th scope="row" style={cell}>
                 {label}

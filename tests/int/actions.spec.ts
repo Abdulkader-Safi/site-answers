@@ -89,6 +89,7 @@ it('refuses an action that could not work', async () => {
     [{ fields: [{ ...field, type: 'choice' }] }, 'needs options'],
     [{ results: [{ ...email, replyTo: 'name' }] }, 'not the short name of an email'],
     [{ results: [{ blockType: 'link', label: 'L', url: 'https://x.com/{{phone}}' }] }, '{{name}} and {{email}} only'],
+    [{ results: [{ blockType: 'link', label: 'L', url: `https://x.com/{{${' '.repeat(50_000)}` }] }, 'up to 2000'],
     [{ results: [{ blockType: 'link', label: 'L', url: 'javascript:alert(1)' }] }, 'Address'],
     [{ results: [{ ...request, url: 'http://example.com' }] }, 'Address'],
     [{ results: [{ ...request, preset: 'payload' }] }, 'ID of the form'],
@@ -101,7 +102,7 @@ it('refuses an action that could not work', async () => {
     expect(status, reason).toBe(400)
     expect(JSON.stringify(reply)).toContain(reason)
   }
-  expect((await make({ fields: [], results: [{ blockType: 'link', label: 'Calendar', url: 'https://cal.com/me?name={{name}}' }] })).status).toBe(201)
+  expect((await make({ fields: [], results: [{ blockType: 'link', label: 'Calendar', url: 'https://cal.com/me?name={{ name }}' }] })).status).toBe(201)
 })
 
 it('never shows a secret header again, and keeps it when the action is saved', async () => {
@@ -154,7 +155,7 @@ it('keeps requests: the dashboard changes the status and the archive, and only a
   const mine = forProject(payload, a)
   const conversation = await mine.create('conversations', { visitorToken: 't', lastMessageAt: new Date().toISOString(), state: { name: 'Sam', email: 'sam@example.com' } })
   const add = (project = a) => forProject(payload, project).create('submissions', {
-    actionName: 'Book', fieldLabels: { name: 'Name' }, data: { name: 'Sam' }, ...(project === a ? { conversation: conversation.id } : {}),
+    actionName: 'Book', fieldLabels: [{ name: 'name', label: 'Name' }], data: { name: 'Sam' }, ...(project === a ? { conversation: conversation.id } : {}),
   })
   const { id } = await add()
   const last = await add()
@@ -162,7 +163,7 @@ it('keeps requests: the dashboard changes the status and the archive, and only a
   const list = (await api('GET', '/submissions', { token: editor })).body.docs
   expect(list.map((one: { id: number }) => one.id)).toEqual([last.id, id])
   expect(list[0].status).toBe('new')
-  expect((await api('POST', '/submissions', { token: admin, body: { project: a, actionName: 'x', fieldLabels: {}, data: {} } })).status).toBe(403)
+  expect((await api('POST', '/submissions', { token: admin, body: { project: a, actionName: 'x', fieldLabels: [], data: {} } })).status).toBe(403)
   const change = (body: object, query = '', which: number | '' = id) => api('PATCH', `/submissions/${which}${query}`, { token: editor, body })
   expect((await change({ status: 'replied', data: { name: 'Eve' }, actionName: 'x' })).status).toBe(200)
   expect(await mine.get('submissions', id)).toMatchObject({ status: 'replied', data: { name: 'Sam' }, actionName: 'Book' })

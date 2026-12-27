@@ -1,6 +1,6 @@
 /** The answer engine. Based on the design of PyBot (https://github.com/huggingface/pybot, Apache-2.0), rewritten. */
 export { answer, type AnswerInput } from './answer'
-export { ANSWER, ASK } from './modules'
+export { ANSWER, ASK, currentStep } from './modules'
 export { buildIndex, readLine, type ProjectIndex } from './project-index'
 export { findClashes, rankEntries } from './score'
 export type * from './types'

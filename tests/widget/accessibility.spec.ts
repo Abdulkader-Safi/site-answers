@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
 import { BOT, SITE_A, SITE_B } from './env'
-import { ask, box, expect, launcher, panel, test } from './visitor'
+import { answer, ask, box, expect, launcher, panel, test } from './visitor'
 
 const check = async (page: Page, when: string) => {
   const { violations, passes } = await new AxeBuilder({ page })
@@ -24,6 +24,20 @@ for (const [name, site] of [['light', SITE_A], ['dark', SITE_B]]) {
     await ask(page, 'show me formatting')
     await expect(panel(page).getByRole('listitem')).toHaveCount(3)
     await check(page, 'answered')
+    await ask(page, 'book a call')
+    await answer(page, 'Sam')
+    await answer(page, 'sam@')
+    await expect(panel(page)).toContainText('full email address')
+    await check(page, 'a detail that is wrong')
+    await answer(page, 'sam@example.com')
+    await answer(page, 'Big')
+    await expect(panel(page).getByLabel('Date and time')).toBeVisible()
+    await check(page, 'date and time')
+    await answer(page, 'skip')
+    await expect(panel(page)).toContainText('Privacy')
+    await check(page, 'summary')
+    await panel(page).getByRole('button', { name: 'Cancel' }).click()
+    await expect(panel(page)).toContainText('Cancelled.')
     await page.route(`${BOT}/v1/chat`, (route) => route.abort())
     await ask(page, 'what services do you offer')
     await expect(panel(page)).toContainText('Not sent.')

@@ -5,21 +5,22 @@ import { PublicError } from './publicApi'
 export const PER_VISITOR = 20
 export const PER_PROJECT = 300
 
-// ponytail: one process, and whole clock minutes, so a visitor can send twice the limit around the turn of a minute.
-// Move this to Postgres if the app ever runs as more than one process.
-let minute = 0
-const counts = new Map<string, number>()
+/** An hour, for requests that are sent to the owner. */
+export const SUBMISSIONS_PER_VISITOR = 5
+export const SUBMISSIONS_PER_PROJECT = 100
 
-/** Counts one more, and refuses when it is over the limit for this minute. Only in memory. */
-function count(key: string, limit: number) {
-  const now = Math.floor(Date.now() / 60_000)
-  if (now !== minute) {
-    counts.clear()
-    minute = now
-  }
-  const used = (counts.get(key) ?? 0) + 1
-  counts.set(key, used)
-  if (used > limit) throw new PublicError(429, 'too_many', 'That was a lot of messages. Wait a minute and try again.')
+// ponytail: one process, and whole clock minutes and hours, so a visitor can send twice the limit around the turn of one.
+// Move this to Postgres if the app ever runs as more than one process.
+const windows = new Map<number, { at: number; counts: Map<string, number> }>()
+
+/** Counts one more, and refuses when it is over the limit for this minute or hour. Only in memory. */
+function count(key: string, limit: number, seconds: number, message: string) {
+  const at = Math.floor(Date.now() / 1000 / seconds)
+  let window = windows.get(seconds)
+  if (window?.at !== at) windows.set(seconds, (window = { at, counts: new Map() }))
+  const used = (window.counts.get(key) ?? 0) + 1
+  window.counts.set(key, used)
+  if (used > limit) throw new PublicError(429, 'too_many', message, seconds)
 }
 
 /**
@@ -37,5 +38,12 @@ export function visitorAddress(headers: Headers): string {
   return [...start, ...zeros, ...end].slice(0, 4).join(':')
 }
 
-export const limitVisitor = (request: Request) => count(`visitor ${visitorAddress(request.headers)}`, PER_VISITOR)
-export const limitProject = (projectId: number) => count(`project ${projectId}`, PER_PROJECT)
+const MESSAGES = 'That was a lot of messages. Wait a minute and try again.'
+const REQUESTS = 'That was a lot of requests. Nothing was sent. Try again in an hour.'
+
+export const limitVisitor = (request: Request) => count(`visitor ${visitorAddress(request.headers)}`, PER_VISITOR, 60, MESSAGES)
+export const limitProject = (projectId: number) => count(`project ${projectId}`, PER_PROJECT, 60, MESSAGES)
+export function limitSubmissions(request: Request, projectId: number) {
+  count(`visitor ${visitorAddress(request.headers)}`, SUBMISSIONS_PER_VISITOR, 3600, REQUESTS)
+  count(`project ${projectId}`, SUBMISSIONS_PER_PROJECT, 3600, REQUESTS)
+}

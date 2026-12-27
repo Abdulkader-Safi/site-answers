@@ -22,11 +22,25 @@ const project = async (name: string, key: string, origin: string, services: stri
   const first = await add('What services do you offer?', services, ['what services do you offer'], { linkUrl: `${origin}/plain-two.html`, linkLabel: 'All services' })
   const long = await add('Tell me everything', LONG, ['tell me everything'])
   await add('Show me formatting', HOSTILE, ['show me formatting'], { suggestions: [first.id, long.id] })
-  await payload.update({ collection: 'projects', id, data: { suggestedEntries: [first.id, long.id] } })
+  // The first one made is number 1, which the button on the sample page opens.
+  const action = await mine.create('actions', {
+    name: 'Book a call',
+    phrases: ['book a call'],
+    intro: 'Happy to talk.',
+    fields: [
+      { name: 'name', label: 'Name', prompt: 'What is your name?', type: 'text', required: true },
+      { name: 'email', label: 'Email', prompt: 'What is your email?', type: 'email', required: true },
+      { name: 'size', label: 'Size', prompt: 'How big is the project?', type: 'choice', required: true, options: ['Small', 'Big'] },
+      { name: 'when', label: 'When', prompt: 'When suits you?', type: 'datetime', required: false },
+    ],
+    results: [{ blockType: 'email', subject: 'New call' }],
+    successText: 'Thanks. We will write to you.',
+  })
+  await payload.update({ collection: 'projects', id, data: { suggestedEntries: [first.id, long.id], contactAction: action.id } })
 }
-await project('Ada', KEY_A, SITE_A, 'Ada builds websites.', { title: 'Ask Ada', subtitle: 'Usually right', greeting: 'Hi, this is **Ada**.', allowedOrigins: [SITE_A, NEXT_SITE].map((origin) => ({ origin })) })
+await project('Ada', KEY_A, SITE_A, 'Ada builds websites.', { title: 'Ask Ada', subtitle: 'Usually right', greeting: 'Hi, this is **Ada**.', privacyText: 'We use this to plan the call.', privacyUrl: `${SITE_A}/plain-two.html`, allowedOrigins: [SITE_A, NEXT_SITE].map((origin) => ({ origin })) })
 await project('Bert', KEY_B, SITE_B, 'Bert bakes bread.', {
-  greeting: 'Hello from Bert.',
+  greeting: 'Hello from Bert.', privacyUrl: `${SITE_B}/plain-two.html`,
   theme: { accent: '#7a1f4d', accentText: '#ffffff', background: '#1b1b1f', text: '#f4f4f6', botBubble: '#2c2c33', visitorBubble: '#5a2142', radius: 0, position: 'left', size: 'small', font: 'system', icon: 'question' },
 })
 await project('Cleo', KEY_C, SITE_C, 'Cleo fixes bikes.', { allowedOrigins: [SITE_C, 'https://nowhere.invalid'].map((origin) => ({ origin })) })

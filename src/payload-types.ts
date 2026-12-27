@@ -176,7 +176,7 @@ export interface Project {
    */
   contactAction?: (number | null) | Action;
   /**
-   * Shown before a visitor sends their details.
+   * Shown before a visitor sends their details. When empty: Your details are sent to (project name) to answer this request.
    */
   privacyText?: string | null;
   privacyUrl?: string | null;

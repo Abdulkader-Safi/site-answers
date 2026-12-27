@@ -9,6 +9,7 @@ export const widgetConfig = (project: Project, index: ProjectIndex) => ({
   avatarUrl: project.avatarUrl || null,
   greeting: project.greeting,
   theme: project.theme,
+  privacy: { text: project.privacyText || `Your details are sent to ${project.name} to answer this request.`, url: project.privacyUrl || null },
   // From the index, so an entry that is a draft or archived is left out.
   suggestions: [
     ...(index.settings.suggestedEntries ?? []).flatMap((id) => {

@@ -118,7 +118,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown. `{business}` in a set reply becomes the project name |
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
-| privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
+| privacyText, privacyUrl                       | text                    | shown before details are sent. When empty: "Your details are sent to (project name) to answer this request."                                                                               |
 | contactAction                                 | relationship to actions | on the opening screen, and offered when nothing fits                                                                                                                                                                  |
 | synonyms                                      | array                   | word and its alternatives, such as call: zoom, chat, meeting                                                                                                                               |
 | contentVersion                                | number                  | goes up on every publish, used to refresh the engine                                                                                                                                       |
@@ -177,7 +177,7 @@ Example: "Book a meeting" has the groups "book, schedule, arrange" and "meeting,
 
 #### submissions
 
-action, fieldLabels and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
+action, fieldLabels (a list, because the order counts) and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
 
 #### conversations
 
@@ -307,7 +307,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 ```
 
 - **States:** closed, opening, empty, waiting, answered, choices, action step, summary, link shown, sent, failed with retry. Full screen under 480 px.
-- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()` (FR-WIDG-06).
+- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()`. The action is its number in the dashboard (FR-WIDG-06).
 - **Look:** theme values become CSS variables inside the Shadow DOM. They are checked on save (hex colours, number ranges), so a setting can never inject CSS. The API address comes from the script's own `src`.
 - **Install:** `<script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>`
 
@@ -436,8 +436,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-ANS-01** The bot finds the entry that fits a question by meaning-bearing words, not exact wording, and replies with that entry's answer and link. Check: on the project's held-out question set, at least 75% of in-scope questions return the right entry as the answer or among the suggestions.
 - [x] **FR-ANS-02** It copes with typos, missing punctuation, lowercase and chat spelling ("wat servises do u offer"). Check: the misspelt version of 20 test questions reaches the same entry as the clean version for at least 17.
 - [x] **FR-ANS-03** When it is unsure between entries, it asks "Did you mean" with up to three choices instead of guessing. Check: a question that fits two entries about equally returns choices, and tapping one shows that answer.
-- [ ] **FR-ANS-04** When nothing fits, it says it does not know, and offers suggested questions and the project's contact action. Check: at least 90% of 20 off-topic questions ("how do i roast a chicken") get this reply.
-- [ ] **FR-ACT-02** Triggers work the way PyBot matches: groups of words where one from each group must appear, exact phrases, words that block it, and a priority. A suggested question or a page button can start an action too. Check: with the groups "book, schedule, arrange" and "meeting, call, zoom", "can we schedule a zoom" starts the action and "i read a book" does not. Ten phrasings of a booking request start it in at least eight cases.
+- [x] **FR-ANS-04** When nothing fits, it says it does not know, and offers suggested questions and the project's contact action. Check: at least 90% of 20 off-topic questions ("how do i roast a chicken") get this reply.
+- [x] **FR-ACT-02** Triggers work the way PyBot matches: groups of words where one from each group must appear, exact phrases, words that block it, and a priority. A suggested question or a page button can start an action too. Check: with the groups "book, schedule, arrange" and "meeting, call, zoom", "can we schedule a zoom" starts the action and "i read a book" does not. Ten phrasings of a booking request start it in at least eight cases.
 
 ### MVP: Musts
 
@@ -457,13 +457,13 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-SUGG-01** The opening screen shows up to four suggested questions chosen per project. Check: the owner changes them in the dashboard and the widget shows the new ones.
 - [x] **FR-SUGG-02** After an answer, the bot shows up to three next questions or actions. Check: the entry's chosen suggestions appear. If it has none, published entries on the same topic are used.
 - [ ] **FR-ACT-01** The owner creates actions per project in the dashboard: a name, what triggers it, what it asks for, and what happens at the end. Check: a new "Start a project" action works on the website with no code change or restart.
-- [ ] **FR-ACT-03** An action can ask for details one at a time. Fields are ordered and of type text, long text, email, phone, choice, or date and time preference. An action can also ask for nothing. Check: "sam@" is refused with a clear message, and an action with no fields goes straight to its result.
+- [x] **FR-ACT-03** An action can ask for details one at a time. Fields are ordered and of type text, long text, email, phone, choice, or date and time preference. An action can also ask for nothing. Check: "sam@" is refused with a clear message, and an action with no fields goes straight to its result.
 - [ ] **FR-ACT-04** The owner picks one or more results for each action: send the details to an API such as a contact form, email them over SMTP to chosen addresses, or show a link such as a Cal.com calendar. Check: three actions in one project, one of each kind, all work. An action with email and a link does both.
 - [ ] **FR-ACT-05** For "send to an API", the owner sets the address, headers and how each field maps to the request, and can send a test. Check: a request reaches the contact form of a Payload site and of a Laravel site using settings only. Secret headers are never shown again after saving.
 - [ ] **FR-ACT-06** Collected details are shown as a summary to confirm. They are then saved in the dashboard before anything is sent, so a failed email or API call loses nothing. Check: with the mail server or the API down, the submission is saved, the failed delivery is marked, and it is retried without repeating the one that worked.
-- [ ] **FR-ACT-07** The visitor can cancel or go back a field at any time. Check: "cancel" and a cancel button both end the action and keep the chat open.
-- [ ] **FR-ACT-08** Before details are sent, the visitor sees what they are used for, with a link to the site's privacy page. Check: the text and link come from the project's settings and appear on every summary.
-- [ ] **FR-CONT-01** An entry has a title, topic, answer, example questions, keyword groups, words that rule it out, a link, suggested next questions and an optional action to start. Check: all of these can be edited in the dashboard with no code change or restart.
+- [x] **FR-ACT-07** The visitor can cancel or go back a field at any time. Check: "cancel" and a cancel button both end the action and keep the chat open.
+- [x] **FR-ACT-08** Before details are sent, the visitor sees what they are used for, with a link to the site's privacy page. Check: the text and link come from the project's settings and appear on every summary.
+- [x] **FR-CONT-01** An entry has a title, topic, answer, example questions, keyword groups, words that rule it out, a link, suggested next questions and an optional action to start. Check: all of these can be edited in the dashboard with no code change or restart.
 - [x] **FR-CONT-02** Entries are draft or published. Only published ones are used to answer. Check: a draft never appears in a widget reply. Publishing it makes it answerable within 10 seconds.
 - [x] **FR-CONT-03** Entries keep earlier versions that can be restored. Check: after an edit, the previous answer can be restored in two clicks.
 - [x] **FR-CONT-04** The dashboard has a test page: type a question for a project and see the answer, the score, the matched words and the runners-up. Check: the test page and the widget give the same result for the same question. It can include drafts.
@@ -477,7 +477,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-MCP-03** Entries written over MCP are saved as drafts. Publishing is a separate tool that works only for connections allowed to publish. Check: without that permission, the publish tool is refused.
 - [ ] **FR-MCP-04** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries. Check: in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
 - [ ] **FR-MCP-05** Visitor names, emails, phone numbers and form submissions are not available over MCP. Check: no tool returns submissions, and missed questions have emails and phone numbers masked.
-- [ ] **FR-LOG-01** The dashboard lists submissions per project with status new, replied or closed. Check: a new request appears at the top as "new".
+- [x] **FR-LOG-01** The dashboard lists submissions per project with status new, replied or closed. Check: a new request appears at the top as "new".
 - [x] **FR-LOG-02** Conversations can be read per project, showing which entry gave each answer. Check: each bot message links to its entry.
 - [ ] **FR-LOG-04** Conversations and submissions are kept forever by default. The owner can archive them, one or many at a time, and restore them. An admin can also delete one for good. Check: nothing is removed by a scheduled job. Archived items leave the normal lists and can be brought back. A permanent delete asks for confirmation and removes the visitor's details.
 - [ ] **FR-STATE-01** Empty states: a new project shows what to do first (import, add entry, copy script tag). Check: a project with no entries shows those three steps, and its widget offers only the contact action, if one is set.
@@ -492,7 +492,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **NFR-02** Isolation: no request can return another project's data. Automated tests cover each endpoint and MCP tool with two projects.
 - [ ] **NFR-03** Privacy: conversations carry no name or contact detail unless the visitor typed one or sent a request. IP addresses are not stored. Data is kept until archived or deleted by hand, and a person's details can be deleted if they ask. Visitor details go only where the project's actions send them.
 - [ ] **NFR-04** Scale: 20 projects, 5,000 entries each, 10 messages a second in total, on a VPS with 2 GB of memory free for this app.
-- [ ] **NFR-05** Abuse: limits per visitor and per project on messages and submissions, a 500-character message limit, and a hidden-field check on submissions.
+- [x] **NFR-05** Abuse: limits per visitor and per project on messages and submissions, a 500-character message limit, and a hidden-field check on submissions.
 - [ ] **NFR-06** Browsers: the last two versions of Chrome, Safari, Firefox and Edge, including iOS Safari and Android Chrome from 360 px wide.
 - [ ] **NFR-07** Accessibility: WCAG 2.2 AA for the widget. Full keyboard use, focus kept inside the open panel, new messages announced to screen readers, reduced motion respected.
 - [ ] **NFR-08** Recovery: the database is backed up nightly and a restore has been tested once before launch.
@@ -500,10 +500,10 @@ The top risk is answer quality, so the engine is built and measured before any a
 
 ### Shoulds: build in the milestone listed, drop first if time runs short
 
-- [ ] **FR-WIDG-06** The website can open the chat from its own buttons, optionally with a question or an action. Check: a "Book a call" button on the page opens the chat on the booking action.
+- [x] **FR-WIDG-06** The website can open the chat from its own buttons, optionally with a question or an action. Check: a "Book a call" button on the page opens the chat on the booking action.
 - [x] **FR-ANS-07** A short follow-up is read with the subject of the last answer. Check: after the websites answer, "how much" returns the website price entry when one exists.
-- [ ] **FR-ANS-09** The bot remembers what the visitor said in this conversation, such as their name or email, and does not ask for it twice. Check: after "hi, i'm Sam", the booking action offers "Sam" as the name to confirm.
-- [ ] **FR-ACT-09** A question asked in the middle of an action is answered, and then the action continues. Check: "how much does it cost?" at the phone step gets the price answer, then the phone question again.
+- [x] **FR-ANS-09** The bot remembers what the visitor said in this conversation, such as their name or email, and does not ask for it twice. Check: after "hi, i'm Sam", the booking action offers "Sam" as the name to confirm.
+- [x] **FR-ACT-09** A question asked in the middle of an action is answered, and then the action continues. Check: "how much does it cost?" at the phone step gets the price answer, then the phone question again.
 - [ ] **FR-ACT-10** The calendar link can carry the visitor's name and email, so they don't type them twice. Check: with the link template set, the calendar page opens with both filled in, where that service supports it.
 - [ ] **FR-ACT-11** The test page shows which action a message would start, and why, without sending anything. Check: testing "book a call" shows the action, the matched words and the results that would run.
 - [x] **FR-CONT-05** On save, the editor warns when an example question already matches another entry. Check: adding "how much is a website" to a second entry names the first one.

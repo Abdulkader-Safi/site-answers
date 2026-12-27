@@ -179,8 +179,8 @@ export const Projects: CollectionConfig = {
               filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
               admin: { description: 'A button on the opening screen, and when the bot has no answer.' },
             },
-            { name: 'privacyText', type: 'textarea', admin: { description: 'Shown before a visitor sends their details.' } },
-            { name: 'privacyUrl', type: 'text', validate: isWebAddress },
+            { name: 'privacyText', type: 'textarea', admin: { description: 'Shown before a visitor sends their details. When empty: Your details are sent to (project name) to answer this request.' } },
+            { name: 'privacyUrl', type: 'text', label: 'Privacy page', validate: isWebAddress },
           ],
         },
         {

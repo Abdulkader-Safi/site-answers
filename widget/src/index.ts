@@ -1,7 +1,8 @@
 import type { BotMessage } from '../../src/lib/chat'
 import { mount, randomId, type Config, type Question, type Saved } from './view'
 
-type Open = { question?: string; action?: string }
+/** The action is the number at the end of its address in the dashboard. */
+type Open = { question?: string; action?: string | number }
 type Api = { open: (options?: Open) => void; close: () => void }
 declare global {
   interface Window {
@@ -24,7 +25,7 @@ function start(server: string, key: string) {
     close: () => (chat ? chat.close() : (early = undefined)),
   }
   const openWith = ({ question, action }: Open) => {
-    if (action) chat?.open({ choiceId: String(action) }, 'Start')
+    if (action) chat?.open({ choiceId: `action-${action}` }, 'Start')
     else if (question) chat?.open({ text: String(question).slice(0, 500) })
     else chat?.open()
   }

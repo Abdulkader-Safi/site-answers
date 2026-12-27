@@ -10,7 +10,9 @@ export type Secrets = Record<string, string>
 
 const refuse = (message: string) => new APIError(message, 400, null, true)
 const shortName = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[_\d]+|_+$/g, '')
-const PLACEHOLDER = /\{\{\s*([^{}]*?)\s*\}\}/g
+/** What stands between the brackets still has to be trimmed. A pattern that trims is slow on a long row of spaces. */
+export const PLACEHOLDER = /\{\{([^{}]*)\}\}/g
+const MAX_URL = 2000
 
 /** Fills in the short names of the fields, and refuses an action that could not work. */
 export function checkAction(action: Partial<Action>) {
@@ -28,9 +30,10 @@ export function checkAction(action: Partial<Action>) {
   if (!results.length) throw refuse('Add at least one result.')
   if (results.filter(({ blockType }) => blockType === 'link').length > 1) throw refuse('An action can show one link.')
   for (const result of results) {
+    if ('url' in result && (result.url?.length ?? 0) > MAX_URL) throw refuse(`An address can have up to ${MAX_URL} characters.`)
     if (result.blockType === 'link') {
       for (const [, name] of (result.url ?? '').matchAll(PLACEHOLDER)) {
-        if (name !== 'name' && name !== 'email') throw refuse('A link can hold {{name}} and {{email}} only.')
+        if (!['name', 'email'].includes(name.trim())) throw refuse('A link can hold {{name}} and {{email}} only.')
       }
       continue
     }

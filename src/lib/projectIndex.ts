@@ -30,7 +30,7 @@ const engineAction = ({ id, ...action }: Action): EngineAction => ({
   priority: action.priority ?? 0,
   intro: action.intro ?? undefined,
   fields: (action.fields ?? []).map(({ name, label, prompt, type, required, options }) => ({
-    name: name!, label, prompt, type, required: required ?? false, options: options ?? undefined,
+    name: name!, label, prompt, type, required: required ?? false, options: options?.length ? options : undefined,
   })),
   successText: action.successText,
 })

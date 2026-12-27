@@ -64,7 +64,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown. `{business}` in a set reply becomes the project name |
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
-| privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
+| privacyText, privacyUrl                       | text                    | shown before details are sent. When empty: "Your details are sent to (project name) to answer this request."                                                                               |
 | contactAction                                 | relationship to actions | on the opening screen, and offered when nothing fits                                                                                                                                                                  |
 | synonyms                                      | array                   | word and its alternatives, such as call: zoom, chat, meeting                                                                                                                               |
 | contentVersion                                | number                  | goes up on every publish, used to refresh the engine                                                                                                                                       |
@@ -123,7 +123,7 @@ Example: "Book a meeting" has the groups "book, schedule, arrange" and "meeting,
 
 ### submissions
 
-action, fieldLabels and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
+action, fieldLabels (a list, because the order counts) and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
 
 ### conversations
 
@@ -251,7 +251,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 ```
 
 - **States:** closed, opening, empty, waiting, answered, choices, action step, summary, link shown, sent, failed with retry. Full screen under 480 px.
-- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()` (FR-WIDG-06).
+- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()`. The action is its number in the dashboard (FR-WIDG-06).
 - **Look:** theme values become CSS variables inside the Shadow DOM. They are checked on save (hex colours, number ranges), so a setting can never inject CSS. The API address comes from the script's own `src`.
 - **Install:** `<script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>`
 

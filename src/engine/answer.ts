@@ -1,5 +1,5 @@
 import {
-  actionInProgress, ANSWER, answerWith, beginAction, entries, followUp, observe, smallTalk, startAction, unknown,
+  actionInProgress, ANSWER, beginAction, answerTapped, entries, followUp, observe, smallTalk, startAction, unknown,
   type Turn,
 } from './modules'
 import { readLine, type ProjectIndex } from './project-index'
@@ -19,7 +19,9 @@ export type AnswerInput = {
 export function answer(input: AnswerInput): Reply {
   const { index, choiceId, command } = input
   const text = input.text.slice(0, 500)
-  const state = input.state.action ? { ...input.state } : observe(text, input.state, index)
+  // An action that was removed or switched off halfway no longer asks for anything.
+  const going = input.state.action && index.actions.has(input.state.action.id)
+  const state = going ? { ...input.state } : observe(text, { ...input.state, action: undefined }, index)
   const line = readLine(text, index)
   const turn: Turn = { text, line, ranked: rankEntries(line, index), state, index, command }
 
@@ -27,7 +29,7 @@ export function answer(input: AnswerInput): Reply {
     const action = index.actions.get(choiceId)?.action
     if (action) return beginAction(action, turn)
     const entry = index.entries.get(choiceId)?.entry
-    return entry ? answerWith(entry, 1, turn) : unknown(turn)
+    return entry ? answerTapped(entry, turn) : unknown(turn)
   }
   return arbiter(turn)
 }
