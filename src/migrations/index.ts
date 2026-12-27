@@ -9,6 +9,7 @@ import * as migration_20261227_083730_jobs from './20261227_083730_jobs';
 import * as migration_20261227_085119_actions from './20261227_085119_actions';
 import * as migration_20261227_090409_deliver from './20261227_090409_deliver';
 import * as migration_20261227_093923_missed from './20261227_093923_missed';
+import * as migration_20261227_101523_connections from './20261227_101523_connections';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261227_093923_missed.up,
     down: migration_20261227_093923_missed.down,
-    name: '20261227_093923_missed'
+    name: '20261227_093923_missed',
+  },
+  {
+    up: migration_20261227_101523_connections.up,
+    down: migration_20261227_101523_connections.down,
+    name: '20261227_101523_connections'
   },
 ];

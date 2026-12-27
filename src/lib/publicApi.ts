@@ -2,13 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 
 import type { Project } from '../payload-types'
-
-/** An error the widget may read. */
-export class PublicError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string, readonly retryAfter?: number) {
-    super(message)
-  }
-}
+import { PublicError } from './publicError'
 
 type Handled = { body: unknown; project: number; outcome?: string }
 

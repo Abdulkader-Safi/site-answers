@@ -23,6 +23,8 @@ test('shows a change at once in the preview, and on the website after it is save
   test.setTimeout(40_000)
   await page.setViewportSize({ width: 1440, height: 1000 })
   const { id } = await owner(page.context().request)
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="tomato"/></svg>'
+  await page.context().route(`${BOT}/test-picture.svg`, (route) => route.fulfill({ contentType: 'image/svg+xml', body: svg }))
   await page.goto(`${BOT}/admin/collections/projects/${id}`)
   await page.getByRole('button', { name: 'Look' }).click()
 
@@ -36,6 +38,24 @@ test('shows a change at once in the preview, and on the website after it is save
   await expect(page.getByText('The text on the accent colour: 1.2 to 1')).toBeVisible()
   await page.locator('#field-theme__accent').fill('#0a5c36')
   await expect(page.getByText('hard to read')).toHaveCount(0)
+  await page.getByLabel('Pick a colour: bot bubble').fill('#ffd9ec')
+  await expect(page.locator('#field-theme__botBubble')).toHaveValue('#ffd9ec')
+  await expect(preview.locator('.bot').first()).toHaveCSS('background-color', 'rgb(255, 217, 236)')
+
+  // The icon can be a picture, and the page says what is missing.
+  await page.locator('#field-theme__icon').click()
+  await page.getByRole('option', { name: 'picture' }).click()
+  await expect(page.getByText('there is no picture yet')).toBeVisible()
+  await page.locator('#field-avatarUrl').fill(`${SITE_C}/no-such-picture.png`)
+  await expect(page.getByText('The picture does not load')).toBeVisible()
+  await page.locator('#field-avatarUrl').fill(`${BOT}/test-picture.svg`)
+  await expect(page.getByText('The picture does not load')).toHaveCount(0)
+  await expect(header.locator('img')).toBeVisible()
+  await preview.getByRole('button', { name: 'Close chat' }).click()
+  await expect(preview.locator('button.launcher img')).toBeVisible()
+  await page.screenshot({ path: `test-results/look-${test.info().project.name}.png` })
+  await preview.getByRole('button', { name: /^Open chat/ }).click()
+
   await page.locator('#field-theme__radius').fill('3')
   await expect(preview.getByRole('dialog')).toHaveCSS('border-radius', '3px')
   await page.locator('#field-title').fill('Bike help')

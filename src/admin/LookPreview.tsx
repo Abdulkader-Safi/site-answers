@@ -31,6 +31,20 @@ export function LookPreview() {
   })
   const first = useRef(config)
   const warnings = hardToRead(theme ?? {})
+  const [broken, setBroken] = useState<string | null>(null)
+  const pictureProblem =
+    avatarUrl && broken === avatarUrl
+      ? 'The picture does not load. Check the picture address.'
+      : !avatarUrl && theme?.icon === 'avatar' && 'The button shows the chat icon, because there is no picture yet. Fill in the picture address above.'
+
+  useEffect(() => {
+    if (!avatarUrl) return
+    const picture = new Image()
+    picture.referrerPolicy = 'no-referrer'
+    picture.onerror = () => setBroken(avatarUrl)
+    picture.src = avatarUrl
+    return () => void (picture.onerror = null)
+  }, [avatarUrl])
 
   useEffect(() => {
     const ids = (JSON.parse(chosen) as (number | { id: number })[]).map((entry) => (typeof entry === 'object' ? entry.id : entry))
@@ -80,6 +94,7 @@ export function LookPreview() {
       />
       <p style={{ margin: '8px 0' }}>Not saved yet. Close the chat to see its button. On the website it can use the website&apos;s own font.</p>
       <div role="status">
+        {pictureProblem && <p style={{ margin: '0 0 8px', padding: '12px 16px', borderLeft: '4px solid var(--theme-warning-500)' }}>{pictureProblem}</p>}
         {warnings.length > 0 && (
           <div style={{ padding: '12px 16px', borderLeft: '4px solid var(--theme-warning-500)' }}>
             <p style={{ margin: '0 0 8px' }}>Some text is hard to read. Aim for a contrast of at least 4.5 to 1.</p>

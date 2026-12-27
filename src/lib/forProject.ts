@@ -42,6 +42,9 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
       return docs as Doc<C>[]
     },
 
+    count: async <C extends ProjectCollection>(collection: C, where?: Where) =>
+      (await payload.count({ collection, where: mine(where), overrideAccess: true, req })).totalDocs,
+
     /** Null when the project has no such document, even if another project does. */
     get: async <C extends ProjectCollection>(collection: C, id: number) => {
       const { docs } = await payload.find({ collection, where: one(id), limit: 1, pagination: false, ...fixed })
@@ -51,13 +54,15 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
     create: async <C extends ProjectCollection>(collection: C, data: Data<C>) =>
       (await payload.create({ collection, data: { ...data, project: projectId } as never, ...fixed })) as Doc<C>,
 
-    update: async <C extends ProjectCollection>(collection: C, id: number, data: Partial<Data<C>>) => {
+    update: async <C extends ProjectCollection>(collection: C, id: number, data: Partial<Data<C>>, { draft }: { draft?: boolean } = {}) => {
       const { docs, errors } = await payload.update({
         collection,
         where: one(id),
         data: { ...data, project: projectId } as never,
         // Archived items too, or they could not be brought back.
         trash: true,
+        // Beside what visitors see now, which stays as it is.
+        draft,
         ...fixed,
       })
       if (errors.length) throw new Error(errors[0].message)

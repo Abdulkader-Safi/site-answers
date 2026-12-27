@@ -65,6 +65,9 @@ it('starts on at least eight of ten ways to ask for a meeting', async () => {
 it('explains on the test page which action starts, and does nothing', async () => {
   const link = { blockType: 'link', label: 'Pick a time', url: 'https://cal.com/me' }
   const { id } = (await make({ results: [{ ...email, to: [{ email: 'me@example.com' }] }, request, link] })).body.doc
+  // Other test files can have left some.
+  const stored = async () => Promise.all((['submissions', 'conversations', 'payload-jobs'] as const).map(async (collection) => (await payload.count({ collection })).totalDocs))
+  const before = await stored()
   const test = async (text: string) => (await api('POST', `/projects/${a}/test`, { token: editor, body: { text } })).body
   const { action, reply } = await test('can we schedule a zoom')
   expect(reply.outcome).toBe('action')
@@ -74,7 +77,7 @@ it('explains on the test page which action starts, and does nothing', async () =
   })
   expect(JSON.stringify(action)).not.toContain('top-secret')
   expect((await test('i read a book')).action).toBeNull()
-  for (const collection of ['submissions', 'conversations', 'payload-jobs'] as const) expect((await payload.count({ collection })).totalDocs).toBe(0)
+  expect(await stored()).toEqual(before)
 })
 
 it('offers an action from an entry, on the opening screen and when nothing fits', async () => {

@@ -191,9 +191,11 @@ conversation, clientMessageId (unique within the conversation), role (visitor, b
 
 text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), answeredBy (the entry that did not help), resolvedEntry. Unique on project, normalized and reason. Choosing the resolvedEntry adds the question to its examples and closes the row. A closed row opens again when the question is missed again. A dismissed one stays dismissed and only counts on.
 
-#### mcp-tokens and OAuth tables
+#### connections, oauth-clients, oauth-codes, oauth-tokens
 
-Copied from Almanac's collections, plus `canPublish` on each connection. Tokens are stored hashed.
+Based on Almanac's collections. A connection is one app that one user signed in to: user, app name, `canPublish`, lastUsedAt. Codes and tokens are stored hashed, and only the server can read them. Removing a connection in the dashboard signs the app out at once. A code works for one minute, an access token for an hour, a refresh token for 30 days and once. A refresh token used again later ends the connection.
+
+The connect page uses the dashboard session, so there is no second place to type a password. It names the app and where it goes back to, and asks whether it may publish. That is off at first, and can be changed later on the connection.
 
 ## 6. Engine and API / command surface
 
@@ -258,6 +260,11 @@ Each tool takes `project` (slug) except `list_projects`, and checks it against t
 | `run_import`, `get_import_status`                  | Start an import and read the result                                                     |
 
 No tool returns submissions or conversations (FR-MCP-05).
+
+- Linking a missed question adds it to the entry as a draft, also when the connection may publish.
+- `create_entries` and `publish_entries` do all of a call or none of it.
+- `run_import` updates imported entries at once, as the nightly import does. It never agrees to archive more than 30% of them: a person does that in the dashboard.
+- A draft of an imported entry counts as changed by hand, so that the import does not throw it away. When only example questions were added, publishing over MCP lets the import go on with the entry.
 
 ### The Claude skill
 
@@ -474,10 +481,10 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
 - [x] **FR-MISS-02** From a missed question, the owner can create an entry, link it to an existing entry, or dismiss it. Check: linking adds the question to that entry's examples and closes the row.
 - [ ] **FR-MCP-01** An MCP server lets Claude Code and Claude Cowork list projects, search, read, create, update and archive entries, read missed questions, test a question and run an import. Check: from Claude Code, "add an answer about my Rust experience to abdulkadersafi" creates a draft in that project.
-- [ ] **FR-MCP-02** Every MCP call is limited to the projects of the user who connected, and every write names its project. Check: an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.
-- [ ] **FR-MCP-03** Entries written over MCP are saved as drafts. Publishing is a separate tool that works only for connections allowed to publish. Check: without that permission, the publish tool is refused.
-- [ ] **FR-MCP-04** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries. Check: in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
-- [ ] **FR-MCP-05** Visitor names, emails, phone numbers and form submissions are not available over MCP. Check: no tool returns submissions, and missed questions have emails and phone numbers masked.
+- [x] **FR-MCP-02** Every MCP call is limited to the projects of the user who connected, and every write names its project. Check: an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.
+- [x] **FR-MCP-03** Entries written over MCP are saved as drafts. Publishing is a separate tool that works only for connections allowed to publish. Check: without that permission, the publish tool is refused.
+- [x] **FR-MCP-04** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries. Check: in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
+- [x] **FR-MCP-05** Visitor names, emails, phone numbers and form submissions are not available over MCP. Check: no tool returns submissions, and missed questions have emails and phone numbers masked.
 - [x] **FR-LOG-01** The dashboard lists submissions per project with status new, replied or closed. Check: a new request appears at the top as "new".
 - [x] **FR-LOG-02** Conversations can be read per project, showing which entry gave each answer. Check: each bot message links to its entry.
 - [x] **FR-LOG-04** Conversations and submissions are kept forever by default. The owner can archive them, one or many at a time, and restore them. An admin can also delete one for good. Check: nothing is removed by a scheduled job. Archived items leave the normal lists and can be brought back. A permanent delete asks for confirmation and removes the visitor's details.

@@ -45,5 +45,6 @@ await project('Bert', KEY_B, SITE_B, 'Bert bakes bread.', {
 })
 await project('Cleo', KEY_C, SITE_C, 'Cleo fixes bikes.', { allowedOrigins: [SITE_C, 'https://nowhere.invalid'].map((origin) => ({ origin })) })
 await payload.create({ collection: 'users', data: { ...ADMIN, name: 'Admin', role: 'admin' } })
+for (const name of ['chrome', 'firefox', 'safari', 'iphone']) await payload.create({ collection: 'users', data: { ...ADMIN, email: `${name}@example.com`, name, role: 'admin' } })
 await payload.destroy()
 process.exit(0)

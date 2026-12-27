@@ -10,7 +10,7 @@ import { actionIdOf } from './engineSettings'
 import { forProject } from './forProject'
 import { recordMissed } from './missed'
 import { projectIndex } from './projectIndex'
-import { PublicError } from './publicApi'
+import { PublicError } from './publicError'
 import { inTransaction } from './transaction'
 
 const COMMANDS: Command[] = ['start', 'cancel', 'back', 'confirm']

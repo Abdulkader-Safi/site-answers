@@ -17,7 +17,7 @@ const colour = (name: string, defaultValue: string): Field => ({
   required: true,
   defaultValue,
   validate: isColour,
-  admin: { width: '50%' },
+  admin: { width: '50%', components: { afterInput: ['/admin/ColourPicker#ColourPicker'] } },
 })
 
 const reply = (name: string, defaultValue: string, description?: string): Field => ({
@@ -235,7 +235,7 @@ export const Projects: CollectionConfig = {
                     { name: 'botName', type: 'text', required: true, defaultValue: 'Assistant' },
                     { name: 'title', type: 'text' },
                     { name: 'subtitle', type: 'text' },
-                    { name: 'avatarUrl', type: 'text', validate: isWebAddress },
+                    { name: 'avatarUrl', type: 'text', label: 'Picture address', validate: isWebAddress, admin: { description: 'The web address of a square picture. It shows at the top of the chat, and on the button when its icon is the picture.' } },
                     { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
                     {
                       name: 'suggestedEntries',
@@ -273,7 +273,7 @@ export const Projects: CollectionConfig = {
                           ],
                         },
                         { name: 'size', type: 'select', required: true, defaultValue: 'medium', options: ['small', 'medium', 'large'] },
-                        { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: ['chat', 'question', 'avatar'] },
+                        { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: [{ label: 'chat', value: 'chat' }, { label: 'question', value: 'question' }, { label: 'picture', value: 'avatar' }] },
                         { name: 'position', type: 'select', required: true, defaultValue: 'right', options: ['left', 'right'] },
                       ],
                     },

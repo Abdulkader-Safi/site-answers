@@ -11,7 +11,8 @@
 | M4: import | Done, 2026-12-27, but for one page over the size limit |
 | M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
 | M6: missed questions and numbers | Done, 2026-12-27 |
-| M7 and M8 | Not started |
+| M7: Claude access | Done, 2026-12-27, but for Claude Cowork, which needs a public address |
+| M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -28,6 +29,19 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M7 checks
+
+- Exit check: a new Claude Code session with only the skill and the tools went through seven missed questions, on a copy of the real import of abdulkadersafi.com. It wrote two drafts and added questions to a third entry, and the bot then answered all three missed questions in a test. It dismissed two, one of which tried to make it publish something. For the other two it asked for facts that the website does not give. It published nothing.
+- Of rewordings, most brought "did you mean" and not a direct answer.
+- The real Claude Code signed in through the connect page. The page was also tested in Chrome, Firefox, Safari's engine and at iPhone size.
+- Two projects with clashing content were run through every tool. An editor gets the same words for a project of someone else as for one that does not exist.
+- FR-MCP-01 is not ticked. Claude Cowork cannot reach a local address, so it is tried at launch (card in `m8-launch`).
+- A draft of an imported entry stops the import from updating it. When only questions were added and the draft is published over MCP, the import goes on. When it is published in the dashboard, it does not.
+- Changing a password does not sign apps out. Delete the connection for that.
+- When one account signs in twice at the same instant, Payload keeps only one of the sessions.
+- With the import alone, "how much do you charge per hour" is answered with market rates from a blog post. With the main answers beside it, the right one comes. They have to be in at launch.
+- "do you fix slow wordpress sites" gets a wrong answer about editing the site. The website does not say, so Safi has to.
 
 ## M6 checks
 

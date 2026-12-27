@@ -137,9 +137,11 @@ conversation, clientMessageId (unique within the conversation), role (visitor, b
 
 text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), answeredBy (the entry that did not help), resolvedEntry. Unique on project, normalized and reason. Choosing the resolvedEntry adds the question to its examples and closes the row. A closed row opens again when the question is missed again. A dismissed one stays dismissed and only counts on.
 
-### mcp-tokens and OAuth tables
+### connections, oauth-clients, oauth-codes, oauth-tokens
 
-Copied from Almanac's collections, plus `canPublish` on each connection. Tokens are stored hashed.
+Based on Almanac's collections. A connection is one app that one user signed in to: user, app name, `canPublish`, lastUsedAt. Codes and tokens are stored hashed, and only the server can read them. Removing a connection in the dashboard signs the app out at once. A code works for one minute, an access token for an hour, a refresh token for 30 days and once. A refresh token used again later ends the connection.
+
+The connect page uses the dashboard session, so there is no second place to type a password. It names the app and where it goes back to, and asks whether it may publish. That is off at first, and can be changed later on the connection.
 
 ## Engine
 
@@ -202,6 +204,11 @@ Each tool takes `project` (slug) except `list_projects`, and checks it against t
 | `run_import`, `get_import_status`                  | Start an import and read the result                                                     |
 
 No tool returns submissions or conversations (FR-MCP-05).
+
+- Linking a missed question adds it to the entry as a draft, also when the connection may publish.
+- `create_entries` and `publish_entries` do all of a call or none of it.
+- `run_import` updates imported entries at once, as the nightly import does. It never agrees to archive more than 30% of them: a person does that in the dashboard.
+- A draft of an imported entry counts as changed by hand, so that the import does not throw it away. When only example questions were added, publishing over MCP lets the import go on with the entry.
 
 ## The Claude skill
 

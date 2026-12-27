@@ -5,6 +5,7 @@ import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { buildConfig } from 'payload'
 
 import { Actions } from './collections/Actions'
+import { Connections, OAuthClients, OAuthCodes, OAuthTokens } from './collections/connections'
 import { Conversations } from './collections/Conversations'
 import { Entries } from './collections/Entries'
 import { Messages } from './collections/Messages'
@@ -37,7 +38,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' - Site Answers' },
   },
-  collections: [Projects, Entries, Actions, Sources, Submissions, MissedQuestions, Conversations, Messages, Users].map(sentenceLabels),
+  collections: [Projects, Entries, Actions, Sources, Submissions, MissedQuestions, Conversations, Messages, Users, Connections, OAuthClients, OAuthCodes, OAuthTokens].map(sentenceLabels),
   jobs,
   onInit: releaseJobs,
   email: email(),

@@ -16,6 +16,11 @@ export const Users: CollectionConfig = {
     update: ({ req }) => isAdmin(req.user) || (req.user ? { id: { equals: req.user.id } } : false),
   },
   hooks: {
+    beforeDelete: [
+      async ({ id, req }) => {
+        for (const collection of ['oauth-codes', 'connections'] as const) await req.payload.delete({ collection, where: { user: { equals: id } }, req })
+      },
+    ],
     beforeChange: [
       // The first account is made on the setup screen, and somebody has to be able to add the rest.
       async ({ data, operation, req }) => {
