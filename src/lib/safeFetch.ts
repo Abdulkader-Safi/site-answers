@@ -1,6 +1,7 @@
 import { lookup as dnsLookup } from 'node:dns'
 import http from 'node:http'
 import https from 'node:https'
+import type { Readable } from 'node:stream'
 import { BlockList, isIP, type LookupFunction } from 'node:net'
 import { createBrotliDecompress, createGunzip } from 'node:zlib'
 
@@ -51,8 +52,11 @@ export const download = (url: URL, { lookup = publicLookup, timeout = TIMEOUT }:
       signal: AbortSignal.timeout(timeout),
       headers: { 'User-Agent': 'SiteAnswers/1.0 (website import)', Accept: 'text/html,application/xml;q=0.9,*/*;q=0.5', 'Accept-Encoding': 'br, gzip' },
     })
+    let stream: Readable | undefined
     const fail = (error: Error) => {
       request.destroy()
+      // The unpacker too, or it goes on with what it already has.
+      stream?.destroy()
       const late = error.name === 'AbortError' || error.name === 'TimeoutError'
       reject(late ? new FetchError(`No full reply within ${timeout / 1000} seconds.`) : error instanceof FetchError ? error : new FetchError('The connection failed.'))
     }
@@ -66,7 +70,7 @@ export const download = (url: URL, { lookup = publicLookup, timeout = TIMEOUT }:
       response.on('error', fail)
       const encoding = response.headers['content-encoding']
       const packed = encoding === 'br' ? createBrotliDecompress() : encoding === 'gzip' ? createGunzip() : undefined
-      const stream = packed ? response.pipe(packed) : response
+      stream = packed ? response.pipe(packed) : response
       const chunks: Buffer[] = []
       let size = 0
       stream.on('error', fail)

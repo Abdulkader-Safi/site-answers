@@ -1,9 +1,20 @@
 import { createServer } from 'node:http'
 import type { AddressInfo, LookupFunction } from 'node:net'
-import { gzipSync } from 'node:zlib'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { gzipSync, type Gunzip } from 'node:zlib'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
 import { download, isPublicAddress, MAX_BYTES, safeFetch } from '@/lib/safeFetch'
+
+const unpackers: Gunzip[] = vi.hoisted(() => [])
+vi.mock('node:zlib', async (original) => {
+  const zlib = await original<typeof import('node:zlib')>()
+  const createGunzip = () => {
+    const made = zlib.createGunzip()
+    unpackers.push(made)
+    return made
+  }
+  return { ...zlib, createGunzip }
+})
 
 const HOSTS = ['example.com', 'www.example.com', '127.0.0.1', '[::1]', 'localhost']
 
@@ -38,6 +49,7 @@ it('checks the address again after a redirect', async () => {
 
 const server = createServer((request, response) => {
   if (request.url === '/slow') return void response.write('a')
+  if (request.url === '/slow-packed') return void response.writeHead(200, { 'Content-Encoding': 'gzip' }).write(gzipSync('a').subarray(0, 12))
   if (request.url === '/big') return void response.end('x'.repeat(MAX_BYTES + 1))
   if (request.url === '/bomb') return void response.setHeader('Content-Encoding', 'gzip').end(gzipSync('x'.repeat(MAX_BYTES * 10)))
   if (request.url === '/gone') return void response.writeHead(404).end('no')
@@ -57,5 +69,9 @@ it('stops at the limits for time and size', async () => {
   expect(await get('/gone')).toMatchObject({ status: 404, body: '' })
   await expect(get('/slow')).rejects.toThrow('within 0.3 seconds')
   await expect(get('/big')).rejects.toThrow('larger than 2 MB')
-  await expect(get('/bomb')).rejects.toThrow('larger than 2 MB')
+  for (const [path, reason] of [['/bomb', 'larger than 2 MB'], ['/slow-packed', 'within 0.3 seconds']]) {
+    await expect(get(path)).rejects.toThrow(reason)
+    expect(unpackers.at(-1)!.destroyed, path).toBe(true)
+    expect(unpackers.at(-1)!.bytesWritten).toBeLessThan(MAX_BYTES)
+  }
 })
