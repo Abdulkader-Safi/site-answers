@@ -71,6 +71,16 @@ export default buildConfig({
     pool: { connectionString: process.env.DATABASE_URL || '', connectionTimeoutMillis: 5000 },
     // The schema changes only through committed migrations, in development too.
     push: false,
+    beforeSchemaInit: [
+      ({ schema, adapter }) => {
+        // Payload's index on lists of text starts with their order. Without this one, loading 3,000 entries reads
+        // the whole table again and again, and takes seconds.
+        for (const [name, table] of Object.entries(adapter.rawTables)) {
+          if (name.endsWith('_texts')) table.indexes = { ...table.indexes, parentIdx: { name: `${name}_parent_idx`, on: 'parent' } }
+        }
+        return schema
+      },
+    ],
     migrationDir: path.resolve(dirname, 'migrations'),
     // In production they run at the start, see instrumentation.ts.
     prodMigrations: migrations,

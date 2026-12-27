@@ -2,6 +2,7 @@ import * as migration_20261227_054919_first from './20261227_054919_first';
 import * as migration_20261227_065357_messages from './20261227_065357_messages';
 import * as migration_20261227_065529_entry_fields from './20261227_065529_entry_fields';
 import * as migration_20261227_070716_conversations from './20261227_070716_conversations';
+import * as migration_20261227_072815_texts_parent_index from './20261227_072815_texts_parent_index';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261227_070716_conversations.up,
     down: migration_20261227_070716_conversations.down,
-    name: '20261227_070716_conversations'
+    name: '20261227_070716_conversations',
+  },
+  {
+    up: migration_20261227_072815_texts_parent_index.up,
+    down: migration_20261227_072815_texts_parent_index.down,
+    name: '20261227_072815_texts_parent_index'
   },
 ];
