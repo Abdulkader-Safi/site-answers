@@ -7,8 +7,11 @@
 node_modules
 docs
 tests
+playwright.config.ts
+widget/samples
 scripts
 backups
 *.md
+public/widget.js
 *.tsbuildinfo
 next-env.d.ts

@@ -23,6 +23,7 @@ One field at a time, then a summary to confirm.
 - [ ] Remembered name offered
 - [ ] Details never stored in messages
 - [ ] 5 submissions an hour per IP and a hidden-field check
+- [ ] Details typed during an action are stored as "[detail]" in the messages
 
 ## Covers
 

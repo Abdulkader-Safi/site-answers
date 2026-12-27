@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="sample">
+    <title>Laravel page</title>
+    <style>
+        *, ::before, ::after { box-sizing: border-box; border: 0 solid #e5e7eb; }
+        body { margin: 0; font-family: Figtree, ui-sans-serif, sans-serif; line-height: 1.5; }
+        h1, p { margin: 0; font-size: inherit; font-weight: inherit; }
+        button { background: transparent; padding: 0; }
+        a { color: inherit; text-decoration: inherit; }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <!-- What a Blade layout sends, with Tailwind's reset. In resources/views/layouts/app.blade.php the last tag is:
+         <script async src="https://bot.example.com/widget.js" data-project="{{ config('services.site_answers.key') }}"></script> -->
+    <nav><a href="/plain-two.html">Another page</a></nav>
+    <main>
+        <h1>A Laravel page</h1>
+        <form method="POST" action="/logout"><input type="hidden" name="_token" value="sample"><button type="submit">Log out</button></form>
+        <button type="button" onclick="SiteAnswers.open({ question: 'What services do you offer?' })">Ask about services</button>
+    </main>
+    <script async src="%BOT%/widget.js" data-project="%KEY%"></script>
+</body>
+</html>

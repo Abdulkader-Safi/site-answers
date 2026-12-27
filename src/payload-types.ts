@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     projects: Project;
     entries: Entry;
+    conversations: Conversation;
+    messages: Message;
     users: User;
     'payload-kv': PayloadKv;
     'payload-preferences': PayloadPreference;
@@ -78,6 +80,8 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     entries: EntriesSelect<false> | EntriesSelect<true>;
+    conversations: ConversationsSelect<false> | ConversationsSelect<true>;
+    messages: MessagesSelect<false> | MessagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -151,22 +155,16 @@ export interface Project {
    */
   privacyText?: string | null;
   privacyUrl?: string | null;
-  botName: string;
-  title?: string | null;
-  subtitle?: string | null;
-  avatarUrl?: string | null;
-  greeting: string;
-  suggestedEntries?: (number | Entry)[] | null;
   smallTalk: {
     greeting: string;
     thanks: string;
     goodbye: string;
     /**
-     * When a visitor asks who or what the bot is.
+     * When a visitor asks who or what the bot is. {business} becomes the project name, here and in the other replies.
      */
     about: string;
     /**
-     * When nothing fits the question.
+     * When nothing fits the question. {business} becomes the project name.
      */
     unknown: string;
   };
@@ -185,6 +183,12 @@ export interface Project {
     invalidPhone: string;
     invalidChoice: string;
   };
+  botName: string;
+  title?: string | null;
+  subtitle?: string | null;
+  avatarUrl?: string | null;
+  greeting: string;
+  suggestedEntries?: (number | Entry)[] | null;
   theme: {
     accent: string;
     accentText: string;
@@ -261,6 +265,59 @@ export interface Entry {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * What visitors asked, and which entry gave each answer.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "conversations".
+ */
+export interface Conversation {
+  id: number;
+  project?: (number | null) | Project;
+  startedOn?: string | null;
+  lastMessageAt: string;
+  visitorToken: string;
+  state:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  project?: (number | null) | Project;
+  conversation: number | Conversation;
+  clientMessageId: string;
+  role: 'visitor' | 'bot';
+  text?: string | null;
+  outcome?: ('answered' | 'choices' | 'unknown' | 'action' | 'smalltalk') | null;
+  source?: string | null;
+  entry?: (number | null) | Entry;
+  score?: number | null;
+  helpful?: ('yes' | 'no') | null;
+  extras?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -374,12 +431,6 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   privacyText?: T;
   privacyUrl?: T;
-  botName?: T;
-  title?: T;
-  subtitle?: T;
-  avatarUrl?: T;
-  greeting?: T;
-  suggestedEntries?: T;
   smallTalk?:
     | T
     | {
@@ -400,6 +451,12 @@ export interface ProjectsSelect<T extends boolean = true> {
         invalidPhone?: T;
         invalidChoice?: T;
       };
+  botName?: T;
+  title?: T;
+  subtitle?: T;
+  avatarUrl?: T;
+  greeting?: T;
+  suggestedEntries?: T;
   theme?:
     | T
     | {
@@ -456,6 +513,39 @@ export interface EntriesSelect<T extends boolean = true> {
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "conversations_select".
+ */
+export interface ConversationsSelect<T extends boolean = true> {
+  project?: T;
+  startedOn?: T;
+  lastMessageAt?: T;
+  visitorToken?: T;
+  state?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages_select".
+ */
+export interface MessagesSelect<T extends boolean = true> {
+  project?: T;
+  conversation?: T;
+  clientMessageId?: T;
+  role?: T;
+  text?: T;
+  outcome?: T;
+  source?: T;
+  entry?: T;
+  score?: T;
+  helpful?: T;
+  extras?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

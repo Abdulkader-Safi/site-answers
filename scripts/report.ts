@@ -69,8 +69,8 @@ export function measure(set: QuestionSet, index: ProjectIndex) {
   }
 }
 
-/** Milliseconds per reply with 3,000 entries: the real ones, then copies with their words shuffled between them. */
-export function timing(content: Content, questions: string[]) {
+/** 3,000 entries: the real ones, then copies with their words shuffled between them. */
+export function manyEntries(content: Content) {
   const pool = content.entries.flatMap((e) => e.questions).join(' ').split(' ')
   const entries = [...content.entries]
   for (let i = 0; entries.length < 3000; i++) {
@@ -79,7 +79,12 @@ export function timing(content: Content, questions: string[]) {
       Array.from({ length: 9 }, (_, k) => pool[((i * 6 + n) * 7919 + k * 104729) % pool.length]).join(' '))
     entries.push({ id: `extra-${i}`, title: questions[0], answer: '', questions, priority: 0 })
   }
-  const index = buildIndex({ ...content, entries })
+  return entries
+}
+
+/** Milliseconds per reply with 3,000 entries. */
+export function timing(content: Content, questions: string[]) {
+  const index = buildIndex({ ...content, entries: manyEntries(content) })
   questions.forEach((q) => pick(q, index))
   const times = questions.map((q) => {
     const start = performance.now()

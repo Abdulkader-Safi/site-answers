@@ -18,6 +18,9 @@ const entryChoice = (entry: Entry): Choice => ({ id: entry.id, label: entry.titl
 const choicesFor = (ids: string[], index: ProjectIndex): Choice[] =>
   ids.flatMap((id) => index.entries.get(id)?.entry ?? []).map(entryChoice)
 
+/** The project's own questions for the opening screen. */
+const suggested = (index: ProjectIndex) => choicesFor(index.settings.suggestedEntries ?? [], index).slice(0, 4)
+
 export function offer(id: string | undefined, index: ProjectIndex): Choice | undefined {
   const action = id ? index.actions.get(id)?.action : undefined
   return action && { id: action.id, label: action.name }
@@ -169,12 +172,16 @@ const CORE: Record<Exclude<SmallTalk, 'aboutBot'>, string> = {
 }
 const ABOUT_BOT =
   /\b(are you|is this|is that|you are|am i (talking|speaking|chatting) (to|with)) (just )?(a |an )?(real|human|bot|chatbot|robot|ai|person|automated|machine|chatgpt|llm|computer)\b/
+/** The whole message asks what the bot is for. "What do you do" is left out, because it is about the business. */
+const HELP =
+  /^((hi|hello|hey|so|ok|okay|please) )*((how|what) (can|could|will|would) you (help|do|answer|assist)( (me|us))?( with)?( for (me|us))?|what (can|could|should) i ask( you)?( about)?|(can|could|will) you (help|assist)( (me|us))?|(i )?(need|want) (some |your )?help|help( me)?)( here| today| please)*$/
 
 export function smallTalk(turn: Turn): Proposal | undefined {
   const said = words(turn.text)
   if (!said.length) return undefined
   const reply = (key: SmallTalk): Proposal => ({ outcome: 'smalltalk', ...say(key, turn), score: 1, state: turn.state })
   if (said.length <= 9 && ABOUT_BOT.test(said.join(' '))) return reply('aboutBot')
+  if (HELP.test(said.join(' ')) && !confident(turn.ranked[0])) return { ...reply('aboutBot'), suggestions: suggested(turn.index) }
   // The visitor's own name is part of a greeting: "hi, i'm Sam".
   const own = [turn.index.settings.botName, turn.state.name ?? ''].flatMap(words)
   const filler = new Set([...FILLER.split(' '), ...own])
@@ -233,7 +240,7 @@ export function unknown(turn: Turn): Proposal {
   const { settings } = turn.index
   return {
     outcome: 'unknown', ...say('unknown', turn), score: 0,
-    suggestions: choicesFor(settings.suggestedEntries ?? [], turn.index).slice(0, 4),
+    suggestions: suggested(turn.index),
     offerAction: offer(settings.contactAction, turn.index),
     state: turn.state,
   }

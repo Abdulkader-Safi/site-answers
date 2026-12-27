@@ -1,6 +1,9 @@
 import * as migration_20261227_054919_first from './20261227_054919_first';
 import * as migration_20261227_065357_messages from './20261227_065357_messages';
 import * as migration_20261227_065529_entry_fields from './20261227_065529_entry_fields';
+import * as migration_20261227_070716_conversations from './20261227_070716_conversations';
+import * as migration_20261227_072815_texts_parent_index from './20261227_072815_texts_parent_index';
+import * as migration_20261227_081103_business_in_replies from './20261227_081103_business_in_replies';
 
 export const migrations = [
   {
@@ -16,6 +19,21 @@ export const migrations = [
   {
     up: migration_20261227_065529_entry_fields.up,
     down: migration_20261227_065529_entry_fields.down,
-    name: '20261227_065529_entry_fields'
+    name: '20261227_065529_entry_fields',
+  },
+  {
+    up: migration_20261227_070716_conversations.up,
+    down: migration_20261227_070716_conversations.down,
+    name: '20261227_070716_conversations',
+  },
+  {
+    up: migration_20261227_072815_texts_parent_index.up,
+    down: migration_20261227_072815_texts_parent_index.down,
+    name: '20261227_072815_texts_parent_index',
+  },
+  {
+    up: migration_20261227_081103_business_in_replies.up,
+    down: migration_20261227_081103_business_in_replies.down,
+    name: '20261227_081103_business_in_replies'
   },
 ];

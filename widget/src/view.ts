@@ -1,0 +1,279 @@
+import type { BotMessage } from '../../src/lib/chat'
+import type { WidgetConfig } from '../../src/lib/widgetConfig'
+import { link, markdown } from './markdown'
+import { styles } from './styles'
+
+export type Config = WidgetConfig
+export type Question = { text?: string; choiceId?: string; clientMessageId: string }
+
+type VisitorItem = Question & { from: 'visitor'; label: string; status: 'waiting' | 'sent' | 'failed'; error?: string }
+type Item = VisitorItem | (BotMessage & { from: 'bot' })
+
+/** What is kept while the visitor moves between pages. */
+export type Saved = { open: boolean; draft: string; items: Item[] }
+
+type Options = {
+  parent: HTMLElement
+  saved?: Saved
+  save?: (saved: Saved) => void
+  /** Sends a question. Throws an error whose message may be shown. */
+  ask: (question: Question) => Promise<BotMessage[]>
+}
+
+const SIZES = { small: ['340px', '480px'], medium: ['380px', '600px'], large: ['440px', '720px'] } as const
+const PATHS = {
+  chat: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z',
+  question: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17.5v.01',
+  close: 'M6 6l12 12M18 6L6 18',
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]) {
+  const node = document.createElement(tag)
+  Object.assign(node, props)
+  node.append(...children)
+  return node
+}
+
+function icon(name: keyof typeof PATHS): SVGSVGElement {
+  const make = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
+    return node
+  }
+  const svg = make('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })
+  svg.append(make('path', { d: PATHS[name] }))
+  return svg
+}
+
+/** Random, and also on pages without https, where crypto.randomUUID is missing. */
+export const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
+
+/** Draws the chat. The script tag and the preview in the dashboard both use this. */
+export function mount(first: Config, { parent, saved, save, ask }: Options) {
+  let config = first
+  const state: Saved = saved ?? { open: false, draft: '', items: [] }
+
+  const host = el('div')
+  host.setAttribute('data-site-answers', '')
+  const shadow = host.attachShadow({ mode: 'open' })
+  // Not a <style> element, which a strict content security policy of the page would block.
+  const sheet = new CSSStyleSheet()
+  sheet.replaceSync(styles)
+  shadow.adoptedStyleSheets = [sheet]
+
+  const launcher = el('button', { type: 'button', className: 'launcher' })
+  const title = el('h2', { id: 'title' })
+  const subtitle = el('p')
+  const names = el('div', {}, title, subtitle)
+  const close = el('button', { type: 'button', ariaLabel: 'Close chat' }, icon('close'))
+  const header = el('header', {}, names, close)
+  const log = el('div', { className: 'log', tabIndex: 0, role: 'log', ariaLabel: 'Conversation' })
+  const input = el('textarea', { rows: 1, maxLength: 500, placeholder: 'Type a question...', ariaLabel: 'Your question', value: state.draft, enterKeyHint: 'send' })
+  const form = el('form', {}, input, el('button', { type: 'submit' }, 'Send'))
+  const panel = el('section', { className: 'panel', role: 'dialog' }, header, log, form)
+  panel.setAttribute('aria-labelledby', 'title')
+  const root = el('div', { className: 'root' }, launcher, panel)
+  shadow.append(root)
+
+  const keep = () => save?.(state)
+  const waiting = () => state.items.some((item) => item.from === 'visitor' && item.status === 'waiting')
+
+  function picture(): HTMLImageElement | null {
+    if (!config.avatarUrl) return null
+    return el('img', { src: config.avatarUrl, alt: '', referrerPolicy: 'no-referrer' })
+  }
+
+  function dress() {
+    const { theme } = config
+    root.className = `root ${theme.position}`
+    for (const name of ['accent', 'accentText', 'background', 'text', 'botBubble', 'visitorBubble'] as const) {
+      root.style.setProperty(`--${name}`, theme[name])
+    }
+    const [width, height] = SIZES[theme.size]
+    root.style.setProperty('--width', width)
+    root.style.setProperty('--height', height)
+    root.style.setProperty('--radius', `${Number(theme.radius) || 0}px`)
+    const system = 'system-ui, sans-serif'
+    root.style.setProperty('--font', theme.font === 'website' ? getComputedStyle(document.body).fontFamily || system : system)
+    title.textContent = config.title
+    subtitle.textContent = config.subtitle ?? ''
+    subtitle.hidden = !config.subtitle
+    launcher.ariaLabel = `Open chat: ${config.title}`
+    const face = theme.icon === 'avatar' ? picture() : null
+    launcher.replaceChildren(face ?? icon(theme.icon === 'question' ? 'question' : 'chat'))
+    // A picture that does not load is replaced, so the button is never empty.
+    face?.addEventListener('error', () => launcher.replaceChildren(icon('chat')))
+    header.querySelector('img')?.remove()
+    const small = picture()
+    if (small) {
+      small.addEventListener('error', () => small.remove())
+      header.prepend(small)
+    }
+  }
+
+  function choices(list: { id: string; label: string }[]) {
+    const row = el('div', { className: 'choices' })
+    for (const { id, label } of list) {
+      const button = el('button', { type: 'button' }, label)
+      button.addEventListener('click', () => {
+        send({ choiceId: id }, label)
+        // The button is gone now, so the focus needs a place inside the chat.
+        input.focus({ preventScroll: true })
+      })
+      row.append(button)
+    }
+    return row
+  }
+
+  function bubble(item: Item): HTMLElement {
+    const sender = el('span', { className: 'sr' }, item.from === 'bot' ? `${config.name}: ` : 'You: ')
+    if (item.from === 'visitor') return el('div', { className: 'visitor' }, sender, item.label)
+    const node = el('div', { className: 'bot' }, sender, markdown(item.text))
+    const more = item.link && link(item.link.url, item.link.label || 'Read more')
+    if (more) node.append(el('p', {}, more))
+    return node
+  }
+
+  function failed(item: VisitorItem) {
+    const again = el('button', { type: 'button' }, 'Try again')
+    again.addEventListener('click', () => {
+      deliver(item)
+      input.focus({ preventScroll: true })
+    })
+    return el('div', { className: 'failed' }, `${item.error ?? 'Not sent.'} `, again)
+  }
+
+  /** Only what is new is added, so that a screen reader reads each message once. */
+  let drawn = 0
+  let tail: HTMLElement[] = []
+  function draw() {
+    for (const node of tail) node.remove()
+    if (!drawn) log.replaceChildren(el('div', { className: 'bot' }, markdown(config.greeting)))
+    let question: HTMLElement | undefined
+    for (const item of state.items.slice(drawn)) {
+      const node = log.appendChild(bubble(item))
+      if (item.from === 'visitor') question = node
+    }
+    drawn = state.items.length
+    tail = []
+    const last = state.items.at(-1)
+    if (!last) tail.push(choices(config.suggestions))
+    else if (last.from === 'bot') {
+      const list = [...(last.choices ?? []), ...(last.offerAction ? [last.offerAction] : []), ...(last.suggestions ?? [])]
+      if (list.length) tail.push(choices(list))
+    } else if (last.status === 'failed') tail.push(failed(last))
+    else {
+      const typing = el('div', { className: 'bot typing', role: 'img', ariaLabel: `${config.name} is typing` })
+      typing.append(el('i'), el('i'), el('i'))
+      tail.push(typing)
+    }
+    log.append(...tail)
+    // Shows the question with the start of its answer, also when the answer is long.
+    const questions = log.querySelectorAll<HTMLElement>('.visitor')
+    const at = question ?? questions[questions.length - 1]
+    log.scrollTop = at ? at.offsetTop - 12 : 0
+  }
+
+  async function deliver(item: VisitorItem) {
+    item.status = 'waiting'
+    item.error = undefined
+    draw()
+    keep()
+    try {
+      const { text, choiceId, clientMessageId } = item
+      const replies = await ask({ text, choiceId, clientMessageId })
+      item.status = 'sent'
+      state.items.push(...replies.map((reply) => ({ ...reply, from: 'bot' as const })))
+    } catch (error) {
+      item.status = 'failed'
+      item.error = error instanceof Error && error.message ? error.message : undefined
+    }
+    draw()
+    keep()
+  }
+
+  function send(question: { text?: string; choiceId?: string }, label: string) {
+    if (waiting()) return false
+    // An unanswered question stays in view. The new one takes its place at the end.
+    const item: VisitorItem = { ...question, from: 'visitor', label, status: 'waiting', clientMessageId: randomId() }
+    state.items.push(item)
+    void deliver(item)
+    return true
+  }
+
+  function grow() {
+    input.style.height = 'auto'
+    input.style.height = `${Math.min(input.scrollHeight + 2, 120)}px`
+  }
+
+  function show(open: boolean, focus = true) {
+    state.open = open
+    panel.hidden = !open
+    launcher.hidden = open
+    launcher.ariaExpanded = String(open)
+    if (open) draw()
+    if (open) grow()
+    if (focus) (open ? input : launcher).focus({ preventScroll: true })
+    keep()
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const text = input.value.trim()
+    if (!text || !send({ text }, text)) return
+    input.value = state.draft = ''
+    grow()
+    keep()
+  })
+  input.addEventListener('input', () => {
+    state.draft = input.value
+    grow()
+    keep()
+  })
+  input.addEventListener('keydown', (event) => {
+    // While a word is being composed (Arabic, Japanese), Enter accepts the word.
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+    event.preventDefault()
+    form.requestSubmit()
+  })
+  launcher.addEventListener('click', () => show(true))
+  close.addEventListener('click', () => show(false))
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.isComposing) return show(false)
+    if (event.key !== 'Tab') return
+    const stops = [...panel.querySelectorAll<HTMLElement>('button, a[href], textarea, [tabindex="0"]')]
+    const [from, to] = event.shiftKey ? [stops[0], stops[stops.length - 1]] : [stops[stops.length - 1], stops[0]]
+    if (shadow.activeElement !== from) return
+    event.preventDefault()
+    to.focus()
+  })
+  // The page's own keyboard shortcuts must not react to what is typed here.
+  for (const type of ['keydown', 'keyup', 'keypress'] as const) root.addEventListener(type, (event) => event.stopPropagation())
+
+  dress()
+  // On the page first, because the size of the question box is measured.
+  parent.append(host)
+  show(state.open, false)
+  // No answer yet when the visitor left the last page. Some browsers then cancel the request, which looks like a
+  // failure. Sending it again is safe, because the server answers the same message only once.
+  const last = state.items.at(-1)
+  if (last?.from === 'visitor') void deliver(last)
+
+  return {
+    host,
+    open: (question?: { text?: string; choiceId?: string }, label = question?.text ?? '') => {
+      show(true)
+      if (question) send(question, label)
+    },
+    close: () => {
+      if (state.open) show(false)
+    },
+    update: (next: Config) => {
+      config = next
+      dress()
+      drawn = 0
+      draw()
+    },
+    remove: () => host.remove(),
+  }
+}

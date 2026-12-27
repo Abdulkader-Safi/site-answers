@@ -2,7 +2,7 @@
 
 A self-hosted chatbot with no LLM. One app serves many websites, each site adds one script tag, and the bot answers only from that site's content. Based on the design of [PyBot](https://github.com/huggingface/pybot), rebuilt with Next.js and Payload.
 
-Status, 2026-12-27: the answer engine and the projects are built. The chat widget is not, so there is nothing to put on a website yet. See `PROGRESS.md` for where things stand.
+Status, 2026-12-27: the answers, the projects and the chat widget work. Actions (such as booking a call), the website import and MCP are not built yet. See `PROGRESS.md` for where things stand.
 
 ## Install on a server
 
@@ -26,6 +26,26 @@ For a second install on the same server, clone into another folder and give it i
 
 To update: `git pull && docker compose up -d --build --wait`. Database changes run by themselves when the app starts. `/healthz` gives 200 when the app and its database work.
 
+## Put the chat on a website
+
+1. In the dashboard, make a project and add the website's address to its allowed websites, such as `https://example.com`. Add `https://www.example.com` too if the site uses it.
+2. Add and publish some entries. Try questions on the test page.
+3. Copy the script tag from the project page and paste it before `</body>`, on every page:
+
+   ```html
+   <script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>
+   ```
+
+The key is public. It only works on the allowed websites, and it is the same tag for plain HTML, Laravel, React and Next.js. `widget/samples` has an example of each.
+
+A button on the website can open the chat, with or without a question:
+
+```html
+<button onclick="SiteAnswers.open({ question: 'What services do you offer?' })">Our services</button>
+```
+
+If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A project picture also needs its own address in `img-src`. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
+
 ## Work on it
 
 You need Node 22.23.5 or newer, pnpm 12 and a Postgres 17.
@@ -42,6 +62,8 @@ pnpm dev
 Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm seed` adds two demo projects and prints the sign-ins it made.
 
 - `pnpm test` runs everything. The database tests empty their own database, whose name must end in `_test`.
+- `pnpm build && pnpm test:widget` tries the widget in Chrome, Firefox and Safari, on four sample websites. The first time, run `pnpm exec playwright install`. It makes its own database, `site_answers_widget_test`.
+- `tests/load.ts` sends 10 messages a second to projects with 3,000 entries. The file says how to run it.
 - `pnpm report` shows how well the engine answers the question sets.
 - After changing a collection: `pnpm generate:types`, then `pnpm payload migrate:create <name>`, and commit both.
 
@@ -50,4 +72,5 @@ Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm
 - `docs/spec/06-build-spec.md`: what is being built. Start here.
 - `docs/site-answers-todo`: one markdown card per task, read with mdk.
 - `src/`: the app. The engine is in `src/engine`.
+- `widget/`: the chat widget and the sample websites.
 - `tests/questions/`: the question sets that measure the answers.

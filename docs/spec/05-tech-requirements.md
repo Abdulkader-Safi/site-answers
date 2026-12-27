@@ -61,7 +61,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | botName, title, subtitle, avatarUrl, greeting | text                    | the bot's identity. "Safi" on abdulkadersafi.com                                                                                                                                           |
 | theme                                         | group                   | accent, accentText, background, text, botBubble, visitorBubble (hex colours), radius (0 to 32 px), font (website's own, system), size (small, medium, large), icon, position (left, right) |
 | suggestedEntries                              | relationship, up to 4   | opening screen                                                                                                                                                                             |
-| smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown                                                                                                                                          |
+| smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown. `{business}` in a set reply becomes the project name |
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
 | privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
@@ -126,7 +126,7 @@ action, fieldLabels and data (JSON, copied so later edits do not break old reque
 
 ### conversations
 
-visitorToken (SHA-256 hash), startedOn (page URL), lastMessageAt, archivedAt, state (JSON: last entry, remembered name and email, action, step, answers so far).
+visitorToken (SHA-256 hash of the project and the token, unique), startedOn (page URL without its query), lastMessageAt, deletedAt (archived, Payload's trash), state (JSON: last entry, remembered name and email, action, step, answers so far).
 
 ### messages
 
@@ -153,7 +153,7 @@ No database, network or clock access inside. The same input always gives the sam
 2. **Propose.** Each module returns a candidate or nothing:
    - `actionInProgress`: checks the answer to the current field, or handles cancel and back
    - `startAction`: the message fits an action's triggers, scored like an entry with keyword groups
-   - `smallTalk`: greeting, thanks, goodbye, are you a bot
+   - `smallTalk`: greeting, thanks, goodbye, are you a bot, how can you help me (with the suggested questions, unless an entry clearly fits)
    - `entries`: the best three entries with scores
    - `followUp`: no subject of its own, so read it with the last entry's topic
    - `unknown`: always proposes the fallback
@@ -180,10 +180,10 @@ The project is found from the public key, never from a project ID sent by the br
 
 - **`GET /widget.js`** : the widget file, cached for one hour.
 - **`GET /v1/config?key=`** : bot identity, theme, suggestions. 403 for a wrong origin, 404 for an unknown key or paused project. (FR-PROJ-03, FR-PROJ-04, FR-PROJ-05, FR-PROJ-06)
-- **`POST /v1/chat`** `{ key, conversationToken?, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
+- **`POST /v1/chat`** `{ key, conversationToken, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
 - **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` (FR-MISS-03)
 
-`conversationToken` is random, stored in the visitor's `sessionStorage`, and only its hash is in the database.
+`conversationToken` is random. The widget makes it, so that a first message can be sent again safely when its reply was lost. It is stored in the visitor's `sessionStorage`, and only its hash is in the database.
 
 ### MCP tools, called by Claude
 

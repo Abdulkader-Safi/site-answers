@@ -101,6 +101,16 @@ describe('answering', () => {
     expect(ask('are you human?').text).toBe('I am automated')
     expect(ask('hi, how much is a website').sourceId).toBe('entry:website-price')
   })
+  it('says what it is for when asked for help, unless an entry fits', () => {
+    for (const text of ['how can you help me', 'How can u help me?', 'what can you do for me', 'what can I ask you', 'can you help me please', 'hi, i need help', 'help']) {
+      expect(ask(text), text).toMatchObject({ text: 'I am automated', suggestions: [{ id: 'websites' }] })
+    }
+    for (const text of ['how can you help me with a website', 'can you help me roast a chicken', 'what do you do']) {
+      expect(ask(text).outcome, text).not.toBe('smalltalk')
+    }
+    const own = buildIndex({ entries: [entry('own', ['How can you help me'])], settings })
+    expect(answer({ text: 'how can you help me', state: {}, index: own }).sourceId).toBe('entry:own')
+  })
   it('survives empty, huge and strange input', () => {
     for (const text of ['', '   ', '???', '\u{1f600}', 'a'.repeat(9999), 'constructor __proto__ toString']) {
       expect(ask(text).outcome).toBe('unknown')

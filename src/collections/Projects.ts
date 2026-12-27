@@ -17,7 +17,7 @@ const colour = (name: string, defaultValue: string): Field => ({
   required: true,
   defaultValue,
   validate: isColour,
-  admin: { width: '33%' },
+  admin: { width: '50%' },
 })
 
 const reply = (name: string, defaultValue: string, description?: string): Field => ({
@@ -177,22 +177,8 @@ export const Projects: CollectionConfig = {
           ],
         },
         {
-          label: 'Bot',
+          label: 'Replies',
           fields: [
-            { name: 'botName', type: 'text', required: true, defaultValue: 'Assistant' },
-            { name: 'title', type: 'text' },
-            { name: 'subtitle', type: 'text' },
-            { name: 'avatarUrl', type: 'text', validate: isWebAddress },
-            { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
-            {
-              name: 'suggestedEntries',
-              type: 'relationship',
-              relationTo: 'entries',
-              hasMany: true,
-              maxRows: 4,
-              label: 'Questions on the opening screen',
-              filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
-            },
             {
               name: 'smallTalk',
               type: 'group',
@@ -200,8 +186,8 @@ export const Projects: CollectionConfig = {
                 reply('greeting', 'Hello. What would you like to know?'),
                 reply('thanks', "You're welcome."),
                 reply('goodbye', 'Bye, and thanks for stopping by.'),
-                reply('about', 'I am a bot. I answer from what is written on this website.', 'When a visitor asks who or what the bot is.'),
-                reply('unknown', "I don't have an answer to that.", 'When nothing fits the question.'),
+                reply('about', 'I am a bot, created to help you with your questions about {business}.', 'When a visitor asks who or what the bot is. {business} becomes the project name, here and in the other replies.'),
+                reply('unknown', "Sorry, I don't understand. I am here to help you with your questions about {business}.", 'When nothing fits the question. {business} becomes the project name.'),
               ],
             },
             {
@@ -224,34 +210,65 @@ export const Projects: CollectionConfig = {
           label: 'Look',
           fields: [
             {
-              name: 'theme',
-              type: 'group',
+              type: 'row',
               fields: [
-                { type: 'row', fields: [colour('accent', '#1f4fd8'), colour('accentText', '#ffffff')] },
-                { type: 'row', fields: [colour('background', '#ffffff'), colour('text', '#1c1c1c')] },
-                { type: 'row', fields: [colour('botBubble', '#f0f1f4'), colour('visitorBubble', '#dbe5ff')] },
                 {
-                  name: 'radius',
-                  type: 'number',
-                  required: true,
-                  defaultValue: 12,
-                  min: 0,
-                  max: 32,
-                  admin: { description: 'Corner size in pixels, 0 to 32.' },
-                },
-                {
-                  name: 'font',
-                  type: 'select',
-                  required: true,
-                  defaultValue: 'website',
-                  options: [
-                    { label: "The website's own", value: 'website' },
-                    { label: 'System', value: 'system' },
+                  type: 'group',
+                  label: 'Name and colours',
+                  admin: { width: '50%', hideGutter: true },
+                  fields: [
+                    { name: 'botName', type: 'text', required: true, defaultValue: 'Assistant' },
+                    { name: 'title', type: 'text' },
+                    { name: 'subtitle', type: 'text' },
+                    { name: 'avatarUrl', type: 'text', validate: isWebAddress },
+                    { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
+                    {
+                      name: 'suggestedEntries',
+                      type: 'relationship',
+                      relationTo: 'entries',
+                      hasMany: true,
+                      maxRows: 4,
+                      label: 'Questions on the opening screen',
+                      filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
+                    },
+                    {
+                      name: 'theme',
+                      type: 'group',
+                      fields: [
+                        { type: 'row', fields: [colour('accent', '#1f4fd8'), colour('accentText', '#ffffff')] },
+                        { type: 'row', fields: [colour('background', '#ffffff'), colour('text', '#1c1c1c')] },
+                        { type: 'row', fields: [colour('botBubble', '#f0f1f4'), colour('visitorBubble', '#dbe5ff')] },
+                        {
+                          name: 'radius',
+                          type: 'number',
+                          required: true,
+                          defaultValue: 12,
+                          min: 0,
+                          max: 32,
+                          admin: { description: 'Corner size in pixels, 0 to 32.' },
+                        },
+                        {
+                          name: 'font',
+                          type: 'select',
+                          required: true,
+                          defaultValue: 'website',
+                          options: [
+                            { label: "The website's own", value: 'website' },
+                            { label: 'System', value: 'system' },
+                          ],
+                        },
+                        { name: 'size', type: 'select', required: true, defaultValue: 'medium', options: ['small', 'medium', 'large'] },
+                        { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: ['chat', 'question', 'avatar'] },
+                        { name: 'position', type: 'select', required: true, defaultValue: 'right', options: ['left', 'right'] },
+                      ],
+                    },
                   ],
                 },
-                { name: 'size', type: 'select', required: true, defaultValue: 'medium', options: ['small', 'medium', 'large'] },
-                { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: ['chat', 'question', 'avatar'] },
-                { name: 'position', type: 'select', required: true, defaultValue: 'right', options: ['left', 'right'] },
+                {
+                  name: 'preview',
+                  type: 'ui',
+                  admin: { width: '50%', components: { Field: '/admin/LookPreview#LookPreview' } },
+                },
               ],
             },
           ],

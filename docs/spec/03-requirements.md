@@ -50,7 +50,7 @@ Requirements say what the product must do, not how. Tech choices are in Stage 4.
   _Acceptance:_ at least 90% of 20 off-topic questions ("how do i roast a chicken") get this reply.
 - **FR-ANS-05 [Must]** It never sends text that is not in a published entry, an action or the project's settings.
   _Acceptance:_ every bot message in the log carries the ID of the item it came from.
-- **FR-ANS-06 [Must]** Greetings, thanks, goodbye and "are you a bot" get short set replies that each project can edit.
+- **FR-ANS-06 [Must]** Greetings, thanks, goodbye, "are you a bot" and "how can you help me" get short set replies that each project can edit.
   _Acceptance:_ "hi", "thanks" and "are you human" each return their reply, and the last one says it is automated.
 - **FR-ANS-07 [Should]** A short follow-up is read with the subject of the last answer.
   _Acceptance:_ after the websites answer, "how much" returns the website price entry when one exists.

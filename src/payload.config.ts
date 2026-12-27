@@ -4,7 +4,9 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { buildConfig } from 'payload'
 
+import { Conversations } from './collections/Conversations'
 import { Entries } from './collections/Entries'
+import { Messages } from './collections/Messages'
 import { Projects } from './collections/Projects'
 import { Users } from './collections/Users'
 import { isAdmin } from './lib/access'
@@ -30,7 +32,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' - Site Answers' },
   },
-  collections: [Projects, Entries, Users].map(sentenceLabels),
+  collections: [Projects, Entries, Conversations, Messages, Users].map(sentenceLabels),
   email: email(),
   // Also the only address the session cookie is accepted from.
   serverURL: process.env.PUBLIC_URL || '',
@@ -69,6 +71,16 @@ export default buildConfig({
     pool: { connectionString: process.env.DATABASE_URL || '', connectionTimeoutMillis: 5000 },
     // The schema changes only through committed migrations, in development too.
     push: false,
+    beforeSchemaInit: [
+      ({ schema, adapter }) => {
+        // Payload's index on lists of text starts with their order. Without this one, loading 3,000 entries reads
+        // the whole table again and again, and takes seconds.
+        for (const [name, table] of Object.entries(adapter.rawTables)) {
+          if (name.endsWith('_texts')) table.indexes = { ...table.indexes, parentIdx: { name: `${name}_parent_idx`, on: 'parent' } }
+        }
+        return schema
+      },
+    ],
     migrationDir: path.resolve(dirname, 'migrations'),
     // In production they run at the start, see instrumentation.ts.
     prodMigrations: migrations,
