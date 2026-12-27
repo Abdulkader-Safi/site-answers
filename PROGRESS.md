@@ -7,7 +7,7 @@
 | M0: de-risk the answers | Done, 2026-12-27 |
 | M1: app, projects and separation | Done, 2026-12-27 |
 | M2: entries and the test page | Done, 2026-12-27 |
-| M3: widget and chat | In progress |
+| M3: widget and chat | Done, 2026-12-27 |
 | M4 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
@@ -26,6 +26,20 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
 
+## M3 checks
+
+- 95 browser tests run in Chrome, Firefox, Safari's engine and at 360 px wide, against the production build. The dashboard ones run in Chrome only.
+- The same tag works on a plain page, a Laravel-style page, a React app and a Next.js site. The Laravel one is the HTML such a page sends, not a running Laravel app.
+- Two bots answered at once in one browser, with different names, colours and answers, and no mix-up.
+- Axe finds no WCAG 2.2 AA problem in the light or the dark look. Keyboard use, announcements and reduced motion have their own tests.
+- The widget is 5.4 KB gzipped (the limit is 30 KB).
+- Speed on the laptop, at 10 messages a second to two projects with 3,000 entries each: 95% of replies under 51 ms, the slowest 93 ms. The first reply after a restart or a change in the content takes about 0.6 s. It took 4 s until lists of text got a better index.
+- Misspelt questions: 17 of 20 reach the same entry, exactly the target, on the practice set. The held-out set has none.
+- Not ticked, because their checks need later parts: FR-ANS-04, FR-ANS-09, FR-WIDG-06 and NFR-05 (actions, M5), and NFR-01 (the real server, M8).
+- Not ticked, because they need real devices: NFR-06 (Edge, an iPhone and an Android phone) and NFR-07 (a real screen reader). Planned for M8 at the latest.
+- The Docker image builds, updates an empty database and serves the widget. The build was broken by the new test settings, and only a real image build showed it, so CI now builds the image too.
+- CI now runs the widget tests, but has not run, because nothing is pushed.
+
 ## M2 checks
 
 - 56 tests go through the real API on Postgres 17. The three question sets give the same counts through the database as from the files.
@@ -33,15 +47,15 @@ Tasks are cards in `docs/site-answers-todo`.
 - Tried in a browser: the entry page, the test page, the clash warning after a save, and restoring the previous answer in two clicks.
 - The production build passes, and the migrations and the seed run on an empty database.
 - The clash warning would flag 21 of the 516 example questions checked on the 43 main entries. It counts drafts too, and never blocks a save.
-- Three requirements are built but not ticked, because their checks need later parts: FR-CONT-01 (an entry's action, M5), FR-CONT-02 and FR-CONT-04 (the widget, M3). FR-ANS-05 needs the message log (M3).
-- To watch in M3: in a project with only a few entries the bot is too sure of itself. With one entry about delivery, "when are you open and do you deliver" was answered at 100%. The engine was fitted on Safi's site, which has far more entries.
+- FR-CONT-01 is built but not ticked, because an entry's action comes in M5. FR-CONT-02, FR-CONT-04 and FR-ANS-05 were ticked in M3.
+- Still open: in a project with only a few entries the bot is too sure of itself. With one entry about delivery, "when are you open and do you deliver" was answered at 100%. The engine was fitted on Safi's site, which has far more entries.
 
 ## M1 checks
 
 - Two installs ran side by side on the laptop, each with its own database, users and sessions.
 - 39 tests go through the real API on Postgres 17, with two projects and an editor on one of them.
 - The steps CI runs pass on a fresh clone. CI itself has not run, because nothing is pushed.
-- Not checked yet: an install on a real server behind Caddy (M8), a real mail server (M5), and how the widget treats a paused or empty project (M3).
+- Not checked yet: an install on a real server behind Caddy (M8), a real mail server (M5), and what the widget of an empty project offers (M5).
 
 ## M0 numbers
 

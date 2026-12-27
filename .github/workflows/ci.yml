@@ -37,3 +37,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps
       - run: pnpm test:widget
+      # The image leaves out the tests, so it can fail when the build above does not.
+      - run: docker build .
