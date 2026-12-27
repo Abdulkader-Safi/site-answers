@@ -28,5 +28,6 @@ export const isTimezone = (value: Text): true | string => {
 export const isSlug = (value: Text): true | string =>
   /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value ?? '') || 'Use small letters, numbers and hyphens'
 
-export const isSitemap = (value: Text): true | string =>
+/** Sent to by the server, so never without encryption. */
+export const isHttps = (value: Text): true | string =>
   (value && URL.canParse(value) && new URL(value).protocol === 'https:') || 'Use a full address that starts with https://'

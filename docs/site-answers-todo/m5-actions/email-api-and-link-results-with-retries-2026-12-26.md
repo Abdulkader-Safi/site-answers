@@ -1,11 +1,11 @@
 ---
 id: "email-api-and-link-results-with-retries-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "high"
 assignee: "claude"
 dueDate: null
 created: "2026-12-26T19:44:25.000Z"
-modified: "2026-12-26T19:44:25.000Z"
+modified: "2026-12-27T08:50:00.000Z"
 labels: ["m5", "jobs"]
 order: 29
 ---

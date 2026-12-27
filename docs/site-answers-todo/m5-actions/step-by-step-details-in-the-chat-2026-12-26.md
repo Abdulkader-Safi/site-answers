@@ -1,11 +1,11 @@
 ---
 id: "step-by-step-details-in-the-chat-2026-12-26"
-status: "backlog"
+status: "in-progress"
 priority: "high"
 assignee: "claude"
 dueDate: null
 created: "2026-12-26T19:44:25.000Z"
-modified: "2026-12-26T19:44:25.000Z"
+modified: "2026-12-27T08:53:52.000Z"
 labels: ["m5", "widget", "engine"]
 order: 28
 ---

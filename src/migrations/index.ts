@@ -6,6 +6,7 @@ import * as migration_20261227_072815_texts_parent_index from './20261227_072815
 import * as migration_20261227_081103_business_in_replies from './20261227_081103_business_in_replies';
 import * as migration_20261227_083236_sources from './20261227_083236_sources';
 import * as migration_20261227_083730_jobs from './20261227_083730_jobs';
+import * as migration_20261227_085119_actions from './20261227_085119_actions';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261227_083730_jobs.up,
     down: migration_20261227_083730_jobs.down,
-    name: '20261227_083730_jobs'
+    name: '20261227_083730_jobs',
+  },
+  {
+    up: migration_20261227_085119_actions.up,
+    down: migration_20261227_085119_actions.down,
+    name: '20261227_085119_actions'
   },
 ];

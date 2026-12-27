@@ -158,6 +158,7 @@ export const Entries: CollectionConfig = {
         },
       ],
     },
+    { name: 'action', type: 'relationship', relationTo: 'actions', admin: { position: 'sidebar', description: 'Offered as a button after the answer.' } },
     { name: 'topic', type: 'text', index: true, admin: { position: 'sidebar', description: 'Such as services, projects or pricing.' } },
     {
       name: 'previous',

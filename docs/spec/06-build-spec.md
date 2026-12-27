@@ -119,7 +119,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
 | privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
-| contactAction                                 | relationship to actions | offered when nothing fits                                                                                                                                                                  |
+| contactAction                                 | relationship to actions | on the opening screen, and offered when nothing fits                                                                                                                                                                  |
 | synonyms                                      | array                   | word and its alternatives, such as call: zoom, chat, meeting                                                                                                                               |
 | contentVersion                                | number                  | goes up on every publish, used to refresh the engine                                                                                                                                       |
 
@@ -140,7 +140,7 @@ email, password (Payload auth), name, role (admin, editor), projects (relationsh
 | priority                         | number                | hand-written 2, imported 0                               |
 | linkUrl, linkLabel               | text                  | http or https only                                       |
 | suggestions                      | relationship, up to 3 | next questions                                           |
-| action                           | group                 | none, or start an action                                 |
+| action                           | relationship          | offered as a button after the answer                     |
 | origin                           | select                | manual, claude, import                                   |
 | sourceUrl, sourceKey, sourceHash | text                  | unique on project and sourceKey                          |
 | source                           | relationship          | the source it came from. Only that source may archive it |
@@ -167,17 +167,17 @@ sitemapUrl, includePaths, excludePaths, enabled, lastRunAt, lastResult (added, c
 
 Result blocks:
 
-- `api`: url, method (POST, PUT), bodyType (JSON, form), preset (generic, Payload form builder), mapping of fields, headers (name, value, secret)
+- `api`: url (https), method (POST, PUT), bodyType (JSON, form), preset (generic, Payload form builder with the form's ID), mapping of fields (a field without one keeps its own name), headers (name, value, secret). Only admins can add or change this block
 - `email`: to (defaults to the project's addresses), subject, reply-to field
 - `link`: label, url, with optional `{{name}}` and `{{email}}`
 
-`api` and `email` need at least one field.
+`api` and `email` need at least one field. An action has one `link` at most.
 
 Example: "Book a meeting" has the groups "book, schedule, arrange" and "meeting, call, zoom", asks for name and email, then runs `email` and `link`.
 
 #### submissions
 
-action, fieldLabels and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), archivedAt.
+action, fieldLabels and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
 
 #### conversations
 

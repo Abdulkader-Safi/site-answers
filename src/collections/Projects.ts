@@ -172,6 +172,13 @@ export const Projects: CollectionConfig = {
             },
             { name: 'timezone', type: 'text', required: true, defaultValue: 'UTC', validate: isTimezone },
             { name: 'notifyEmails', type: 'array', label: 'Send requests to', labels: { singular: 'email', plural: 'emails' }, fields: [{ name: 'email', type: 'email', required: true }] },
+            {
+              name: 'contactAction',
+              type: 'relationship',
+              relationTo: 'actions',
+              filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
+              admin: { description: 'A button on the opening screen, and when the bot has no answer.' },
+            },
             { name: 'privacyText', type: 'textarea', admin: { description: 'Shown before a visitor sends their details.' } },
             { name: 'privacyUrl', type: 'text', validate: isWebAddress },
           ],
