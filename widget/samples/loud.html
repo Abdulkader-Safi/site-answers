@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="style-src 'sha256-%STYLE%'; script-src %BOT%; connect-src %BOT%" />
+    <title>A page with loud styles</title>
+    <style>* { font-size: 40px !important; color: red !important; letter-spacing: 9px !important; } div { display: none !important; } button { transform: rotate(9deg) !important; }</style>
+  </head>
+  <body>
+    <h1>Loud styles and a strict security policy</h1>
+    <p>This page tries to change every element, and it allows no inline styles but its own.</p>
+    <script async src="%BOT%/widget.js" data-project="%KEY%"></script>
+  </body>
+</html>

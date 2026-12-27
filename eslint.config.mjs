@@ -7,7 +7,7 @@ const config = [
   ...nextVitals,
   ...nextTypescript,
   { rules: { '@typescript-eslint/no-unused-vars': ['error', unused] } },
-  { ignores: ['.next/', '.claude/', 'src/payload-types.ts', 'src/migrations/', 'src/app/(payload)/'] },
+  { ignores: ['.next/', 'public/', '.claude/', 'src/payload-types.ts', 'src/migrations/', 'src/app/(payload)/'] },
 ]
 
 export default config

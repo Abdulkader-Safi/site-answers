@@ -10,5 +10,6 @@ tests
 scripts
 backups
 *.md
+public/widget.js
 *.tsbuildinfo
 next-env.d.ts

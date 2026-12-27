@@ -4,8 +4,9 @@
   "description": "A self-hosted chatbot with no LLM, serving many websites",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
-    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "build": "pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next build",
+    "build:widget": "esbuild widget/src/index.ts --bundle --minify --target=es2022 --outfile=public/widget.js",
+    "dev": "pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
@@ -15,6 +16,7 @@
     "test": "vitest run",
     "test:engine": "vitest run --project engine",
     "test:int": "vitest run --project int",
+    "test:widget": "tsx tests/widget/prepare.ts && playwright test",
     "typecheck": "tsc --noEmit",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts"
@@ -34,10 +36,13 @@
     "react-dom": "19.2.9"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "22.19.9",
     "@types/pg": "8.20.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "pg": "8.20.0",

@@ -35,3 +35,5 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm typecheck
+      - run: pnpm exec playwright install --with-deps
+      - run: pnpm test:widget
