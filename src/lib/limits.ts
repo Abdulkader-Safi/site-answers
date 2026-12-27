@@ -43,6 +43,8 @@ const REQUESTS = 'That was a lot of requests. Nothing was sent. Try again in an 
 
 export const limitVisitor = (request: Request) => count(`visitor ${visitorAddress(request.headers)}`, PER_VISITOR, 60, MESSAGES)
 export const limitProject = (projectId: number) => count(`project ${projectId}`, PER_PROJECT, 60, MESSAGES)
+/** For apps that connect. Generous, because an office shares one address. */
+export const limitConnecting = (headers: Headers) => count(`connect ${visitorAddress(headers)}`, 100, 3600, 'Too many tries. Try again in an hour.')
 export function limitSubmissions(request: Request, projectId: number) {
   count(`visitor ${visitorAddress(request.headers)}`, SUBMISSIONS_PER_VISITOR, 3600, REQUESTS)
   count(`project ${projectId}`, SUBMISSIONS_PER_PROJECT, 3600, REQUESTS)

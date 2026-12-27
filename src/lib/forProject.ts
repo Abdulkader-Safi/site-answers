@@ -42,6 +42,9 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
       return docs as Doc<C>[]
     },
 
+    count: async <C extends ProjectCollection>(collection: C, where?: Where) =>
+      (await payload.count({ collection, where: mine(where), overrideAccess: true, req })).totalDocs,
+
     /** Null when the project has no such document, even if another project does. */
     get: async <C extends ProjectCollection>(collection: C, id: number) => {
       const { docs } = await payload.find({ collection, where: one(id), limit: 1, pagination: false, ...fixed })

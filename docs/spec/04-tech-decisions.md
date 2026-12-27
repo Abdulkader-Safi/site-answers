@@ -68,7 +68,7 @@ For each decision: what was chosen, what else was considered, and why, traced to
 
 ## MCP server
 
-- **Choice:** `mcp-handler` 2.6.0 with `@modelcontextprotocol/server` 2.6.0 and our own tools at `/mcp`. Sign-in reuses the OAuth code from Almanac (`~/Documents/Safi/MCP/Almanac-MCP/dashboard/src`).
+- **Choice:** `mcp-handler` 2.6.0 with `@modelcontextprotocol/server` 2.6.0 and our own tools at `/mcp`. Sign-in reuses the OAuth code from Almanac (`~/Documents/Safi/MCP/Almanac-MCP/dashboard/src`), but its connect page uses the dashboard session in place of a password form.
 - **Considered:** `@payloadcms/plugin-mcp` 3.97.0. Its docs do not mention drafts or limiting a key to one project ([docs](https://payloadcms.com/docs/plugins/mcp)), and its generic tools return whole documents.
 - **Why:** Drafts by default, publish as a separate right, and project limits are Musts (FR-MCP-02, FR-MCP-03). Almanac already connects to Claude this way.
 

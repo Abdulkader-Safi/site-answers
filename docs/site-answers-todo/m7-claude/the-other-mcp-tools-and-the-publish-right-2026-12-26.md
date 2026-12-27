@@ -1,6 +1,6 @@
 ---
 id: "the-other-mcp-tools-and-the-publish-right-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "high"
 assignee: "claude"
 dueDate: null

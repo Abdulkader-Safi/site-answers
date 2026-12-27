@@ -1,6 +1,7 @@
 import type { JobsConfig, Payload, TaskConfig } from 'payload'
 
 import { idOf } from '../lib/contentVersion'
+import { forgetOld } from '../lib/oauth/tokens'
 import { deliver } from './deliver'
 import { importSource } from './importSource'
 import { importKey, queueImport, type DeliveryInput, type ImportInput } from './queue'
@@ -26,6 +27,7 @@ const nightlyTask: TaskConfig<{ input: object; output: object }> = {
   schedule: [{ cron: '0 3 * * *', queue: 'default' }],
   handler: async ({ req }) => {
     await queueNightlyImports(req.payload)
+    await forgetOld(req.payload)
     return { output: {} }
   },
 }

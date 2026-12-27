@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   redirects: async () => [{ source: '/', destination: '/admin', permanent: false }],
   headers: async () => [
     {
+      // No other website may show the connect page inside its own and trick someone into a click.
+      source: '/oauth/authorize',
+      headers: [
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+      ],
+    },
+    {
       source: '/widget.js',
       headers: [
         { key: 'Cache-Control', value: 'public, max-age=3600' },
