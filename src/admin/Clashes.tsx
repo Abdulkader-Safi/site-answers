@@ -11,12 +11,12 @@ export function Clashes() {
 
   useEffect(() => {
     if (!id) return
-    const stop = new AbortController()
-    fetch(`/api/entries/${id}/clashes`, { signal: stop.signal })
+    let old = false
+    fetch(`/api/entries/${id}/clashes`)
       .then((response) => (response.ok ? response.json() : []))
-      .then(setClashes)
+      .then((found) => old || setClashes(found))
       .catch(() => {})
-    return () => stop.abort()
+    return () => void (old = true)
   }, [id, lastUpdateTime])
 
   return (

@@ -55,15 +55,15 @@ export function LookPreview() {
 
   useEffect(() => {
     const ids = (JSON.parse(chosen) as (number | { id: number })[]).map((entry) => (typeof entry === 'object' ? entry.id : entry))
-    const stop = new AbortController()
+    let old = false
     const load = async () => {
       if (!ids.length) return setSuggestions([])
-      const response = await fetch(`/api/entries?depth=0&limit=4&where[id][in]=${ids.join(',')}`, { signal: stop.signal })
+      const response = await fetch(`/api/entries?depth=0&limit=4&where[id][in]=${ids.join(',')}`)
       const { docs = [] } = (await response.json()) as { docs?: { id: number; title: string }[] }
-      setSuggestions(ids.flatMap((id) => docs.filter((doc) => doc.id === id).map((doc) => ({ id: String(id), label: doc.title }))))
+      if (!old) setSuggestions(ids.flatMap((id) => docs.filter((doc) => doc.id === id).map((doc) => ({ id: String(id), label: doc.title }))))
     }
     load().catch(() => {})
-    return () => stop.abort()
+    return () => void (old = true)
   }, [chosen])
 
   useEffect(() => {
