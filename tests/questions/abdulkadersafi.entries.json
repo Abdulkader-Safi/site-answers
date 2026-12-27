@@ -812,7 +812,6 @@
         "Can I cancel the project",
         "What if I want to stop",
         "What if I change my mind",
-        "What if I do not like it",
         "Do you give money back"
       ],
       "keyGroups": [
@@ -1243,13 +1242,8 @@
       "questions": [
         "How many years of experience do you have",
         "How experienced are you",
-        "Where do you work",
-        "Where have you worked",
-        "What did you study",
-        "Can I see your CV",
         "How long have you been coding",
         "How many years have you been doing this",
-        "Where did you study",
         "Are you a senior developer"
       ],
       "keyGroups": [
@@ -1257,15 +1251,9 @@
           "experience",
           "how many year",
           "senior",
-          "cv",
-          "resume",
-          "where do you work",
-          "you worked",
-          "did you work",
-          "study",
-          "university",
-          "degree",
+          "beginner",
           "been coding",
+          "been doing",
           "been programming"
         ],
         [
@@ -1566,6 +1554,664 @@
         "label": "Contact"
       },
       "action": "book-meeting"
+    },
+    {
+      "id": "scope-change",
+      "title": "What if I want something extra?",
+      "topic": "pricing",
+      "answer": "You can ask for changes while Safi builds, since you get a working link every week. Anything outside the agreed scope gets its own price, and he starts on it only after you say yes.",
+      "questions": [
+        "What if I want to add something later",
+        "Can the price go up halfway",
+        "Is the price final",
+        "Will there be hidden costs",
+        "How do you handle extra features"
+      ],
+      "keyGroups": [
+        [
+          "extra",
+          "scope",
+          "hidden cost",
+          "price final",
+          "go up",
+          "price change",
+          "add something",
+          "add more",
+          "additional"
+        ],
+        [
+          "price",
+          "cost",
+          "you",
+          "i",
+          "quote",
+          "feature",
+          "later",
+          "project"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/terms",
+        "label": "Terms"
+      }
+    },
+    {
+      "id": "payment",
+      "title": "How do I pay?",
+      "topic": "pricing",
+      "answer": "You agree to the scope and the price before work starts, and pay nothing until then. Your quote says when each payment is due and how to pay it.",
+      "questions": [
+        "How do I pay you",
+        "When do I have to pay",
+        "Do you take a deposit",
+        "Do I pay everything up front",
+        "Can I pay in parts",
+        "Which payment methods do you accept"
+      ],
+      "keyGroups": [
+        [
+          "pay",
+          "payment",
+          "deposit",
+          "upfront",
+          "up front",
+          "installment",
+          "invoice"
+        ],
+        [
+          "how",
+          "when",
+          "you",
+          "i",
+          "method",
+          "accept",
+          "part"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "get paid what"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/terms",
+        "label": "Terms"
+      }
+    },
+    {
+      "id": "start-small",
+      "title": "Can I start small?",
+      "topic": "services",
+      "answer": "Yes. Start with the part you need now and add the next one later. By then Safi already knows how the first part was built.",
+      "questions": [
+        "Can I start with something small first",
+        "My budget is small, can we do it in steps",
+        "Can we build it in phases",
+        "Do I have to order everything at once"
+      ],
+      "keyGroups": [
+        [
+          "start small",
+          "small first",
+          "phase",
+          "in step",
+          "at once",
+          "small budget",
+          "budget is small",
+          "part first",
+          "first version",
+          "mvp"
+        ],
+        [
+          "can",
+          "i",
+          "we",
+          "you",
+          "build",
+          "do",
+          "budget"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services",
+        "label": "Services"
+      },
+      "suggestions": [
+        "services",
+        "pricing"
+      ]
+    },
+    {
+      "id": "design-first",
+      "title": "Do I see the design before it is built?",
+      "topic": "process",
+      "answer": "Yes. For a website you approve the design before Safi builds it. For design work you get a clickable prototype to test first.",
+      "questions": [
+        "Can I see the design before you build",
+        "Do I approve the design",
+        "Will you show me a mockup first",
+        "What if I do not like the design"
+      ],
+      "keyGroups": [
+        [
+          "design",
+          "mockup",
+          "look",
+          "preview",
+          "prototype"
+        ],
+        [
+          "before",
+          "approve",
+          "first",
+          "show me",
+          "see it",
+          "do not like"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/freelance-web-developer",
+        "label": "Websites"
+      }
+    },
+    {
+      "id": "access-rights",
+      "title": "Can each person see only their part?",
+      "topic": "services",
+      "answer": "Yes. In a system Safi builds, each person gets a login and sees only what they should. Every change is saved with who made it.",
+      "questions": [
+        "Can I limit what each employee sees",
+        "Can I hide data from some staff",
+        "Can I see who changed something",
+        "Is there a log of changes",
+        "Can I set roles and permissions"
+      ],
+      "keyGroups": [
+        [
+          "permission",
+          "role",
+          "access",
+          "hide",
+          "limit",
+          "who change",
+          "log of",
+          "see only",
+          "history",
+          "audit log"
+        ],
+        [
+          "employee",
+          "staff",
+          "team",
+          "people",
+          "user",
+          "person",
+          "who",
+          "each",
+          "change",
+          "system"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/systems",
+        "label": "Systems"
+      },
+      "suggestions": [
+        "systems"
+      ]
+    },
+    {
+      "id": "hr-system",
+      "title": "Can it track staff and papers?",
+      "topic": "services",
+      "answer": "Yes. Safi builds systems that keep employee records, leave and document expiry dates in one place.",
+      "questions": [
+        "Can you build an HR system",
+        "Can it remind me when staff documents expire",
+        "Can it track employee leave",
+        "I need to manage employee records and visas"
+      ],
+      "keyGroups": [
+        [
+          "hr",
+          "employee record",
+          "staff record",
+          "leave",
+          "expiry",
+          "expire",
+          "document",
+          "payroll"
+        ],
+        [
+          "employee",
+          "staff",
+          "worker",
+          "system",
+          "track",
+          "remind",
+          "manage",
+          "can it",
+          "can you"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/systems",
+        "label": "Systems"
+      },
+      "suggestions": [
+        "systems"
+      ]
+    },
+    {
+      "id": "push",
+      "title": "Can the app send notifications?",
+      "topic": "services",
+      "answer": "Yes. The web app installs from the browser and sends push alerts to the phone.",
+      "questions": [
+        "Can the app send push notifications",
+        "Will my customers get alerts on their phone",
+        "Does a web app support notifications"
+      ],
+      "keyGroups": [
+        [
+          "notification",
+          "push",
+          "alert",
+          "buzz"
+        ],
+        [
+          "app",
+          "phone",
+          "customer",
+          "send",
+          "can it",
+          "you"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/mobile-application-development-kuwait",
+        "label": "Mobile apps"
+      }
+    },
+    {
+      "id": "web-or-store",
+      "title": "Browser app or app store?",
+      "topic": "services",
+      "answer": "Safi starts with a web app that installs from the browser on iPhone and Android and sends push alerts. When you want it in the App Store and Google Play, the same app is packaged for them.",
+      "questions": [
+        "What is the difference between a web app and a store app",
+        "Do I need a native app or is a web app enough",
+        "Should my app be in the app store",
+        "What is a web app that installs from the browser"
+      ],
+      "keyGroups": [
+        [
+          "web app",
+          "browser",
+          "app store",
+          "play store",
+          "real app",
+          "store app"
+        ],
+        [
+          "difference",
+          "need",
+          "enough",
+          "should",
+          "or",
+          "better",
+          "install"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/services/mobile-application-development-kuwait",
+        "label": "Mobile apps"
+      },
+      "suggestions": [
+        "mobile-apps",
+        "native-apps"
+      ]
+    },
+    {
+      "id": "found-on-google",
+      "title": "Will people find my site on Google?",
+      "topic": "services",
+      "answer": "Every website comes with page titles and descriptions written for search. Safi also runs SEO work and Google Ads campaigns in his job at DSRPT.",
+      "questions": [
+        "Will my website show up on Google",
+        "Do you do SEO",
+        "Is SEO included",
+        "Will customers find us when they search",
+        "Can you run Google Ads for us"
+      ],
+      "keyGroups": [
+        [
+          "seo",
+          "google",
+          "search",
+          "google ad",
+          "found online",
+          "find us",
+          "find me"
+        ],
+        [
+          "you do",
+          "do you",
+          "include",
+          "my website",
+          "my site",
+          "customer",
+          "people",
+          "can you",
+          "we need"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "google sheet",
+        "google analytic",
+        "google play",
+        "dropped",
+        "traffic"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/services/freelance-web-developer",
+        "label": "Websites"
+      }
+    },
+    {
+      "id": "one-person",
+      "title": "Is it one person or a team?",
+      "topic": "about",
+      "answer": "One person. Safi designs it, builds it and hosts it, so you talk to the person who does the work and have one person to call when something breaks.",
+      "questions": [
+        "Are you a team or one person",
+        "Do you work alone",
+        "Will I talk to the person who does the work",
+        "Is this an agency",
+        "Who will be working on my project"
+      ],
+      "keyGroups": [
+        [
+          "team",
+          "alone",
+          "one person",
+          "one man",
+          "one guy",
+          "agency",
+          "by yourself",
+          "by himself",
+          "person who",
+          "who will"
+        ],
+        [
+          "you",
+          "he",
+          "him",
+          "behind",
+          "work",
+          "is it",
+          "is this",
+          "i talk"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/",
+        "label": "Home"
+      }
+    },
+    {
+      "id": "cv",
+      "title": "Where is Safi's CV?",
+      "topic": "about",
+      "answer": "The About page has a Download CV button, with his jobs, studies and skills on the same page.",
+      "questions": [
+        "Can I see your CV",
+        "Do you have a resume",
+        "Where can I download your CV",
+        "Can you send me your resume"
+      ],
+      "keyGroups": [
+        [
+          "cv",
+          "resume"
+        ],
+        [
+          "you",
+          "your",
+          "he",
+          "his",
+          "see",
+          "download",
+          "where",
+          "there",
+          "a"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "education",
+      "title": "What did Safi study?",
+      "topic": "about",
+      "answer": "Computer Science at Jinan University in Tripoli, Lebanon, from 2020 to 2023, plus a three-month full stack boot camp with Techlarious. He also taught himself most of the languages he knows.",
+      "questions": [
+        "What did you study",
+        "Where did you study",
+        "Do you have a degree",
+        "Did you go to university",
+        "Are you self taught"
+      ],
+      "keyGroups": [
+        [
+          "study",
+          "university",
+          "uni",
+          "college",
+          "degree",
+          "school",
+          "education",
+          "self taught",
+          "teach himself",
+          "boot camp"
+        ],
+        [
+          "you",
+          "he",
+          "his",
+          "your",
+          "where",
+          "what",
+          "did"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "past-jobs",
+      "title": "Where has Safi worked?",
+      "topic": "about",
+      "answer": "He is lead software engineer at DSRPT, where he started in January 2024. Before that he worked at QUAD Digital Media and Verozone Solution, and as a customer care supervisor at Ooredoo.",
+      "questions": [
+        "Where do you work",
+        "Where have you worked before",
+        "What was your job before programming",
+        "Do you have a full time job",
+        "Which companies did you work for"
+      ],
+      "keyGroups": [
+        [
+          "where do you work",
+          "you worked",
+          "did you work",
+          "he worked",
+          "he work",
+          "job",
+          "company",
+          "employer",
+          "before computer",
+          "before programming",
+          "career"
+        ],
+        [
+          "you",
+          "he",
+          "where",
+          "before",
+          "your",
+          "his",
+          "full time",
+          "which"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "give you a job",
+        "my company",
+        "our company",
+        "a job for you"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "why-software",
+      "title": "How did Safi get into software?",
+      "topic": "about",
+      "answer": "As a small kid he wanted to be an inventor. Real parts cost money and code was free, so he went for software instead and has built things ever since.",
+      "questions": [
+        "Why did you become a developer",
+        "How did you start programming",
+        "What got you into this work",
+        "Why do you like coding"
+      ],
+      "keyGroups": [
+        [
+          "why",
+          "how",
+          "what got"
+        ],
+        [
+          "you become",
+          "he become",
+          "start programming",
+          "start coding",
+          "into this",
+          "into software",
+          "into programming",
+          "get into",
+          "got you into",
+          "you like coding"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/about",
+        "label": "About Safi"
+      }
+    },
+    {
+      "id": "privacy",
+      "title": "What happens to my details?",
+      "topic": "contact",
+      "answer": "Safi uses your brief and emails to reply, write your quote and, if you hire him, run the project. You can ask him to correct or delete what he holds.",
+      "questions": [
+        "What do you do with my email address",
+        "Will you sell my data",
+        "What happens to my information when I fill in the form",
+        "Can you delete my data",
+        "Is my data safe with you",
+        "Will I get spam"
+      ],
+      "keyGroups": [
+        [
+          "my detail",
+          "my data",
+          "my information",
+          "my info",
+          "personal data",
+          "privacy",
+          "spam",
+          "sell my",
+          "my email"
+        ],
+        [
+          "you",
+          "what",
+          "do with",
+          "delete",
+          "safe",
+          "happen",
+          "form",
+          "will"
+        ]
+      ],
+      "priority": 2,
+      "link": {
+        "url": "https://abdulkadersafi.com/privacy-policy",
+        "label": "Privacy policy"
+      }
+    },
+    {
+      "id": "clinic-work",
+      "title": "Has Safi built anything for clinics?",
+      "topic": "projects",
+      "answer": "Yes, three to look at: Noor Clinic Admin and Noor Clinic Companion, made for a fictional clinic, and Health Hub, an app for patients with a dashboard for the clinic.",
+      "questions": [
+        "Have you made anything for clinics",
+        "Do you have medical projects",
+        "Show me your work for doctors",
+        "Can you build software for a clinic",
+        "Have you worked with hospitals or dentists"
+      ],
+      "keyGroups": [
+        [
+          "clinic",
+          "medical",
+          "doctor",
+          "hospital",
+          "dentist",
+          "patient",
+          "health",
+          "healthcare"
+        ],
+        [
+          "you",
+          "your",
+          "show",
+          "made",
+          "build",
+          "work",
+          "project",
+          "software"
+        ]
+      ],
+      "priority": 2,
+      "avoid": [
+        "is noor",
+        "noor clinic a"
+      ],
+      "link": {
+        "url": "https://abdulkadersafi.com/work/noor-clinic-admin",
+        "label": "Noor Clinic Admin"
+      }
     }
   ]
 }
