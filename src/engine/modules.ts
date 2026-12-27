@@ -53,6 +53,7 @@ export function answerWith(entry: Entry, score: number, turn: Turn): Proposal {
 
 // Actions
 
+export const isEmail = (text: string) => EMAIL.test(text)
 const EMAIL = /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[a-z]{2,}$/i
 
 /** The value to keep, or which message explains what is wrong. */

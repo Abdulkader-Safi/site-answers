@@ -7,6 +7,7 @@ import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@pa
 import { Clashes as Clashes_82e37ec6c2804a9986844c487e066070 } from '../../../admin/Clashes'
 import { RestorePrevious as RestorePrevious_f6461a7fd4b5294f75db0d8c2b7ac994 } from '../../../admin/RestorePrevious'
 import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { SendTest as SendTest_3f58a15c13734ae70b951c9ccc936aae } from '../../../admin/SendTest'
 import { ImportNow as ImportNow_e5ddf7a6a9850b3c0f75760135c70b17 } from '../../../admin/ImportNow'
 import { Submission as Submission_fe65aafa65d7220b50e1c6a22b252d64 } from '../../../admin/Submission'
 import { Transcript as Transcript_9c4859028ce1dec2a05f032260474e1d } from '../../../admin/Transcript'
@@ -27,6 +28,7 @@ export const importMap = {
   "/admin/Clashes#Clashes": Clashes_82e37ec6c2804a9986844c487e066070,
   "/admin/RestorePrevious#RestorePrevious": RestorePrevious_f6461a7fd4b5294f75db0d8c2b7ac994,
   "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
+  "/admin/SendTest#SendTest": SendTest_3f58a15c13734ae70b951c9ccc936aae,
   "/admin/ImportNow#ImportNow": ImportNow_e5ddf7a6a9850b3c0f75760135c70b17,
   "/admin/Submission#Submission": Submission_fe65aafa65d7220b50e1c6a22b252d64,
   "/admin/Transcript#Transcript": Transcript_9c4859028ce1dec2a05f032260474e1d,

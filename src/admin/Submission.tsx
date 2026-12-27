@@ -1,6 +1,9 @@
 import type { UIFieldServerComponent } from 'payload'
 
 import { idOf } from '../lib/contentVersion'
+import { SendAgain } from './SendAgain'
+
+const STATUS = { pending: 'Waiting to be sent', sent: 'Sent', failed: 'Failed' }
 
 const cell = { padding: '6px 24px 6px 0', textAlign: 'left', verticalAlign: 'top' } as const
 
@@ -32,6 +35,13 @@ export const Submission: UIFieldServerComponent = async ({ id, req }) => {
         Sent {found.createdAt.slice(0, 16).replace('T', ' ')} UTC{found.pageUrl ? ` from ${found.pageUrl}` : ''}.{' '}
         {found.conversation && <a href={`/admin/collections/conversations/${idOf(found.conversation)}`}>Read the conversation</a>}
       </p>
+      {found.deliveries?.map(({ id: key, kind, status, tries, lastError }) => (
+        <p key={key}>
+          {kind === 'email' ? 'Email' : 'API'}: <strong>{STATUS[status]}</strong>
+          {tries > 0 && `, ${tries} ${tries === 1 ? 'try' : 'tries'}`}. {lastError}
+        </p>
+      ))}
+      {found.deliveries?.some(({ status }) => status === 'failed') && <SendAgain id={found.id} />}
     </section>
   )
 }

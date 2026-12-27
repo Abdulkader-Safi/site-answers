@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { APIError } from 'payload'
 
 import type { Action } from '../payload-types'
+import { checkAddress, FetchError } from './safeFetch'
 import { encrypt } from './secrets'
 
 export type ApiResult = Extract<Action['results'][number], { blockType: 'api' }>
@@ -42,6 +43,13 @@ export function checkAction(action: Partial<Action>) {
       throw refuse(`"${result.replyTo}" is not the short name of an email detail.`)
     }
     if (result.blockType !== 'api') continue
+    if (result.url && URL.canParse(result.url)) {
+      try {
+        checkAddress(new URL(result.url))
+      } catch (error) {
+        throw error instanceof FetchError ? refuse(error.message) : error
+      }
+    }
     if (result.preset === 'payload' && !result.formId) throw refuse("Payload's form builder needs the ID of the form.")
     for (const { field } of result.mapping ?? []) if (!names.includes(field)) throw refuse(`There is no detail with the short name "${field}".`)
     for (const { name } of result.headers ?? []) {
@@ -72,7 +80,7 @@ export function hideSecrets(data: Partial<Action>, original: Partial<Action> | u
   for (const result of apiResults(data)) {
     for (const header of result.headers ?? []) {
       header.id ??= randomBytes(12).toString('hex')
-      if (/[\r\n]/.test(header.value ?? '')) throw refuse('A header value has to be on one line.')
+      if (/[^\x20-\x7e]/.test(header.value ?? '')) throw refuse('A header value has to be on one line, with plain letters.')
       if (!header.secret) {
         if (!header.value) throw refuse(`The "${header.name}" header needs a value.`)
         continue

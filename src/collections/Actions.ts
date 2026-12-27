@@ -1,8 +1,10 @@
-import type { Block, CollectionConfig } from 'payload'
+import { randomUUID } from 'node:crypto'
+import { APIError, type Block, type CollectionConfig } from 'payload'
 
 import { isAdmin } from '../lib/access'
 import { checkAction, hideSecrets, keepApiResults } from '../lib/checkAction'
 import { idOf, newContentVersion } from '../lib/contentVersion'
+import { DeliveryError, sendResult } from '../lib/sendResult'
 import { isHttps, isWebAddress } from '../lib/validate'
 
 const api: Block = {
@@ -79,6 +81,8 @@ const link: Block = {
   ],
 }
 
+const SAMPLES = { text: 'Test', longtext: 'This is a test.', email: 'test@example.com', phone: '+1 555 0100', datetime: '2030-01-01 10:00 (UTC)' }
+
 /** What the bot can do for a visitor: ask for details, then send them or show a link. */
 export const Actions: CollectionConfig = {
   slug: 'actions',
@@ -106,6 +110,33 @@ export const Actions: CollectionConfig = {
     afterChange: [({ doc, req }) => newContentVersion(idOf(doc.project), req)],
     afterDelete: [({ doc, req }) => newContentVersion(idOf(doc.project), req)],
   },
+  endpoints: [
+    {
+      path: '/:id/test',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const action = await req.payload.findByID({
+          collection: 'actions', id: Number(req.routeParams?.id), depth: 0, overrideAccess: false, user: req.user, showHiddenFields: true, req,
+        })
+        const project = await req.payload.findByID({ collection: 'projects', id: idOf(action.project!), depth: 0 })
+        const fields = action.fields ?? []
+        const request = {
+          actionName: action.name,
+          createdAt: new Date().toISOString(),
+          fieldLabels: fields.map(({ name, label }) => ({ name: name!, label })),
+          data: Object.fromEntries(fields.map(({ name, type, options }) => [name!, type === 'choice' ? (options?.[0] ?? '') : SAMPLES[type]])),
+          key: `test-${randomUUID()}`,
+        }
+        const results = await Promise.all(action.results.flatMap((result) => result.blockType === 'link' ? [] : [
+          sendResult(req.payload, project, action, result.blockType === 'email' ? { ...result, subject: `Test: ${result.subject}` } : result, request)
+            .then(() => ({ kind: result.blockType, error: null }))
+            .catch((error) => ({ kind: result.blockType, error: error instanceof DeliveryError ? error.message : 'It could not be sent.' })),
+        ]))
+        return Response.json({ results })
+      },
+    },
+  ],
   fields: [
     { name: 'name', type: 'text', required: true, admin: { description: 'Also the text of its button, such as Book a meeting.' } },
     { name: 'enabled', type: 'checkbox', defaultValue: true, label: 'Switched on' },
@@ -170,6 +201,7 @@ export const Actions: CollectionConfig = {
       labels: { singular: 'result', plural: 'results' },
       blocks: [email, api, link],
     },
+    { name: 'sendTest', type: 'ui', admin: { components: { Field: '/admin/SendTest#SendTest' } } },
     { name: 'successText', type: 'textarea', required: true, defaultValue: 'Thanks. Your request was sent.', label: 'Last message' },
     { name: 'secrets', type: 'json', hidden: true },
   ],

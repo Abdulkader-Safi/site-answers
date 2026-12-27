@@ -12,6 +12,8 @@ let project: Project
 let mine: ReturnType<typeof forProject>
 let calls = 0
 const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+// The sending has its own tests.
+vi.spyOn(payload.jobs, 'runByID').mockResolvedValue({} as never)
 
 type Turn = { text?: string; choiceId?: string; command?: string; website?: string; clientMessageId?: string }
 /** One visitor, with an address of their own. */
@@ -45,6 +47,7 @@ const make = (more = {}) => mine.create('actions', {
 beforeEach(async () => {
   for (const collection of ['submissions', 'messages', 'conversations'] as const) await payload.db.deleteMany({ collection, where: {} })
   await payload.delete({ collection: 'entries', where: {}, trash: true })
+  await payload.delete({ collection: 'payload-jobs', where: {} })
   for (const collection of ['actions', 'users', 'projects'] as const) await payload.delete({ collection, where: {} })
   project = await payload.create({ collection: 'projects', data: { name: 'A', slug: 'a', allowedOrigins: [{ origin: SITE }] } as never })
   mine = forProject(payload, project.id)
@@ -123,7 +126,7 @@ it('stops on "cancel", keeps nothing, and goes on chatting', async () => {
 
 it('goes straight to the end when an action asks for nothing', async () => {
   await make({ fields: [], results: [{ blockType: 'link', label: 'Calendar', url: 'https://cal.com/me' }] })
-  expect(await visitor()('book a meeting')).toMatchObject({ text: 'Sent.', action: { status: 'confirmed' } })
+  expect(await visitor()('book a meeting')).toMatchObject({ text: 'Sent.', action: { status: 'confirmed' }, link: { url: 'https://cal.com/me', label: 'Calendar' } })
   expect(await mine.find('submissions')).toEqual([])
 })
 

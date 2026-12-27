@@ -91,7 +91,7 @@ it('refuses an action that could not work', async () => {
     [{ results: [{ blockType: 'link', label: 'L', url: 'https://x.com/{{phone}}' }] }, '{{name}} and {{email}} only'],
     [{ results: [{ blockType: 'link', label: 'L', url: `https://x.com/{{${' '.repeat(50_000)}` }] }, 'up to 2000'],
     [{ results: [{ blockType: 'link', label: 'L', url: 'javascript:alert(1)' }] }, 'Address'],
-    [{ results: [{ ...request, url: 'http://example.com' }] }, 'Address'],
+    [{ results: [{ ...request, url: 'http://example.com' }] }, 'Only https'],
     [{ results: [{ ...request, preset: 'payload' }] }, 'ID of the form'],
     [{ results: [{ ...request, mapping: [{ field: 'phone', target: 'tel' }] }] }, 'no detail'],
     [{ results: [{ ...request, headers: [{ name: 'X Bad', value: 'x' }] }] }, 'not a valid header'],

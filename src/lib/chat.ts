@@ -1,13 +1,15 @@
 import { createHash } from 'node:crypto'
-import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import { commitTransaction, createLocalReq, initTransaction, killTransaction, type Payload, type PayloadRequest } from 'payload'
+import type { Payload } from 'payload'
 
 import { answer, currentStep, type Command, type Outcome, type ProjectIndex, type Reply, type State, type Step } from '../engine'
 import type { Message } from '../payload-types'
+import { queueDelivery } from '../jobs/queue'
+import { PLACEHOLDER } from './checkAction'
 import { actionIdOf } from './engineSettings'
 import { forProject } from './forProject'
 import { projectIndex } from './projectIndex'
 import { PublicError } from './publicApi'
+import { inTransaction } from './transaction'
 
 const COMMANDS: Command[] = ['start', 'cancel', 'back', 'confirm']
 const MAX_TEXT = 500
@@ -73,45 +75,39 @@ const extrasOf = ({ link, choices, suggestions, offerAction, action }: Reply) =>
   action: action && { status: action.status, error: action.error },
 })
 
+/** The link of an action opens with what the visitor already said: {{name}} and {{email}}. */
+const filled = (url: string, { name, email }: State) =>
+  url.replace(PLACEHOLDER, (_, key: string) => encodeURIComponent({ name, email }[key.trim()] ?? ''))
+
 /** A stored message as the widget gets it, with the visitor's own details from the state. */
 function publicMessage(message: Message, state: State, index: ProjectIndex) {
-  const { action, ...extras } = (message.extras ?? {}) as Partial<ReturnType<typeof extrasOf>>
+  const { action, link, ...extras } = (message.extras ?? {}) as Partial<ReturnType<typeof extrasOf>>
   return {
     id: String(message.id),
     text: message.text ?? '',
     outcome: message.outcome as Outcome,
     ...extras,
+    ...(link && { link: action?.status === 'confirmed' ? { ...link, url: filled(link.url, state) } : link }),
     ...(action && { action: { ...action, ...(currentStep(state, index) satisfies Step | undefined) } as { status: typeof action.status; error?: string } & Step }),
   }
 }
 
 export type BotMessage = ReturnType<typeof publicMessage>
 
-/** Two messages of one conversation wait for each other, also when the conversation is not stored yet. */
-async function lock(req: PayloadRequest, visitorToken: string) {
-  const { sessions } = req.payload.db as unknown as PostgresAdapter
-  const session = sessions[String(await req.transactionID)]
-  if (!session) throw new Error('The chat needs a transaction')
-  await session.db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${visitorToken}, 0))`)
-}
-
 /** One message of a visitor: finds the conversation, answers, and stores both sides. */
 export async function chat(payload: Payload, projectId: number, turn: VisitorTurn, origin: string | null, onSubmission: () => void) {
   // Before the transaction, so that a waiting message never holds one connection while it asks for another.
   const index = await projectIndex(payload, projectId)
   const visitorToken = createHash('sha256').update(`${projectId}:${turn.conversationToken}`).digest('hex')
-  const req = await createLocalReq({}, payload)
-  await initTransaction(req)
-  try {
-    await lock(req, visitorToken)
+  // Two messages of one conversation wait for each other, also when the conversation is not stored yet.
+  return inTransaction(payload, visitorToken, async (req) => {
     const mine = forProject(payload, projectId, req)
     const [known] = await mine.find('conversations', { where: { visitorToken: { equals: visitorToken } }, limit: 1, trash: true })
     if (known) {
       const where = { conversation: { equals: known.id }, clientMessageId: { equals: turn.clientMessageId }, role: { equals: 'bot' } }
       const [before] = await mine.find('messages', { where, limit: 1 })
       if (before) {
-        await commitTransaction(req)
-        return { outcome: 'repeated', conversationToken: turn.conversationToken, messages: [publicMessage(before, known.state as State, index)] }
+        return { jobs: [], outcome: 'repeated', conversationToken: turn.conversationToken, messages: [publicMessage(before, known.state as State, index)] }
       }
     }
 
@@ -131,22 +127,27 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
     const isDetail = old.action && kind !== 'entry' && !['cancelled', 'confirmed'].includes(reply.action?.status ?? '')
     await mine.create('messages', { ...both, role: 'visitor', text: tapped || command || (isDetail ? '[detail]' : text) })
 
-    // Saved before anything is sent, in the same transaction as the reply that says so.
-    if (reply.action?.status === 'confirmed' && Object.keys(reply.action.answers).length) {
-      onSubmission()
+    let jobs: Awaited<ReturnType<typeof queueDelivery>>[] = []
+    if (reply.action?.status === 'confirmed') {
       const action = await mine.get('actions', actionIdOf(reply.action.id))
       if (!action) throw new Error('The action is gone')
-      const { answers } = reply.action
-      await mine.create('submissions', {
-        action: action.id,
-        actionName: action.name,
-        conversation: conversation.id,
-        pageUrl: pageOf(turn.pageUrl, origin),
-        fieldLabels: (action.fields ?? []).map(({ name, label }) => ({ name, label })),
-        data: answers,
-        deliveries: action.results.flatMap(({ blockType, id: result }) =>
-          blockType === 'link' ? [] : [{ kind: blockType, result: result!, status: 'pending' as const, tries: 0 }]),
-      })
+      const shown = action.results.find((result) => result.blockType === 'link')
+      if (shown) reply.link = { url: shown.url, label: shown.label }
+      if (action.fields?.length) {
+        onSubmission()
+        // Saved before anything is sent, in the same transaction as the reply that says so.
+        const { id: submission, deliveries } = await mine.create('submissions', {
+          action: action.id,
+          actionName: action.name,
+          conversation: conversation.id,
+          pageUrl: pageOf(turn.pageUrl, origin),
+          fieldLabels: action.fields.map(({ name, label }) => ({ name, label })),
+          data: reply.action.answers,
+          deliveries: action.results.flatMap(({ blockType, id: result }) =>
+            blockType === 'link' ? [] : [{ kind: blockType, result: result!, status: 'pending' as const, tries: 0 }]),
+        })
+        jobs = await Promise.all((deliveries ?? []).map(({ id: delivery }) => queueDelivery(req, { project: projectId, submission, delivery: delivery! })))
+      }
     }
     const said = await mine.create('messages', {
       ...both,
@@ -158,10 +159,6 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
       score: reply.score,
       extras: extrasOf({ ...reply, state }),
     })
-    await commitTransaction(req)
-    return { outcome: reply.outcome, conversationToken: turn.conversationToken, messages: [publicMessage(said, state, index)] }
-  } catch (error) {
-    await killTransaction(req)
-    throw error
-  }
+    return { jobs, outcome: reply.outcome, conversationToken: turn.conversationToken, messages: [publicMessage(said, state, index)] }
+  })
 }

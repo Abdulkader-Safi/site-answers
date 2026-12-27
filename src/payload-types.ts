@@ -116,6 +116,7 @@ export interface Config {
     tasks: {
       import: TaskImport;
       nightlyImports: TaskNightlyImports;
+      deliver: TaskDeliver;
       inline: {
         input: unknown;
         output: unknown;
@@ -676,7 +677,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'import' | 'nightlyImports';
+        taskSlug: 'inline' | 'import' | 'nightlyImports' | 'deliver';
         taskID: string;
         input?:
           | {
@@ -709,7 +710,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'import' | 'nightlyImports') | null;
+  taskSlug?: ('inline' | 'import' | 'nightlyImports' | 'deliver') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1207,6 +1208,18 @@ export interface TaskImport {
  */
 export interface TaskNightlyImports {
   input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskDeliver".
+ */
+export interface TaskDeliver {
+  input: {
+    project: number;
+    submission: number;
+    delivery: string;
+  };
   output?: unknown;
 }
 /**

@@ -1,11 +1,11 @@
 ---
 id: "archive-permanent-delete-and-action-testing-2026-12-26"
-status: "todo"
+status: "in-progress"
 priority: "medium"
 assignee: "claude"
 dueDate: null
 created: "2026-12-26T19:44:25.000Z"
-modified: "2026-12-27T08:50:00.000Z"
+modified: "2026-12-27T09:06:25.000Z"
 labels: ["m5", "dashboard"]
 order: 30
 ---

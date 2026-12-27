@@ -1,7 +1,10 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 
+import { resend, submissionLock } from '../jobs/deliver'
 import { isAdmin } from '../lib/access'
 import { idOf } from '../lib/contentVersion'
+import { forProject } from '../lib/forProject'
+import { lock } from '../lib/transaction'
 
 /** A request that a visitor sent. Saved before anything is delivered, and kept until someone deletes it. */
 export const Submissions: CollectionConfig = {
@@ -23,10 +26,13 @@ export const Submissions: CollectionConfig = {
   hooks: {
     beforeValidate: [
       // From the dashboard only the status changes, and the archive.
-      ({ data, originalDoc, req }) =>
-        req.payloadAPI === 'local' || !originalDoc
-          ? data
-          : { ...originalDoc, status: data?.status ?? originalDoc.status, deletedAt: data && 'deletedAt' in data ? data.deletedAt : originalDoc.deletedAt },
+      async ({ data, originalDoc, req }) => {
+        if (req.payloadAPI === 'local' || !originalDoc?.id) return data
+        // A result may be sent at this moment. Its new state must not be overwritten with the old one.
+        await lock(req, submissionLock(originalDoc.id))
+        const [now] = await forProject(req.payload, idOf(originalDoc.project), req).find('submissions', { where: { id: { equals: originalDoc.id } }, trash: true })
+        return { ...originalDoc, deliveries: now?.deliveries, status: data?.status ?? originalDoc.status, deletedAt: data && 'deletedAt' in data ? data.deletedAt : originalDoc.deletedAt }
+      },
     ],
     beforeDelete: [
       // The conversation remembers the name and email. Deleting for good takes those too.
@@ -38,6 +44,19 @@ export const Submissions: CollectionConfig = {
       },
     ],
   },
+  endpoints: [
+    {
+      path: '/:id/resend',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const { id, project } = await req.payload.findByID({
+          collection: 'submissions', id: Number(req.routeParams?.id), depth: 0, trash: true, overrideAccess: false, user: req.user, req,
+        })
+        return Response.json({ sending: await resend(req.payload, idOf(project!), id) })
+      },
+    },
+  ],
   fields: [
     { name: 'details', type: 'ui', admin: { components: { Field: '/admin/Submission#Submission' } } },
     {
