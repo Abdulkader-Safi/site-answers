@@ -160,11 +160,11 @@ export interface Project {
     thanks: string;
     goodbye: string;
     /**
-     * When a visitor asks who or what the bot is.
+     * When a visitor asks who or what the bot is. {business} becomes the project name, here and in the other replies.
      */
     about: string;
     /**
-     * When nothing fits the question.
+     * When nothing fits the question. {business} becomes the project name.
      */
     unknown: string;
   };

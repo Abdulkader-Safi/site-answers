@@ -128,6 +128,13 @@ it('remembers the last subject and the name within a conversation only', async (
   expect(ofB.state).toEqual({})
 })
 
+it('fills the name of the business into the set replies', async () => {
+  for (const [project, name] of [[a, 'A'], [b, 'B']] as const) {
+    expect((await say(project, 'are you human')).text).toBe(`I am a bot, created to help you with your questions about ${name}.`)
+    expect((await say(project, 'how do i roast a chicken')).text).toBe(`Sorry, I don't understand. I am here to help you with your questions about ${name}.`)
+  }
+})
+
 it('answers a tapped choice, and never one of another project or a draft', async () => {
   expect((await chat(a, { choiceId: String(servicesA) })).body.messages[0].text).toBe('We offer websites.')
   const drafts = await forProject(payload, a.id).find('entries', { where: { title: { equals: 'Secret draft' } } })

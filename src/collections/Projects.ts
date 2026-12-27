@@ -186,8 +186,8 @@ export const Projects: CollectionConfig = {
                 reply('greeting', 'Hello. What would you like to know?'),
                 reply('thanks', "You're welcome."),
                 reply('goodbye', 'Bye, and thanks for stopping by.'),
-                reply('about', 'I am a bot. I answer from what is written on this website.', 'When a visitor asks who or what the bot is.'),
-                reply('unknown', "I don't have an answer to that.", 'When nothing fits the question.'),
+                reply('about', 'I am a bot, created to help you with your questions about {business}.', 'When a visitor asks who or what the bot is. {business} becomes the project name, here and in the other replies.'),
+                reply('unknown', "Sorry, I don't understand. I am here to help you with your questions about {business}.", 'When nothing fits the question. {business} becomes the project name.'),
               ],
             },
             {

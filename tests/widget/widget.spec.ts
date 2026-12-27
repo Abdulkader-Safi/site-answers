@@ -11,7 +11,7 @@ test('opens, greets, answers, and suggests what to ask', async ({ page }) => {
   await expect(panel(page)).toContainText('Ada builds websites.')
   await expect(panel(page).getByRole('link', { name: 'All services' })).toHaveAttribute('href', /plain-two/)
   await ask(page, 'how do i roast a chicken')
-  await expect(panel(page)).toContainText("I don't have an answer to that.")
+  await expect(panel(page)).toContainText("Sorry, I don't understand. I am here to help you with your questions about Ada.")
   await expect(panel(page).getByRole('button', { name: 'Tell me everything' })).toBeVisible()
 })
 

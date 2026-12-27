@@ -63,7 +63,7 @@ test('follows what the owner publishes, suggests and pauses', async ({ page }) =
 
   await open(page, `${SITE_C}/plain.html`)
   await ask(page, 'when are you open')
-  await expect(panel(page)).toContainText("I don't have an answer to that.")
+  await expect(panel(page)).toContainText("Sorry, I don't understand. I am here to help you with your questions about Cleo.")
   await call('PATCH', `/entries/${draft}`, { _status: 'published' })
   await ask(page, 'when are you open')
   await expect(panel(page)).toContainText('Open from 9 to 5.')
