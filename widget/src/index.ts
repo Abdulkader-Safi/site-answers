@@ -54,10 +54,12 @@ function start(server: string, key: string) {
     return reply.messages
   }
 
+  const rate = (messageId: string, helpful: boolean) => call('/v1/feedback', 10_000, { key, conversationToken: token, messageId, helpful })
+
   call<Config>(`/v1/config?key=${encodeURIComponent(key)}`, 10_000)
     .then((config) => {
       const save = (saved: Saved) => write(place, { ...saved, token })
-      const made = mount(config, { parent: document.body, saved: stored, save, ask })
+      const made = mount(config, { parent: document.body, saved: stored, save, ask, rate })
       chat = made
       stay(made.host)
       if (early) openWith(early)

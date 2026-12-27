@@ -10,7 +10,8 @@
 | M3: widget and chat | Done, 2026-12-27 |
 | M4: import | Done, 2026-12-27, but for one page over the size limit |
 | M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
-| M6 to M8 | Not started |
+| M6: missed questions and numbers | Done, 2026-12-27 |
+| M7 and M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -27,6 +28,17 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M6 checks
+
+- Exit check: a question the bot missed was linked to an entry in the dashboard, and the bot then answered it in the widget. The same with an entry made on the spot.
+- "do you do seo", "do u do SEO?" and "Hi, do you do SEO please!" make one row with a count of 3. Eight visitors asking at once are all counted.
+- Emails and phone numbers are hidden before anything is saved. Names are not: the bot cannot tell a name from another word.
+- Nothing typed while an action asks for details gets on the list.
+- A question in Arabic is grouped by its own words. The engine itself still reads only a to z.
+- The weekly numbers match a count of the stored messages, also around the turn of a week.
+- The separation tests now try to read, change and delete by ID in every collection. An editor of another project gets nothing.
+- An entry with changes that are not published cannot be linked until they are published or undone. Otherwise linking would publish them.
 
 ## M5 checks
 

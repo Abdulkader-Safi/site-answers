@@ -57,6 +57,7 @@ export function LookPreview() {
         ],
       },
       ask: async () => [{ id: 'sample', text: 'This is only a preview. Try real questions under **Test the bot**.', outcome: 'answered' }],
+      rate: async () => {},
     })
     chat.current = made
     return () => made.remove()

@@ -54,6 +54,8 @@ a:hover { text-decoration-thickness: 2px; }
   min-height: 36px; max-width: 100%; padding: 6px 10px; font-size: 16px; border: 1px solid color-mix(in srgb, var(--text) 60%, transparent);
   border-radius: min(var(--radius), 12px);
 }
+.rating { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.rating button { min-width: 36px; min-height: 28px; padding: 2px 6px; text-decoration: underline; text-underline-offset: 2px; }
 .error { font-weight: 600; }
 dt { font-size: 13px; }
 dd { font-weight: 600; white-space: pre-wrap; }

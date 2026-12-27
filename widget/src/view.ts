@@ -9,7 +9,8 @@ type Said = { text?: string; choiceId?: string; command?: Command; website?: str
 export type Question = Said & { clientMessageId: string }
 
 type VisitorItem = Question & { from: 'visitor'; label: string; status: 'waiting' | 'sent' | 'failed'; error?: string }
-type Item = VisitorItem | (BotMessage & { from: 'bot' })
+type BotItem = BotMessage & { from: 'bot'; rated?: boolean }
+type Item = VisitorItem | BotItem
 
 /** What is kept while the visitor moves between pages. */
 export type Saved = { open: boolean; draft: string; items: Item[] }
@@ -20,6 +21,8 @@ type Options = {
   save?: (saved: Saved) => void
   /** Sends a question. Throws an error whose message may be shown. */
   ask: (question: Question) => Promise<BotMessage[]>
+  /** Tells the owner whether an answer helped. */
+  rate: (messageId: string, helpful: boolean) => Promise<unknown>
 }
 
 const SIZES = { small: ['340px', '480px'], medium: ['380px', '600px'], large: ['440px', '720px'] } as const
@@ -51,7 +54,7 @@ function icon(name: keyof typeof PATHS): SVGSVGElement {
 export const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
 
 /** Draws the chat. The script tag and the preview in the dashboard both use this. */
-export function mount(first: Config, { parent, saved, save, ask }: Options) {
+export function mount(first: Config, { parent, saved, save, ask, rate }: Options) {
   let config = first
   const state: Saved = saved ?? { open: false, draft: '', items: [] }
 
@@ -184,6 +187,24 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     return node
   }
 
+  /** Asks whether the answer helped, once. */
+  function rating(item: BotItem) {
+    const row = el('div', { className: 'rating', role: 'group', ariaLabel: 'Did this help?' }, el('span', {}, 'Did this help?'))
+    for (const [label, helpful] of [['Yes', true], ['No', false]] as const) {
+      const node = el('button', { type: 'button' }, label)
+      node.addEventListener('click', () => {
+        // Said at once. When it is lost, the visitor has nothing to do about it.
+        item.rated = true
+        rate(item.id, helpful).catch(() => {})
+        keep()
+        input.focus({ preventScroll: true })
+        row.replaceChildren(el('span', {}, 'Thanks for telling us.'))
+      })
+      row.append(node)
+    }
+    return row
+  }
+
   function failed(item: VisitorItem) {
     const again = el('button', { type: 'button' }, 'Try again')
     again.addEventListener('click', () => {
@@ -213,6 +234,7 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     if (!last) tail.push(choices(config.suggestions))
     else if (step) tail.push(steps(step))
     else if (last.from === 'bot') {
+      if (last.outcome === 'answered' && !last.rated) tail.push(rating(last))
       const list = [...(last.choices ?? []), ...(last.offerAction ? [last.offerAction] : []), ...(last.suggestions ?? [])]
       if (list.length) tail.push(choices(list))
     } else if (last.status === 'failed') tail.push(failed(last))

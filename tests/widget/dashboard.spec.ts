@@ -264,4 +264,9 @@ test('closes missed questions with an entry, a new entry, or by dismissing them'
   await expect(panel(page).locator('.bot').last()).toContainText('Cleo fixes bikes.')
   await ask(page, 'can i rent a submarine')
   await expect(panel(page).locator('.bot').last()).toContainText('No, only bikes.')
+  await page.screenshot({ path: 'test-results/rating.png' })
+
+  await page.goto(`${BOT}/admin/collections/projects/${id}`)
+  await expect(page.getByRole('table', { name: 'Numbers per week' }).getByRole('row')).toHaveCount(2)
+  await page.screenshot({ path: 'test-results/numbers.png' })
 })

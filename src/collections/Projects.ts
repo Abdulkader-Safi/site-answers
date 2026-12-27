@@ -158,6 +158,14 @@ export const Projects: CollectionConfig = {
       },
     },
     {
+      name: 'numbers',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data.id),
+        components: { Field: '/admin/WeeklyNumbers#WeeklyNumbers' },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {

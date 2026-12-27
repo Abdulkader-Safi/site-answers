@@ -182,7 +182,7 @@ The project is found from the public key, never from a project ID sent by the br
 - **`GET /widget.js`** : the widget file, cached for one hour.
 - **`GET /v1/config?key=`** : bot identity, theme, suggestions. 403 for a wrong origin, 404 for an unknown key or paused project. (FR-PROJ-03, FR-PROJ-04, FR-PROJ-05, FR-PROJ-06)
 - **`POST /v1/chat`** `{ key, conversationToken, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
-- **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` (FR-MISS-03)
+- **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` : `helpful` is true or false. Only for an answer from an entry, in this conversation. The first opinion counts. (FR-MISS-03)
 
 `conversationToken` is random. The widget makes it, so that a first message can be sent again safely when its reply was lost. It is stored in the visitor's `sessionStorage`, and only its hash is in the database.
 
@@ -258,6 +258,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 ### Dashboard
 
 - **Project setup:** three steps for a new project, and the script tag to copy (FR-STATE-01).
+- **Weekly numbers:** a table on the project page for the last eight weeks, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
 - **Bot look:** identity and theme fields beside a live preview that uses the real widget, with a contrast warning (FR-PROJ-04, FR-PROJ-06).
 - **Entries:** Payload list and form, filters for topic, status and origin (FR-CONT).
 - **Test page:** question box, reply, score, matched words, runners-up, include drafts, and which action would start (FR-CONT-04, FR-ACT-11).

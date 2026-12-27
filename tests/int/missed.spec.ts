@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { POST } from '@/app/v1/chat/route'
+import { POST as FEEDBACK } from '@/app/v1/feedback/route'
 import { forProject } from '@/lib/forProject'
 import { mask, normalize } from '@/lib/missed'
+import { weeklyNumbers } from '@/lib/weeklyNumbers'
 import type { Project } from '@/payload-types'
 import { api, PASSWORD, payload, signIn } from './api'
 
@@ -23,11 +25,17 @@ const say = async (text: string, conversationToken: string = randomUUID(), proje
   }))
   return (await response.json()).messages[0]
 }
+const rate = async (body: object, project = a, origin = SITE) => {
+  const response = await FEEDBACK(new Request('http://bot/v1/feedback', {
+    method: 'POST', headers: { origin, 'x-forwarded-for': `10.9.${++calls >> 8}.${calls & 255}` }, body: JSON.stringify({ key: project.publicKey, ...body }),
+  }))
+  return response.status
+}
 const rows = () => mine.find('missed-questions', { sort: 'id' })
 const change = (id: number, body: object) => api('PATCH', `/missed-questions/${id}`, { token: editor, body })
 
 beforeEach(async () => {
-  for (const collection of ['missed-questions', 'messages', 'conversations'] as const) await payload.db.deleteMany({ collection, where: {} })
+  for (const collection of ['missed-questions', 'submissions', 'messages', 'conversations'] as const) await payload.db.deleteMany({ collection, where: {} })
   await payload.delete({ collection: 'entries', where: {}, trash: true })
   for (const collection of ['actions', 'users', 'projects'] as const) await payload.delete({ collection, where: {} })
   const project = (name: string) => payload.create({ collection: 'projects', data: { name, slug: name.toLowerCase(), allowedOrigins: [{ origin: SITE }] } as never })
@@ -134,4 +142,57 @@ it('does not publish changes of an entry that someone is still working on', asyn
   expect(JSON.stringify(body)).toContain('not published')
   expect(await rows()).toMatchObject([{ status: 'open' }])
   expect((await mine.get('entries', entry))?.answer).toBe('We bake bread.')
+})
+
+it('lists an answer that did not help, with the entry that gave it, and counts each visitor once', async () => {
+  const conversationToken = randomUUID()
+  const { id: messageId } = await say('what bread do you bake', conversationToken)
+  expect(await rate({ conversationToken, messageId, helpful: false })).toBe(200)
+  expect(await rate({ conversationToken, messageId, helpful: false })).toBe(200)
+  expect(await rows()).toMatchObject([{ text: 'what bread do you bake', reason: 'notHelpful', answeredBy: entry, count: 1, status: 'open' }])
+  const again = randomUUID()
+  const second = await say('What bread do u bake?', again)
+  // The entry may be archived before the visitor presses the button.
+  await mine.update('entries', entry, { deletedAt: new Date().toISOString() })
+  expect(await rate({ conversationToken: again, messageId: second.id, helpful: false })).toBe(200)
+  expect(await rows()).toMatchObject([{ count: 2, answeredBy: entry }])
+  const [row] = await rows()
+  expect((await change(row.id, { status: 'dismissed' })).status).toBe(200)
+})
+
+it('takes a thumbs up without listing it, and refuses what is not an answer of this visitor', async () => {
+  const conversationToken = randomUUID()
+  const { id: messageId } = await say('what bread do you bake', conversationToken)
+  const missed = await say('do you sell zebras', conversationToken)
+  await payload.db.deleteMany({ collection: 'missed-questions', where: {} })
+  for (const [body, status, project, origin] of [
+    [{ conversationToken: randomUUID(), messageId, helpful: false }, 404], [{ conversationToken, messageId: missed.id, helpful: false }, 404],
+    [{ conversationToken, messageId, helpful: 'no' }, 400], [{ conversationToken, messageId: '1; drop', helpful: true }, 400], [{ messageId, helpful: true }, 400],
+    [{ conversationToken, messageId, helpful: false }, 404, b], [{ conversationToken, messageId, helpful: false }, 403, a, 'https://other.example.com'],
+  ] as const) expect(await rate(body, project, origin), JSON.stringify(body)).toBe(status)
+  expect(await rate({ conversationToken, messageId, helpful: true })).toBe(200)
+  expect((await mine.get('messages', Number(messageId)))?.helpful).toBe('yes')
+  expect(await rows()).toEqual([])
+})
+
+it('gives weekly numbers that match the conversations, for this project only', async () => {
+  await mine.create('entries', { title: 'Bread price', answer: '1', questions: ['bread cost loaf'], _status: 'published' })
+  await mine.create('entries', { title: 'Bread size', answer: '2', questions: ['bread size loaf'], _status: 'published' })
+  const token = randomUUID()
+  for (const text of ['what bread do you bake', 'do you sell zebras', 'bread loaf', 'hi']) await say(text, token)
+  await say('what bread do you bake')
+  await say('do you sell zebras', undefined, b)
+  await mine.create('submissions', { actionName: 'x', fieldLabels: [], data: {}, deletedAt: new Date().toISOString() })
+  const said = await mine.find('messages')
+  const count = (outcome: string) => said.filter((message) => message.outcome === outcome).length
+  const [now, before, ...older] = await weeklyNumbers(payload, a.id)
+  expect(now).toMatchObject({ conversations: 2, answered: 2, choices: 1, missed: 1, requests: 1 })
+  expect(now).toMatchObject({ answered: count('answered'), choices: count('choices'), missed: count('unknown') })
+  expect(new Date(now.start).getUTCDay()).toBe(1)
+  expect(older).toHaveLength(6)
+  // One second before Monday belongs to the week before.
+  await payload.db.updateOne({ collection: 'messages', id: said.find(({ outcome }) => outcome === 'unknown')!.id, data: { createdAt: new Date(Date.parse(now.start) - 1000).toISOString() } })
+  const moved = await weeklyNumbers(payload, a.id)
+  expect(moved[0].missed).toBe(0)
+  expect(moved[1]).toMatchObject({ start: before.start, conversations: 1, missed: 1 })
 })

@@ -78,6 +78,14 @@ Every request is saved under Requests before it is sent. If sending fails, it is
 
 An install from before this version needs an `ENCRYPTION_KEY` in `.env` before it is updated.
 
+## See what the bot missed
+
+Missed questions lists what visitors asked without getting an answer, and answers they marked as not helpful. "do you do seo" and "do u do SEO?" count as one question. Email addresses and phone numbers are hidden.
+
+Open one and choose the entry that answers it, or make a new one with the plus button. The question is added to the entry's examples, and from then on the bot answers it. Set the status to Dismissed for what the bot does not have to answer.
+
+The project page shows numbers for each of the last eight weeks: conversations, answered, "did you mean", missed and requests sent.
+
 ## Work on it
 
 You need Node 22.23.5 or newer, pnpm 12 and a Postgres 17.
