@@ -22,3 +22,7 @@ Do this for every task, every time.
 
 - This will be a public repo. Never put a Claude session link (`Claude-Session:` or `https://claude.ai/code/...`) in a commit, pull request, issue, code or doc.
 - Never commit secrets, `.env` files, or visitor and client details.
+
+## Payload
+
+The Payload CMS skill is in `.claude/skills/payload/`. Start with its `SKILL.md`, then see `reference/`.

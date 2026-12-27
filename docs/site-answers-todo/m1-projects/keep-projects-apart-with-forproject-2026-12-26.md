@@ -1,6 +1,6 @@
 ---
 id: "keep-projects-apart-with-forproject-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "critical"
 assignee: "claude"
 dueDate: null

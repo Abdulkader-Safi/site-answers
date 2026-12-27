@@ -1,6 +1,6 @@
 ---
 id: "project-setup-steps-and-typed-delete-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "medium"
 assignee: "claude"
 dueDate: null

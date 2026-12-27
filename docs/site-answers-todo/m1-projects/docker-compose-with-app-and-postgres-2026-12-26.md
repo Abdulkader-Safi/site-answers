@@ -1,6 +1,6 @@
 ---
 id: "docker-compose-with-app-and-postgres-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "high"
 assignee: "claude"
 dueDate: null

@@ -8,5 +8,5 @@ Status, 2026-12-27: M0, the answer engine, is built and passes a fresh blind tes
 
 - `docs/spec/06-build-spec.md`: what is being built. Start here.
 - `docs/site-answers-todo`: one markdown card per task, read with mdk.
-- `site-answer/`: the app. The engine is in `site-answer/src/engine`.
+- `src/`: the app. The engine is in `src/engine`.
 - `tests/questions/`: the question sets that measure the answers.

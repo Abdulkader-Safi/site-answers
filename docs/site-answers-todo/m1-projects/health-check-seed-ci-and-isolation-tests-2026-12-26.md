@@ -1,6 +1,6 @@
 ---
 id: "health-check-seed-ci-and-isolation-tests-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "high"
 assignee: "claude"
 dueDate: null

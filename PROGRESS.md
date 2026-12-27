@@ -73,7 +73,6 @@ The development set gave 96% because Claude wrote both its questions and the key
 
 ## Deviations from the spec
 
-- The app is in `site-answer/`, where the Payload template was generated. Section 4 puts `src/` at the repo root. The engine goes in `site-answer/src/engine` for now. To settle at the start of M1.
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
