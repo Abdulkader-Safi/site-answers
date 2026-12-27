@@ -1,5 +1,5 @@
 {
- "note": "Second blind set, 2026-12-27. Written by an agent that saw only the website and matched by another that saw only titles, questions and answers. Run once, after round one. Never tune on this file.",
+ "note": "The held-out set. Written by an agent that saw only the website and matched by another that saw only titles, questions and answers. Run once on 2026-12-27, after round one. Safi accepted it in place of 50 questions of their own. Never tune on this file.",
  "inScope": [
   {
    "q": "how much for a website",

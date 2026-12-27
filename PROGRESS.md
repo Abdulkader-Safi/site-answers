@@ -4,8 +4,9 @@
 
 | Milestone | Status |
 | --- | --- |
-| M0: de-risk the answers | Passes a fresh blind set after round one. Waiting for Safi to accept that set or write their own |
-| M1 to M8 | Not started |
+| M0: de-risk the answers | Done, 2026-12-27 |
+| M1: app, projects and separation | In progress |
+| M2 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -17,12 +18,14 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-26: the session link was removed from the first commit and `main` was force-pushed (Safi).
 - 2026-12-27: Safi approved round one with the suggested questions as they were.
 - 2026-12-27: `ASK` is now 0.80 and `ANSWER` 0.66 (0.55 when every keyword group matched). The new score works on another scale, so the old values no longer apply.
+- 2026-12-27: Safi accepted the second blind set as the held-out set, in place of writing 50 questions. M0 is closed.
+- 2026-12-27: the app moves from `site-answer/` to the repo root, as the spec says (Safi).
 
 ## M0 numbers
 
 ### Second blind test, 2026-12-27, after round one
 
-A new agent wrote the questions from the website alone, and another matched them to entries from titles, questions and answers. Neither saw the keywords, the engine or the first set. Engine and content were frozen at `63b6f6b`, and the test was run once. The set is `tests/questions/abdulkadersafi.blind-2.json`. Never tune on it.
+A new agent wrote the questions from the website alone, and another matched them to entries from titles, questions and answers. Neither saw the keywords, the engine or the first set. Engine and content were frozen at `63b6f6b`, and the test was run once. The set is `tests/questions/abdulkadersafi.held-out.json`. Never tune on it.
 
 | Measure | Main wording | All wordings | Target |
 | --- | --- | --- | --- |
@@ -79,7 +82,5 @@ The development set gave 96% because Claude wrote both its questions and the key
 
 ## Open questions for Safi
 
-1. The spec says M0 closes on 50 questions Safi writes, and `tests/questions/safi-questions.md` is still the empty template. Accept the second blind set in their place, or write them?
-2. Keep the app in `site-answer/`, or move it to the repo root as the spec says?
-3. The wording of the 43 main entries has not been reviewed by Safi.
-4. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.
+1. The wording of the 43 main entries has not been reviewed by Safi.
+2. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.
