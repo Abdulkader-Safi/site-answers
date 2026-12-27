@@ -7,6 +7,7 @@ import { queueDelivery } from '../jobs/queue'
 import { PLACEHOLDER } from './checkAction'
 import { actionIdOf } from './engineSettings'
 import { forProject } from './forProject'
+import { recordMissed } from './missed'
 import { projectIndex } from './projectIndex'
 import { PublicError } from './publicApi'
 import { inTransaction } from './transaction'
@@ -126,6 +127,9 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
     const both = { conversation: conversation.id, clientMessageId }
     const isDetail = old.action && kind !== 'entry' && !['cancelled', 'confirmed'].includes(reply.action?.status ?? '')
     await mine.create('messages', { ...both, role: 'visitor', text: tapped || command || (isDetail ? '[detail]' : text) })
+
+    // Not while an action asks for details, because this could be one.
+    if (reply.outcome === 'unknown' && text && !old.action) await recordMissed(req, projectId, 'unknown', text)
 
     let jobs: Awaited<ReturnType<typeof queueDelivery>>[] = []
     if (reply.action?.status === 'confirmed') {

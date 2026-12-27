@@ -135,7 +135,7 @@ conversation, clientMessageId (unique within the conversation), role (visitor, b
 
 ### missed-questions
 
-text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), resolvedEntry. Unique on project, normalized and reason.
+text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), answeredBy (the entry that did not help), resolvedEntry. Unique on project, normalized and reason. Choosing the resolvedEntry adds the question to its examples and closes the row. A closed row opens again when the question is missed again. A dismissed one stays dismissed and only counts on.
 
 ### mcp-tokens and OAuth tables
 

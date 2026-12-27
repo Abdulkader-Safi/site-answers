@@ -189,7 +189,7 @@ conversation, clientMessageId (unique within the conversation), role (visitor, b
 
 #### missed-questions
 
-text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), resolvedEntry. Unique on project, normalized and reason.
+text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), answeredBy (the entry that did not help), resolvedEntry. Unique on project, normalized and reason. Choosing the resolvedEntry adds the question to its examples and closes the row. A closed row opens again when the question is missed again. A dismissed one stays dismissed and only counts on.
 
 #### mcp-tokens and OAuth tables
 
@@ -470,7 +470,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-IMP-01** A project can import from its website's sitemap. Every FAQ published in a page's structured data becomes an entry, and every page becomes a basic entry from its title, description and link. Check: an import of abdulkadersafi.com creates at least 1,000 FAQ entries and one entry per blog, project and service page.
 - [x] **FR-IMP-02** Importing again updates changed entries, adds new ones, and archives entries whose page is gone. It never overwrites an entry a person or Claude has edited. Check: edit an imported answer, import again, and the edit is still there.
 - [x] **FR-IMP-03** Imports run on demand and every night, and show what was added, changed, archived and failed. Check: a page that returns an error is listed and does not stop the rest, and its entries are not archived.
-- [ ] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
+- [x] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
 - [ ] **FR-MISS-02** From a missed question, the owner can create an entry, link it to an existing entry, or dismiss it. Check: linking adds the question to that entry's examples and closes the row.
 - [ ] **FR-MCP-01** An MCP server lets Claude Code and Claude Cowork list projects, search, read, create, update and archive entries, read missed questions, test a question and run an import. Check: from Claude Code, "add an answer about my Rust experience to abdulkadersafi" creates a draft in that project.
 - [ ] **FR-MCP-02** Every MCP call is limited to the projects of the user who connected, and every write names its project. Check: an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.

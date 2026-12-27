@@ -71,6 +71,32 @@ describe('an editor of project A', () => {
     expect((await payload.findByID({ collection: 'projects', id: b })).name).toBe('B')
   })
 
+  it('reaches nothing of project B by its ID, in any collection', async () => {
+    const mine = forProject(payload, b)
+    const lastAskedAt = new Date().toISOString()
+    const conversation = (await mine.create('conversations', { visitorToken: 'b', lastMessageAt: lastAskedAt })).id
+    const ids = {
+      messages: (await mine.create('messages', { conversation, clientMessageId: 'b', role: 'bot' })).id,
+      // After its message, because these are cleaned up in this order.
+      conversations: conversation,
+      submissions: (await mine.create('submissions', { actionName: 'x', fieldLabels: [], data: {} })).id,
+      'missed-questions': (await mine.create('missed-questions', { text: 'b', normalized: 'b', reason: 'unknown', lastAskedAt })).id,
+      actions: (await mine.create('actions', { name: 'x', successText: 'x', results: [{ blockType: 'link', label: 'x', url: 'https://example.com' }] })).id,
+      // Not checked on save here, because the project has no website.
+      sources: (await payload.db.create({ collection: 'sources', data: { project: b, sitemapUrl: 'https://example.com/sitemap.xml' } })).id as number,
+      entries: entryB,
+    } satisfies Record<(typeof PROJECT_COLLECTIONS)[number], number>
+    for (const [slug, id] of Object.entries(ids)) {
+      expect((await api('GET', `/${slug}/${id}`, { token: admin })).status, slug).toBe(200)
+      for (const method of ['GET', 'PATCH', 'DELETE']) {
+        const { status } = await api(method, `/${slug}/${id}`, { token: editor, body: method === 'PATCH' ? {} : undefined })
+        expect([403, 404], `${method} /${slug} gave ${status}`).toContain(status)
+      }
+      expect((await api('GET', `/${slug}`, { token: editor })).body.docs.map((d: { id: number }) => d.id), slug).not.toContain(id)
+      if (slug !== 'entries') await payload.db.deleteMany({ collection: slug as 'messages', where: { id: { equals: id } } })
+    }
+  })
+
   it('gets the same reply for an entry of B as for one that never existed', async () => {
     for (const method of ['GET', 'PATCH', 'DELETE']) {
       const body = method === 'PATCH' ? { answer: 'x' } : undefined

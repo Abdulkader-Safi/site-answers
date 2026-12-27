@@ -8,6 +8,7 @@ import { Actions } from './collections/Actions'
 import { Conversations } from './collections/Conversations'
 import { Entries } from './collections/Entries'
 import { Messages } from './collections/Messages'
+import { MissedQuestions } from './collections/MissedQuestions'
 import { Projects } from './collections/Projects'
 import { Sources } from './collections/Sources'
 import { Submissions } from './collections/Submissions'
@@ -36,7 +37,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' - Site Answers' },
   },
-  collections: [Projects, Entries, Actions, Sources, Submissions, Conversations, Messages, Users].map(sentenceLabels),
+  collections: [Projects, Entries, Actions, Sources, Submissions, MissedQuestions, Conversations, Messages, Users].map(sentenceLabels),
   jobs,
   onInit: releaseJobs,
   email: email(),
