@@ -38,7 +38,7 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
       collection: C,
       { where, limit = 0, sort, draft, trash }: { where?: Where; limit?: number; sort?: Sort; draft?: boolean; trash?: boolean } = {},
     ) => {
-      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, draft, trash, pagination: false, ...fixed })
+      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, draft, trash, pagination: false, joins: false as never, ...fixed })
       return docs as Doc<C>[]
     },
 
@@ -47,7 +47,7 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
 
     /** Null when the project has no such document, even if another project does. */
     get: async <C extends ProjectCollection>(collection: C, id: number) => {
-      const { docs } = await payload.find({ collection, where: one(id), limit: 1, pagination: false, ...fixed })
+      const { docs } = await payload.find({ collection, where: one(id), limit: 1, pagination: false, joins: false as never, ...fixed })
       return (docs[0] as Doc<C> | undefined) ?? null
     },
 

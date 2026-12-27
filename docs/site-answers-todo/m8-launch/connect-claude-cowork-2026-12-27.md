@@ -17,5 +17,5 @@ Claude Cowork connects from Anthropic's servers, so it needs an install with a p
 ## To do
 
 - [ ] Add the `/mcp` address as a connector and sign in
-- [ ] `list_projects` answers in Claude Cowork
+- [ ] `findProjects` answers in Claude Cowork
 - [ ] Tick FR-MCP-01 in `docs/spec/06-build-spec.md`

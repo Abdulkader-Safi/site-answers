@@ -39,7 +39,7 @@ Tasks are cards in `docs/site-answers-todo`.
 - Payload does not validate a field that its condition hides. Pictures are checked in a hook for that reason.
 - `scripts/patchPayload.mjs` repairs a bug in Payload 3.97.0 (issue 18425). Remove it when a stable version has the fix.
 - Payload's MCP tools fill in linked documents. A new collection that an entry, project, missed question or source points to has to be closed to Claude with `hideFromClaude`, unless it may read it.
-- The cleanup before the first test in `tests/int/actions.spec.ts` hung for 30 seconds once, with two test runs and a type check at the same time. It takes under one second otherwise. The cause is not known.
+- The cleanup before the first test in `tests/int/actions.spec.ts` hung for 30 seconds once, with two test runs and a type check at the same time. It takes under one second otherwise. Other tests timed out in the same way when a build and the browser tests ran beside them, so a busy computer is the likely cause.
 - A write straight to the database also moves `updatedAt`, unless it is sent as `null`.
 
 ## M7 checks
