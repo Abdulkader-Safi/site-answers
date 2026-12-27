@@ -24,6 +24,10 @@ export default buildConfig({
     importMap: { baseDir: dirname },
     // The usual picture sends a hash of each user's email to Gravatar.
     avatar: 'default',
+    components: {
+      afterNavLinks: ['/admin/TestLink#TestLink'],
+      views: { test: { Component: '/admin/TestPage#TestPage', path: '/test', meta: { title: 'Test the bot' } } },
+    },
     meta: { titleSuffix: ' - Site Answers' },
   },
   collections: [Projects, Entries, Users].map(sentenceLabels),

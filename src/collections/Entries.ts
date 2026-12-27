@@ -22,6 +22,8 @@ export const Entries: CollectionConfig = {
   trash: true,
   // The import finds its own entries by this key.
   indexes: [{ fields: ['project', 'sourceKey'], unique: true }],
+  // The hooks below need the project, even when a request asks for other fields only.
+  forceSelect: { project: true },
   hooks: {
     beforeValidate: [
       // Not field access: Payload would then drop these fields when a version is restored.
@@ -34,7 +36,7 @@ export const Entries: CollectionConfig = {
     afterChange: [
       async ({ doc, previousDoc, req }) => {
         // Both projects, when an entry moves from one to another.
-        const projects = [doc.project, previousDoc?.project].filter(Boolean).map(idOf)
+        const projects = [doc.project, previousDoc?.project ?? doc.project].map(idOf)
         for (const project of new Set(projects)) await newContentVersion(project, req)
       },
     ],
@@ -49,8 +51,7 @@ export const Entries: CollectionConfig = {
         const id = Number(req.routeParams?.id)
         const { payload, user } = req
         // Throws "not found" unless this user may see the entry.
-        await payload.findByID({ collection: 'entries', id, overrideAccess: false, user, req })
-        const previous = await previousVersion(payload, id)
+        const previous = await previousVersion(req, id)
         if (!previous) throw new APIError('There is no earlier version.', 400, null, true)
         await payload.restoreVersion({ collection: 'entries', id: previous.id, overrideAccess: false, user, req })
         return Response.json({ restored: true })

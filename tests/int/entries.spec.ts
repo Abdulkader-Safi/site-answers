@@ -1,7 +1,18 @@
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
+import { DeleteProject } from '@/admin/DeleteProject'
+import { PreviousVersion } from '@/admin/PreviousVersion'
+import { ProjectSetup } from '@/admin/ProjectSetup'
+import { ask } from '@/lib/ask'
+import { newContentVersion } from '@/lib/contentVersion'
 import { forProject } from '@/lib/forProject'
 import { api, PASSWORD, payload, signIn } from './api'
+
+// The buttons load Payload's stylesheets, which Node cannot read. Only what is around them is tested.
+vi.mock('@/admin/RestorePrevious', () => ({ RestorePrevious: () => null }))
+vi.mock('@/admin/ScriptTag', () => ({ ScriptTag: () => null }))
+vi.mock('@/admin/AddEntry', () => ({ AddEntry: () => null }))
+vi.mock('@/admin/ConfirmDelete', () => ({ ConfirmDelete: () => null }))
 
 let editor: string
 let a: number
@@ -117,10 +128,58 @@ it('says "not found" for the versions and archive of another project', async () 
   expect((await payload.findByID({ collection: 'entries', id: ofB })).answer).toBe('second secret of B')
 })
 
+it('shows nothing of another project in the panels of the dashboard, whatever ID is sent', async () => {
+  const { docs } = await payload.find({ collection: 'users', where: { email: { equals: 'e@example.com' } }, depth: 0 })
+  const { id: mine } = await make({ _status: 'published' })
+  await change(mine, { answer: 'two', _status: 'published' })
+  const panel = (component: unknown, id: number, user: unknown) =>
+    (component as (props: object) => Promise<unknown>)({ id, payload, data: {}, req: { payload, user } })
+  const user = { ...docs[0], collection: 'users' }
+  expect(await panel(PreviousVersion, mine, user)).not.toBeNull()
+  expect(await panel(ProjectSetup, a, user)).not.toBeNull()
+  for (const who of [user, null]) {
+    expect(await panel(PreviousVersion, ofB, who)).toBeNull()
+    expect(await panel(ProjectSetup, b, who)).toBeNull()
+    expect(await panel(DeleteProject, b, who)).toBeNull()
+  }
+  expect(await panel(PreviousVersion, mine, null)).toBeNull()
+})
+
 it('deletes archived entries with their project', async () => {
   const c = (await payload.create({ collection: 'projects', data: { name: 'C', slug: 'c' } as never })).id
   const { id } = await forProject(payload, c).create('entries', { title: 'T', answer: 'x' })
   await payload.update({ collection: 'entries', id, data: { deletedAt: new Date().toISOString() } })
   await payload.delete({ collection: 'projects', id: c })
   expect(await payload.findByID({ collection: 'entries', id, trash: true, disableErrors: true })).toBeNull()
+})
+
+it('tests a question as the widget would answer it, with drafts only when asked', async () => {
+  const { id } = await make({ title: 'Umbrella hire', answer: 'Yes, we lend umbrellas.', questions: ['do you lend umbrellas'] })
+  const test = async (body: object, project = a) => api('POST', `/projects/${project}/test`, { token: editor, body })
+  const text = 'do you lend umbrellas'
+  expect((await test({ text })).body.reply.outcome).toBe('unknown')
+  const draft = await test({ text, drafts: true })
+  expect(draft.body.reply).toMatchObject({ outcome: 'answered', text: 'Yes, we lend umbrellas.', sourceId: `entry:${id}` })
+  expect(draft.body.entries[0]).toMatchObject({ id: String(id), title: 'Umbrella hire' })
+  expect(draft.body.entries[0].matched).toContain('umbrella')
+  await change(id, { _status: 'published' })
+  expect((await test({ text })).body.reply).toEqual(await ask(payload, a, { text, state: {} }))
+  for (const bad of [{}, { text: ' ' }, { text: 'x'.repeat(501) }, { text: { a: 1 } }]) expect((await test(bad)).status).toBe(400)
+  expect((await test({ text: 'secret' }, b)).status).toBe(404)
+  expect((await api('POST', `/projects/${a}/test`, { body: { text } })).status).toBe(401)
+})
+
+it('refreshes the bot even when a request asks for other fields only', async () => {
+  const question = 'do you sell lanterns'
+  const { id } = await make({ title: 'Lanterns', answer: 'one', questions: [question], _status: 'published' })
+  const reply = async (project = a) => (await ask(payload, project, { text: question, state: {} })).text
+  expect(await reply()).toBe('one')
+  await change(id, { answer: 'two', _status: 'published' }, '?select[title]=true')
+  expect(await reply()).toBe('two')
+  await payload.update({ collection: 'entries', id, data: { project: b }, select: { title: true } })
+  expect(await reply()).not.toBe('two')
+  expect(await reply(b)).toBe('two')
+  await payload.delete({ collection: 'entries', id, select: { title: true } })
+  expect(await reply(b)).not.toBe('two')
+  await expect(newContentVersion(undefined as never, {} as never)).rejects.toThrow()
 })
