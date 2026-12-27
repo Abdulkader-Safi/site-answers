@@ -10,14 +10,15 @@ type Content = { settings: Settings; actions: Action[]; entries: Entry[] }
 type QuestionSet = {
   inScope: { q: string; want: string[] }[]
   offTopic: string[]
+  /** More ways of asking the in-scope questions. */
+  otherWordings?: { q: string; want: string[] }[]
   misspelt?: { clean: string; typed: string }[]
 }
 
-/** The hand-written entries beside the 1,180 imported FAQs. */
+/** The hand-written entries beside what an import of the website gives: every FAQ and every page. */
 export function loadContent(): Content {
   const content: Content = read('tests/questions/abdulkadersafi.entries.json')
-  const faqs: { id: string; q: string; t: string }[] = read('docs/spec/references/pybot-matcher-test/faqs.json')
-  const imported = faqs.map((f): Entry => ({ id: f.id, title: f.t, answer: f.q, questions: [f.q], priority: 0 }))
+  const imported: Entry[] = read('tests/questions/abdulkadersafi.import.json')
   return { ...content, entries: [...content.entries, ...imported] }
 }
 
@@ -32,8 +33,9 @@ const pick = (q: string, index: ProjectIndex) => {
 export function measure(set: QuestionSet, index: ProjectIndex) {
   const counts = { first: 0, choices: 0, wrong: 0, wrongChoices: 0, refused: 0, offRefused: 0, misspeltSame: 0 }
   const misses: string[] = []
+  const inScope = [...set.inScope, ...(set.otherWordings ?? [])]
   let confident = 0
-  for (const { q, want } of set.inScope) {
+  for (const { q, want } of inScope) {
     const { reply, first, choices } = pick(q, index)
     if (first && reply.outcome !== 'unknown') confident++
     if (first && want.includes(first)) counts.first++
@@ -60,9 +62,10 @@ export function measure(set: QuestionSet, index: ProjectIndex) {
   }
   return {
     ...counts, confident, misses,
-    found: (counts.first + counts.choices) / set.inScope.length,
+    found: (counts.first + counts.choices) / inScope.length,
     wrongShare: confident ? counts.wrong / confident : 0,
-    offTopicRefused: counts.offRefused / set.offTopic.length,
+    asked: inScope.length,
+    offTopicRefused: set.offTopic.length ? counts.offRefused / set.offTopic.length : 1,
   }
 }
 
@@ -96,11 +99,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const time = timing(content, [...set.inScope.map((x) => x.q), ...set.offTopic])
   const pct = (n: number) => `${Math.round(n * 100)}%`
   console.log(`${name} set, ${content.entries.length} entries`)
-  console.log(`  in scope (${set.inScope.length}): right first ${r.first}, right in the choices ${r.choices}, found ${pct(r.found)} (target 75%)`)
+  console.log(`  in scope (${r.asked}): right first ${r.first}, right in the choices ${r.choices}, found ${pct(r.found)} (target 75%)`)
   console.log(`  not found: refused ${r.refused}, wrong choices ${r.wrongChoices}`)
   console.log(`  confident answers (${r.confident}): wrong ${r.wrong}, ${pct(r.wrongShare)} (target at most 10%)`)
   console.log(`  off-topic (${set.offTopic.length}): refused ${r.offRefused}, ${pct(r.offTopicRefused)} (target 90%)`)
   if (set.misspelt) console.log(`  misspelt (${set.misspelt.length}): same entry ${r.misspeltSame} (target 17)`)
   console.log(`  time with 3,000 entries: p95 ${time.p95.toFixed(1)} ms, slowest ${time.max.toFixed(1)} ms (target 50 ms)`)
-  if (process.argv.includes('--misses') || name === 'development') r.misses.forEach((m) => console.log('   ', m))
+  if (process.argv.includes('--misses') || name !== 'held-out') r.misses.forEach((m) => console.log('   ', m))
 }

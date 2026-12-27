@@ -221,7 +221,8 @@
   {
    "q": "who made this website",
    "want": [
-    "about"
+    "about",
+    "one-person"
    ]
   },
   {
@@ -239,7 +240,7 @@
   {
    "q": "where did you study",
    "want": [
-    "experience"
+    "education"
    ]
   },
   {
@@ -418,12 +419,6 @@
    ]
   },
   {
-   "q": "does anyone still use soap",
-   "want": [
-    "exploring-api-types-rest-graphql-grpc-and-more#2"
-   ]
-  },
-  {
    "q": "did hetzner prices go up for existing servers",
    "want": [
     "moving-from-vercel-to-hetzner-with-coolify-dead-prices#3"
@@ -445,12 +440,6 @@
    "q": "will google penalise me for having few backlinks",
    "want": [
     "my-blog-kept-its-google-positions-but-lost-97-of-impressions#3"
-   ]
-  },
-  {
-   "q": "how to name rest endpoints",
-   "want": [
-    "building-scalable-apis-rest-best-practices-you-shouldnt-ignore#2"
    ]
   },
   {
@@ -743,7 +732,8 @@
   {
    "q": "where did you work before",
    "want": [
-    "experience"
+    "experience",
+    "past-jobs"
    ]
   },
   {
@@ -762,7 +752,8 @@
   {
    "q": "have you made anything for clinics",
    "want": [
-    "portfolio"
+    "portfolio",
+    "clinic-work"
    ]
   },
   {

@@ -4,7 +4,7 @@ An agent wrote these from abdulkadersafi.com alone, without seeing the entries o
 
 `=>` is the entry that should answer. "No entry yet" means the site has the answer but the bot has no entry for it, so it should say it does not know.
 
-Claude: never tune the engine on this list.
+Used as a blind test once, on 2026-12-27 (33% found). Since then these are development questions, so a good score on them proves little. "No entry yet" below shows how things stood before that test.
 
 ## Services, price and process
 
