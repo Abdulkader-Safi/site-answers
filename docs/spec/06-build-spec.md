@@ -209,7 +209,7 @@ No database, network or clock access inside. The same input always gives the sam
 2. **Propose.** Each module returns a candidate or nothing:
    - `actionInProgress`: checks the answer to the current field, or handles cancel and back
    - `startAction`: the message fits an action's triggers, scored like an entry with keyword groups
-   - `smallTalk`: greeting, thanks, goodbye, are you a bot
+   - `smallTalk`: greeting, thanks, goodbye, are you a bot, how can you help me (with the suggested questions, unless an entry clearly fits)
    - `entries`: the best three entries with scores
    - `followUp`: no subject of its own, so read it with the last entry's topic
    - `unknown`: always proposes the fallback
@@ -452,7 +452,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-WIDG-04** If the bot server is down or slow, the website is not affected. Check: with the server stopped, the page loads normally with no visible error and no chat button.
 - [x] **FR-WIDG-05** Answers can show bold text, lists and links. They can never run code on the host site. Check: an entry containing `<img onerror=...>` and a `javascript:` link displays as harmless text.
 - [x] **FR-ANS-05** It never sends text that is not in a published entry, an action or the project's settings. Check: every bot message in the log carries the ID of the item it came from.
-- [x] **FR-ANS-06** Greetings, thanks, goodbye and "are you a bot" get short set replies that each project can edit. Check: "hi", "thanks" and "are you human" each return their reply, and the last one says it is automated.
+- [x] **FR-ANS-06** Greetings, thanks, goodbye, "are you a bot" and "how can you help me" get short set replies that each project can edit. Check: "hi", "thanks" and "are you human" each return their reply, and the last one says it is automated.
 - [x] **FR-SUGG-01** The opening screen shows up to four suggested questions chosen per project. Check: the owner changes them in the dashboard and the widget shows the new ones.
 - [x] **FR-SUGG-02** After an answer, the bot shows up to three next questions or actions. Check: the entry's chosen suggestions appear. If it has none, published entries on the same topic are used.
 - [ ] **FR-ACT-01** The owner creates actions per project in the dashboard: a name, what triggers it, what it asks for, and what happens at the end. Check: a new "Start a project" action works on the website with no code change or restart.

@@ -153,7 +153,7 @@ No database, network or clock access inside. The same input always gives the sam
 2. **Propose.** Each module returns a candidate or nothing:
    - `actionInProgress`: checks the answer to the current field, or handles cancel and back
    - `startAction`: the message fits an action's triggers, scored like an entry with keyword groups
-   - `smallTalk`: greeting, thanks, goodbye, are you a bot
+   - `smallTalk`: greeting, thanks, goodbye, are you a bot, how can you help me (with the suggested questions, unless an entry clearly fits)
    - `entries`: the best three entries with scores
    - `followUp`: no subject of its own, so read it with the last entry's topic
    - `unknown`: always proposes the fallback
