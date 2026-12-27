@@ -8,7 +8,8 @@
 | M1: app, projects and separation | Done, 2026-12-27 |
 | M2: entries and the test page | Done, 2026-12-27 |
 | M3: widget and chat | Done, 2026-12-27 |
-| M4 to M8 | Not started |
+| M4: import | Done, 2026-12-27, but for one page over the size limit |
+| M5 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -25,6 +26,16 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M4 checks
+
+- abdulkadersafi.com gives 1,658 entries from 327 pages in 49 seconds: 1,332 questions and 326 pages. A second import changes nothing.
+- One blog post, the API design guide, is 2.19 MB, over the 2 MB limit. It is listed as failed, so FR-IMP-01 is not ticked.
+- With the entries that the real import saved, the practice set still meets the targets: 94% found, 3% of confident answers wrong, 91% of off-topic questions refused. The suggested set, which is harder and has never met them, finds 58%.
+- The example questions drafted in M0 raise the suggested set from 58% to 74%. They match 1,642 of the 1,649 entries. The import does not have them, so they have to be added at launch (card in `m8-launch`). The import keeps them after that.
+- 81 database tests and the browser tests cover: a hand edit, a draft and an archived entry that survive, a failed page, a broken sitemap, the 30% question, two sources, two projects, and an import cut off by a restart.
+- Payload's own addresses for starting jobs are closed. By default any signed-in user may use them.
+- Not checked: a real night. The schedule is tested, but no import has started by itself at 3:00 yet.
 
 ## M3 checks
 
@@ -117,9 +128,12 @@ The development set gave 96% because Claude wrote both its questions and the key
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
+- Entries have a `source`, because two sources of one project must not archive each other's entries. `edited` is set only by changes to what the import writes, so that adding example questions does not cut an entry off from its website. Stages 5 and 6 are updated.
+- An import archives a question that is gone from a page it could read, and pages left out with a path rule. Stages 5 and 6 are updated.
 - The template accepted pnpm 9 to 11. It now accepts 12 as well.
 
 ## Open questions for Safi
 
 1. The wording of the 43 main entries has not been reviewed by Safi.
-2. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.
+2. Should the import read pages of up to 5 MB, in place of 2 MB? One blog post is 2.19 MB.
+3. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.

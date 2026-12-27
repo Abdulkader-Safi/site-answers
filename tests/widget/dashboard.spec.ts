@@ -108,3 +108,32 @@ test('gives the same replies as the test page', async ({ page }) => {
   expect(outcomes.slice(0, 2)).toEqual(['answered', 'choices'])
   expect(outcomes.at(-1)).toBe('unknown')
 })
+
+test('imports from a website, shows what happened, and asks before it archives a lot', async ({ page }) => {
+  const { id } = await owner(page.context().request)
+  // The project that is picked in the menu.
+  await page.context().addCookies([{ name: 'payload-tenant', value: String(id), url: BOT }])
+  await page.goto(`${BOT}/admin/collections/sources/create`)
+  await expect(page.getByText('Save the address first.')).toBeVisible()
+  await page.locator('#field-sitemapUrl').fill('https://nowhere.invalid/sitemap.xml')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Nothing has been imported yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Import now' }).click()
+  await expect(page.getByText('The import failed.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'The website was not found.' })).toBeVisible()
+
+  // What a real website could have given.
+  let approved: unknown
+  const result = { status: 'ask', added: 1, changed: 0, archived: 1200, examples: ['Old prices'], failed: [{ url: 'https://nowhere.invalid/big', reason: 'The page is larger than 2 MB.' }] }
+  await page.route('**/api/sources/*/import', async (route) => {
+    if (route.request().method() === 'POST') approved = route.request().postDataJSON().approved
+    await route.fulfill({ json: approved ? { running: false, lastRunAt: new Date().toISOString(), lastResult: { ...result, status: 'done' } } : { running: false, lastRunAt: new Date().toISOString(), lastResult: result } })
+  })
+  await page.reload()
+  await expect(page.getByText('Nothing was changed yet.')).toBeVisible()
+  await expect(page.getByText('The page is larger than 2 MB.')).toBeVisible()
+  await page.screenshot({ path: 'test-results/import.png', fullPage: true })
+  await page.getByRole('button', { name: 'Archive 1,200 entries and finish the import' }).click()
+  expect(approved).toBe(1200)
+  await expect(page.getByText('1 entry added, 0 changed, 1,200 archived, 1 page failed.')).toBeVisible()
+})

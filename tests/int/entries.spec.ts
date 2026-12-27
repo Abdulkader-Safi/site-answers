@@ -9,7 +9,7 @@ import { api, PASSWORD, payload, signIn } from './api'
 
 // The buttons load Payload's stylesheets, which Node cannot read. Only what is around them is tested.
 vi.mock('@/admin/ScriptTag', () => ({ ScriptTag: () => null }))
-vi.mock('@/admin/AddEntry', () => ({ AddEntry: () => null }))
+vi.mock('@/admin/CreateLink', () => ({ CreateLink: () => null }))
 vi.mock('@/admin/ConfirmDelete', () => ({ ConfirmDelete: () => null }))
 
 let editor: string

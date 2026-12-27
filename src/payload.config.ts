@@ -10,6 +10,7 @@ import { Messages } from './collections/Messages'
 import { Projects } from './collections/Projects'
 import { Sources } from './collections/Sources'
 import { Users } from './collections/Users'
+import { jobs, releaseJobs } from './jobs'
 import { isAdmin } from './lib/access'
 import { email } from './lib/email'
 import { PROJECT_COLLECTIONS } from './lib/forProject'
@@ -34,6 +35,8 @@ export default buildConfig({
     meta: { titleSuffix: ' - Site Answers' },
   },
   collections: [Projects, Entries, Sources, Conversations, Messages, Users].map(sentenceLabels),
+  jobs,
+  onInit: releaseJobs,
   email: email(),
   // Also the only address the session cookie is accepted from.
   serverURL: process.env.PUBLIC_URL || '',

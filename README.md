@@ -2,7 +2,7 @@
 
 A self-hosted chatbot with no LLM. One app serves many websites, each site adds one script tag, and the bot answers only from that site's content. Based on the design of [PyBot](https://github.com/huggingface/pybot), rebuilt with Next.js and Payload.
 
-Status, 2026-12-27: the answers, the projects and the chat widget work. Actions (such as booking a call), the website import and MCP are not built yet. See `PROGRESS.md` for where things stand.
+Status, 2026-12-27: the answers, the projects, the chat widget and the website import work. Actions (such as booking a call) and MCP are not built yet. See `PROGRESS.md` for where things stand.
 
 ## Install on a server
 
@@ -29,7 +29,7 @@ To update: `git pull && docker compose up -d --build --wait`. Database changes r
 ## Put the chat on a website
 
 1. In the dashboard, make a project and add the website's address to its allowed websites, such as `https://example.com`. Add `https://www.example.com` too if the site uses it.
-2. Add and publish some entries. Try questions on the test page.
+2. Import the website, or add and publish some entries by hand. Try questions on the test page.
 3. Copy the script tag from the project page and paste it before `</body>`, on every page:
 
    ```html
@@ -45,6 +45,17 @@ A button on the website can open the chat, with or without a question:
 ```
 
 If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A project picture also needs its own address in `img-src`. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
+
+## Import a website
+
+Add the address of the sitemap under Sources, save it, and press "Import now". Each page becomes an entry from its title and description, and so does each question in the page's `FAQPage` structured data. A website of 327 pages took 49 seconds.
+
+- The import runs again every night at 3:00, in the server's time (UTC in Docker). It updates what changed, adds what is new and archives what is gone.
+- An entry that someone changed by hand is left alone from then on. Adding example questions to it does not count, and they stay.
+- A page that fails is listed with the reason, and its entries stay as they are.
+- If more than 30% of the entries would be archived, nothing changes until someone agrees.
+- An entry that was deleted for good comes back at the next import. Archive it to keep it out.
+- It reads https pages of the project's allowed websites only, up to 2 MB each.
 
 ## Work on it
 

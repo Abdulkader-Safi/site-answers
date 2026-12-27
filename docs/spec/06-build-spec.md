@@ -468,8 +468,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-CONT-03** Entries keep earlier versions that can be restored. Check: after an edit, the previous answer can be restored in two clicks.
 - [x] **FR-CONT-04** The dashboard has a test page: type a question for a project and see the answer, the score, the matched words and the runners-up. Check: the test page and the widget give the same result for the same question. It can include drafts.
 - [ ] **FR-IMP-01** A project can import from its website's sitemap. Every FAQ published in a page's structured data becomes an entry, and every page becomes a basic entry from its title, description and link. Check: an import of abdulkadersafi.com creates at least 1,000 FAQ entries and one entry per blog, project and service page.
-- [ ] **FR-IMP-02** Importing again updates changed entries, adds new ones, and archives entries whose page is gone. It never overwrites an entry a person or Claude has edited. Check: edit an imported answer, import again, and the edit is still there.
-- [ ] **FR-IMP-03** Imports run on demand and every night, and show what was added, changed, archived and failed. Check: a page that returns an error is listed and does not stop the rest, and its entries are not archived.
+- [x] **FR-IMP-02** Importing again updates changed entries, adds new ones, and archives entries whose page is gone. It never overwrites an entry a person or Claude has edited. Check: edit an imported answer, import again, and the edit is still there.
+- [x] **FR-IMP-03** Imports run on demand and every night, and show what was added, changed, archived and failed. Check: a page that returns an error is listed and does not stop the rest, and its entries are not archived.
 - [ ] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
 - [ ] **FR-MISS-02** From a missed question, the owner can create an entry, link it to an existing entry, or dismiss it. Check: linking adds the question to that entry's examples and closes the row.
 - [ ] **FR-MCP-01** An MCP server lets Claude Code and Claude Cowork list projects, search, read, create, update and archive entries, read missed questions, test a question and run an import. Check: from Claude Code, "add an answer about my Rust experience to abdulkadersafi" creates a draft in that project.
@@ -507,7 +507,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-ACT-10** The calendar link can carry the visitor's name and email, so they don't type them twice. Check: with the link template set, the calendar page opens with both filled in, where that service supports it.
 - [ ] **FR-ACT-11** The test page shows which action a message would start, and why, without sending anything. Check: testing "book a call" shows the action, the matched words and the results that would run.
 - [x] **FR-CONT-05** On save, the editor warns when an example question already matches another entry. Check: adding "how much is a website" to a second entry names the first one.
-- [ ] **FR-IMP-04** Include and exclude path rules per project. Check: excluding `/terms` skips it.
+- [x] **FR-IMP-04** Include and exclude path rules per project. Check: excluding `/terms` skips it.
 - [ ] **FR-MISS-03** Visitors can mark an answer as helpful or not. "Not helpful" answers show in the same list. Check: a thumbs down adds a row with the question and the entry that answered.
 - [ ] **FR-LOG-03** Each project shows weekly numbers: conversations, answered, "did you mean", missed, and requests sent. Check: the numbers match the conversation records for that week.
 

@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, expect, it } from 'vitest'
 
+import { queueNightlyImports, releaseJobs } from '@/jobs'
 import { importSource } from '@/jobs/importSource'
+import { isImporting } from '@/jobs/queue'
 import { ask } from '@/lib/ask'
 import { forProject } from '@/lib/forProject'
 import { FetchError } from '@/lib/safeFetch'
@@ -39,9 +41,10 @@ const version = async (project = a) => (await payload.findByID({ collection: 'pr
 
 beforeEach(async () => {
   await payload.delete({ collection: 'entries', where: {}, trash: true })
+  await payload.delete({ collection: 'payload-jobs', where: {} })
   for (const collection of ['sources', 'users', 'projects'] as const) await payload.delete({ collection, where: {} })
   const project = async (slug: string) =>
-    (await payload.create({ collection: 'projects', data: { name: slug, slug, allowedOrigins: [{ origin: SITE }] } as never })).id
+    (await payload.create({ collection: 'projects', data: { name: slug, slug, allowedOrigins: [{ origin: SITE }, { origin: 'https://nowhere.invalid' }] } as never })).id
   a = await project('a')
   b = await project('b')
   await payload.create({ collection: 'users', data: { name: 'First', email: 'admin@example.com', password: PASSWORD, role: 'admin' } })
@@ -207,4 +210,77 @@ it('takes only the https sitemap of an allowed website, and keeps its own result
   expect(body.doc.lastRunAt ?? null).toBeNull()
   await api('PATCH', `/sources/${body.doc.id}`, { token: await signIn('admin@example.com'), body: { project: b } })
   expect(await forProject(payload, b).get('sources', body.doc.id)).toBeNull()
+})
+
+const jobs = async () => (await payload.find({ collection: 'payload-jobs', pagination: false, sort: 'id' })).docs
+/** Its website does not exist, so its imports end at once, without the internet. */
+const nowhere = async (project: number, more = {}) =>
+  (await forProject(payload, project).create('sources', { sitemapUrl: 'https://nowhere.invalid/sitemap.xml', ...more })).id
+const lastResult = async (id: number, project = a) => (await forProject(payload, project).get('sources', id))!.lastResult
+
+it('imports when someone asks, once at a time, and only for their own project', async () => {
+  const mine = await nowhere(a)
+  const ofB = await nowhere(b)
+  for (const method of ['GET', 'POST']) {
+    expect((await api(method, `/sources/${mine}/import`)).status).toBe(401)
+    expect((await api(method, `/sources/${ofB}/import`, { token: editor })).status).toBe(404)
+  }
+  expect(await jobs()).toEqual([])
+  const look = async () => (await api('GET', `/sources/${mine}/import`, { token: editor })).body
+  expect(await look()).toMatchObject({ running: false })
+  expect(await api('POST', `/sources/${mine}/import`, { token: editor, body: {} })).toMatchObject({ status: 200, body: { running: true } })
+  await expect.poll(async () => (await look()).running, { timeout: 5000 }).toBe(false)
+  expect((await look()).lastResult).toMatchObject({ status: 'failed', error: expect.stringContaining('was not found') })
+  expect(await jobs()).toEqual([])
+  // Payload's own way to start jobs is closed, even to an admin.
+  const admin = await signIn('admin@example.com')
+  for (const path of ['run', 'handle-schedules']) expect((await api('GET', `/payload-jobs/${path}`, { token: admin })).status).toBe(401)
+  // So are the jobs themselves, which name a project.
+  const { id } = await payload.jobs.queue({ task: 'import', input: { project: b, source: ofB, approved: 0 } })
+  const job = { taskSlug: 'import', queue: 'default', input: { project: b, source: ofB, approved: 999 } }
+  for (const token of [admin, editor]) {
+    for (const [method, path] of [['GET', ''], ['GET', `/${id}`], ['POST', ''], ['PATCH', `/${id}`], ['PATCH', '?where[id][exists]=true'], ['DELETE', `/${id}`], ['DELETE', '?where[id][exists]=true']]) {
+      expect((await api(method, `/payload-jobs${path}`, { token, body: method === 'GET' ? undefined : job })).status, `${method} ${path}`).toBeOneOf([403, 404])
+    }
+  }
+  expect(await jobs()).toMatchObject([{ id, input: { approved: 0 } }])
+})
+
+it('imports every source that is switched on at night, one at a time per project', async () => {
+  await payload.delete({ collection: 'sources', where: {} })
+  const [first, second, off, other] = [await nowhere(a), await nowhere(a), await nowhere(a, { enabled: false }), await nowhere(b)]
+  await payload.jobs.handleSchedules()
+  const [nightly] = await jobs()
+  expect(nightly).toMatchObject({ taskSlug: 'nightlyImports' })
+  expect(new Date(nightly.waitUntil!).getHours()).toBe(3)
+  await payload.delete({ collection: 'payload-jobs', where: {} })
+
+  await queueNightlyImports(payload)
+  await queueNightlyImports(payload)
+  expect((await jobs()).map(({ input }) => (input as { source: number }).source).sort()).toEqual([first, second, other].sort())
+  await payload.jobs.run()
+  const finished = async () => (await Promise.all([first, second].map((id) => lastResult(id)))).filter(Boolean).length
+  expect(await lastResult(other, b)).toMatchObject({ status: 'failed' })
+  expect(await finished()).toBe(1)
+  await payload.jobs.run()
+  expect(await finished()).toBe(2)
+  expect(await lastResult(off) ?? null).toBeNull()
+})
+
+it('runs an import again that a restart cut off', async () => {
+  const mine = await nowhere(a)
+  const { id } = await payload.jobs.queue({ task: 'import', input: { project: a, source: mine, approved: 0 } })
+  await payload.update({ collection: 'payload-jobs', id, data: { processing: true } })
+  await releaseJobs(payload)
+  await payload.jobs.run()
+  expect(await isImporting(payload, a, mine)).toBe(true)
+  process.env.NEXT_RUNTIME = 'nodejs'
+  try {
+    await releaseJobs(payload)
+  } finally {
+    delete process.env.NEXT_RUNTIME
+  }
+  await payload.jobs.run()
+  expect(await isImporting(payload, a, mine)).toBe(false)
+  expect(await lastResult(mine)).toMatchObject({ status: 'failed' })
 })

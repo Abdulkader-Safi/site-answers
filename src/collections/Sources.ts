@@ -1,8 +1,19 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
+import { isImporting, startImport } from '../jobs/queue'
 import { idOf } from '../lib/contentVersion'
 import { isSitemap } from '../lib/validate'
 import { websiteHosts } from '../lib/websiteHosts'
+
+/** The source in the address, if this user may see it. Throws "sign in first" or "not found" otherwise. */
+const visibleSource = async (req: PayloadRequest) => {
+  if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+  const id = Number(req.routeParams?.id)
+  const { project, lastRunAt, lastResult } = await req.payload.findByID({
+    collection: 'sources', id, depth: 0, overrideAccess: false, user: req.user, showHiddenFields: true, req,
+  })
+  return { id, project: idOf(project as number), lastRunAt, lastResult }
+}
 
 /** A website to import from, by its sitemap. */
 export const Sources: CollectionConfig = {
@@ -22,7 +33,28 @@ export const Sources: CollectionConfig = {
           : { ...data, lastRunAt: originalDoc?.lastRunAt, lastResult: originalDoc?.lastResult, ...(originalDoc?.project ? { project: originalDoc.project } : {}) },
     ],
   },
+  endpoints: [
+    {
+      path: '/:id/import',
+      method: 'get',
+      handler: async (req) => {
+        const { id, project, lastRunAt, lastResult } = await visibleSource(req)
+        return Response.json({ running: await isImporting(req.payload, project, id), lastRunAt, lastResult })
+      },
+    },
+    {
+      path: '/:id/import',
+      method: 'post',
+      handler: async (req) => {
+        const { id, project } = await visibleSource(req)
+        const body = await req.json?.().catch(() => null)
+        await startImport(req.payload, project, id, Number.isSafeInteger(body?.approved) ? body.approved : 0)
+        return Response.json({ running: true })
+      },
+    },
+  ],
   fields: [
+    { name: 'importNow', type: 'ui', admin: { components: { Field: '/admin/ImportNow#ImportNow' } } },
     {
       name: 'sitemapUrl',
       type: 'text',
@@ -55,7 +87,8 @@ export const Sources: CollectionConfig = {
       name: 'lastRunAt',
       type: 'date',
       label: 'Last import',
-      admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+      // A column in the list. The page itself shows it beside the result.
+      admin: { condition: () => false, date: { pickerAppearance: 'dayAndTime' } },
     },
     { name: 'lastResult', type: 'json', admin: { hidden: true } },
   ],
