@@ -36,6 +36,15 @@ describe('projects', () => {
     expect(body.doc.publicKey).toBe(a.publicKey)
   })
 
+  it('keep the time of the last save, so the dashboard does not say that somebody else changed them', async () => {
+    const { body } = await api('PATCH', `/projects/${a.id}`, { token: editor, body: { subtitle: 'Hello' } })
+    const stored = async () => (await payload.findByID({ collection: 'projects', id: a.id })).updatedAt
+    expect(await stored()).toBe(body.doc.updatedAt)
+    const entry = { project: a.id, title: 'Prices', questions: [{ question: 'What does it cost?' }], answer: 'Ask us.', _status: 'published' }
+    expect((await api('POST', '/entries', { token: editor, body: entry })).status).toBe(201)
+    expect(await stored()).toBe(body.doc.updatedAt)
+  })
+
   it('can have the key replaced, by their own people only', async () => {
     const replaced = await api('POST', `/projects/${a.id}/replace-key`, { token: editor })
     expect(replaced.body.publicKey).toMatch(/^pk_[\w-]{24}$/)
