@@ -5,7 +5,7 @@ import { isAdmin, projectIds } from '../lib/access'
 import { forProject } from '../lib/forProject'
 import type { Caller } from '../lib/oauth/tokens'
 
-type Context = { payload: Payload; caller: Caller }
+export type Context = { payload: Payload; caller: Caller }
 
 export type Tool<Input extends z.ZodObject = z.ZodObject> = {
   name: string
@@ -14,6 +14,8 @@ export type Tool<Input extends z.ZodObject = z.ZodObject> = {
   input: Input
   /** Changes nothing. */
   reads?: true
+  /** Changes what visitors see. */
+  destroys?: true
   run: (args: z.infer<Input>, context: Context) => Promise<object>
 }
 
@@ -39,3 +41,5 @@ export async function openProject(context: Context, slug: string) {
   if (!project) throw new ToolError('Project not found. Use list_projects to see your projects.')
   return { project, mine: forProject(context.payload, project.id) }
 }
+
+export const mayPublish = ({ caller }: Context) => Boolean(caller.connection.canPublish)

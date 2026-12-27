@@ -35,8 +35,8 @@ async function call(tool: Tool, args: Record<string, unknown>, token: string | u
 const handler = createMcpHandler(
   (server) => {
     for (const tool of tools) {
-      const { name, title, description, input: inputSchema, reads = false } = tool
-      const annotations = { readOnlyHint: reads, destructiveHint: false, openWorldHint: false }
+      const { name, title, description, input: inputSchema, reads = false, destroys = false } = tool
+      const annotations = { readOnlyHint: reads, destructiveHint: destroys, openWorldHint: false }
       server.registerTool(name, { title, description, inputSchema, annotations }, (args, context) => call(tool, args, context.http?.authInfo?.token))
     }
   },

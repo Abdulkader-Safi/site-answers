@@ -11,7 +11,7 @@ import { findClient, redirectMatches } from '@/lib/oauth/clients'
 import { callerOf, forgetOld } from '@/lib/oauth/tokens'
 import { mcp } from '@/mcp/server'
 import { api, PASSWORD, payload, signIn } from './api'
-import { closeAll, connect, post, REDIRECT, tokensFor, use, withCode } from './mcpClient'
+import { closeAll, connect, post, REDIRECT, run, tokensFor, withCode } from './mcpClient'
 
 const headers = new Headers()
 let admin: number
@@ -202,10 +202,10 @@ it('asks for a sign-in without a good token', async () => {
 
 it('lists the projects of the user who connected, as they are now', async () => {
   const app = await connect((await tokensFor(editor)).access_token)
-  expect(await use(app, 'list_projects')).toEqual({ can_publish: false, projects: [{ project: 'a', name: 'A', status: 'active', entries: 1, open_missed_questions: 0 }] })
+  expect(await run(app, 'list_projects')).toEqual({ can_publish: false, projects: [{ project: 'a', name: 'A', status: 'active', entries: 1, open_missed_questions: 0 }] })
   await payload.update({ collection: 'users', id: editor, data: { projects: [] } })
-  expect((await use(app, 'list_projects')).projects).toEqual([])
+  expect((await run(app, 'list_projects')).projects).toEqual([])
   await payload.update({ collection: 'users', id: editor, data: { projects: [{ project: a }] } })
   const boss = await connect((await tokensFor(admin, true)).access_token)
-  expect(await use(boss, 'list_projects')).toMatchObject({ can_publish: true, projects: [{ project: 'a' }, { project: 'b' }] })
+  expect(await run(boss, 'list_projects')).toMatchObject({ can_publish: true, projects: [{ project: 'a' }, { project: 'b' }] })
 })

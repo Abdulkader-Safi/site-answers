@@ -106,8 +106,9 @@ async function addExample(req: Parameters<typeof lock>[0], project: number, id: 
   const entry = await mine.get('entries', id)
   if (!entry) throw wrong('That entry is not in this project, or it is archived.')
   const question = unmask(text)
-  if (entry.questions?.some((one) => normalize(one) === normalize(question))) return
   const [latest] = await mine.find('entries', { where: { id: { equals: id } }, draft: true })
+  // Also when it waits in a draft. Claude puts it there first.
+  if ([entry, latest].some(({ questions }) => questions?.some((one) => normalize(one) === normalize(question)))) return
   if (latest._status !== entry._status) throw wrong('That entry has changes that are not published. Publish or undo them first.')
   await mine.update('entries', id, { questions: [...(entry.questions ?? []), question] })
 }

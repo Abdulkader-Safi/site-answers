@@ -205,6 +205,11 @@ Each tool takes `project` (slug) except `list_projects`, and checks it against t
 
 No tool returns submissions or conversations (FR-MCP-05).
 
+- Linking a missed question adds it to the entry as a draft, also when the connection may publish.
+- `create_entries` and `publish_entries` do all of a call or none of it.
+- `run_import` updates imported entries at once, as the nightly import does. It never agrees to archive more than 30% of them: a person does that in the dashboard.
+- A draft of an imported entry counts as changed by hand, so that the import does not throw it away. When only example questions were added, publishing over MCP lets the import go on with the entry.
+
 ## The Claude skill
 
 `skills/site-answers-content/SKILL.md`, usable in Claude Code and Claude Cowork. It covers:

@@ -47,7 +47,7 @@ export async function connect(token: string) {
 export const closeAll = () => Promise.all(open.splice(0).map((client) => client.close()))
 
 /** What a tool answers: the data, or the words of the error. */
-export async function use(client: Client, name: string, args: Record<string, unknown> = {}) {
+export async function run(client: Client, name: string, args: Record<string, unknown> = {}) {
   const answer = await client.callTool({ name, arguments: args })
   const { text } = (answer.content as { text: string }[])[0]
   return answer.isError ? { error: text } : JSON.parse(text)
