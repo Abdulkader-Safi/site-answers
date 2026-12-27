@@ -72,6 +72,7 @@ export interface Config {
     actions: Action;
     sources: Source;
     submissions: Submission;
+    'missed-questions': MissedQuestion;
     conversations: Conversation;
     messages: Message;
     users: User;
@@ -88,6 +89,7 @@ export interface Config {
     actions: ActionsSelect<false> | ActionsSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
     submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
+    'missed-questions': MissedQuestionsSelect<false> | MissedQuestionsSelect<true>;
     conversations: ConversationsSelect<false> | ConversationsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -542,6 +544,35 @@ export interface Conversation {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * What visitors asked without getting a good answer. Open ones first, the most asked at the top.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "missed-questions".
+ */
+export interface MissedQuestion {
+  id: number;
+  project?: (number | null) | Project;
+  /**
+   * Email addresses and phone numbers are hidden.
+   */
+  text: string;
+  answeredBy?: (number | null) | Entry;
+  /**
+   * Choose an entry, or make one with the plus button: publish it and close its window. Then save here. The question is added to the entry's examples and this row is closed.
+   */
+  resolvedEntry?: (number | null) | Entry;
+  /**
+   * Dismiss what the bot does not have to answer.
+   */
+  status: 'open' | 'resolved' | 'dismissed';
+  reason: 'unknown' | 'notHelpful';
+  count: number;
+  lastAskedAt: string;
+  normalized: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1015,6 +1046,23 @@ export interface SubmissionsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "missed-questions_select".
+ */
+export interface MissedQuestionsSelect<T extends boolean = true> {
+  project?: T;
+  text?: T;
+  answeredBy?: T;
+  resolvedEntry?: T;
+  status?: T;
+  reason?: T;
+  count?: T;
+  lastAskedAt?: T;
+  normalized?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

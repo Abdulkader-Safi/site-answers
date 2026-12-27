@@ -205,3 +205,68 @@ test('sets up an action and sends a test from its page', async ({ page }) => {
   await expect(page.getByText('Email: The mail server is not set up on this server.')).toBeVisible()
   await page.screenshot({ path: 'test-results/action.png', fullPage: true })
 })
+
+test('closes missed questions with an entry, a new entry, or by dismissing them', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { call, id } = await owner(page.context().request)
+  await page.context().addCookies([{ name: 'payload-tenant', value: String(id), url: BOT }])
+  await open(page, `${SITE_C}/plain.html`)
+  for (const text of ['do you repair zeppelins', 'do u repair Zeppelins?', 'can I rent a submarine', 'what is the best pizza']) await ask(page, text)
+  const mine = `/missed-questions?where[project][equals]=${id}&limit=50`
+  const row = async (text: string) => (await call('GET', mine)).docs.find((doc: { text: string }) => doc.text === text)
+  await expect.poll(async () => (await row('what is the best pizza'))?.count).toBe(1)
+
+  const list = `${BOT}/admin/collections/missed-questions`
+  await page.goto(list)
+  await expect(page.getByRole('row').nth(1)).toContainText('do you repair zeppelins')
+  await page.screenshot({ path: 'test-results/missed-list.png' })
+
+  // Link it to an entry that is there.
+  await page.getByRole('link', { name: 'do you repair zeppelins' }).click()
+  const picker = page.locator('#field-resolvedEntry')
+  await picker.getByRole('combobox').fill('What services')
+  await page.getByRole('option', { name: 'What services do you offer?' }).click()
+  await page.screenshot({ path: 'test-results/missed.png' })
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(async () => (await row('do you repair zeppelins')).status).toBe('resolved')
+
+  // Write a new one without leaving the page.
+  await page.goto(list)
+  await page.getByRole('link', { name: 'can I rent a submarine' }).click()
+  const drawer = page.getByRole('dialog')
+  // The button is there a moment before it works.
+  await expect(async () => {
+    await picker.getByRole('button', { name: /add new/i }).click({ timeout: 1000 })
+    await expect(drawer.locator('#field-title')).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await drawer.locator('#field-title').fill('Submarines')
+  await drawer.getByRole('textbox', { name: 'Answer' }).fill('No, only bikes.')
+  await page.screenshot({ path: 'test-results/missed-new-entry.png' })
+  await drawer.getByRole('button', { name: 'Publish changes' }).click()
+  await expect(picker).toContainText('Submarines')
+  // Payload leaves the new entry open.
+  await drawer.getByRole('button', { name: /close/i }).first().click()
+  await expect(drawer).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(async () => (await row('can I rent a submarine')).status).toBe('resolved')
+
+  await page.goto(list)
+  await page.getByRole('link', { name: 'what is the best pizza' }).click()
+  await page.locator('#field-status').getByRole('combobox').click()
+  await page.getByRole('option', { name: 'Dismissed' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(async () => (await row('what is the best pizza')).status).toBe('dismissed')
+
+  // The chat is still open from before.
+  await page.goto(`${SITE_C}/plain-two.html`)
+  await ask(page, 'do you repair zeppelins')
+  await expect(panel(page).locator('.bot').last()).toContainText('Cleo fixes bikes.')
+  await ask(page, 'can i rent a submarine')
+  await expect(panel(page).locator('.bot').last()).toContainText('No, only bikes.')
+  await page.screenshot({ path: 'test-results/rating.png' })
+
+  await page.goto(`${BOT}/admin/collections/projects/${id}`)
+  await expect(page.getByRole('table', { name: 'Numbers per week' }).getByRole('row')).toHaveCount(2)
+  await page.screenshot({ path: 'test-results/numbers.png' })
+})

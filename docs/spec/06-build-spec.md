@@ -189,7 +189,7 @@ conversation, clientMessageId (unique within the conversation), role (visitor, b
 
 #### missed-questions
 
-text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), resolvedEntry. Unique on project, normalized and reason.
+text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), status (open, resolved, dismissed), answeredBy (the entry that did not help), resolvedEntry. Unique on project, normalized and reason. Choosing the resolvedEntry adds the question to its examples and closes the row. A closed row opens again when the question is missed again. A dismissed one stays dismissed and only counts on.
 
 #### mcp-tokens and OAuth tables
 
@@ -238,7 +238,7 @@ The project is found from the public key, never from a project ID sent by the br
 - **`GET /widget.js`** : the widget file, cached for one hour.
 - **`GET /v1/config?key=`** : bot identity, theme, suggestions. 403 for a wrong origin, 404 for an unknown key or paused project. (FR-PROJ-03, FR-PROJ-04, FR-PROJ-05, FR-PROJ-06)
 - **`POST /v1/chat`** `{ key, conversationToken, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
-- **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` (FR-MISS-03)
+- **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` : `helpful` is true or false. Only for an answer from an entry, in this conversation. The first opinion counts. (FR-MISS-03)
 
 `conversationToken` is random. The widget makes it, so that a first message can be sent again safely when its reply was lost. It is stored in the visitor's `sessionStorage`, and only its hash is in the database.
 
@@ -314,6 +314,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 #### Dashboard
 
 - **Project setup:** three steps for a new project, and the script tag to copy (FR-STATE-01).
+- **Weekly numbers:** a table on the project page for the last eight weeks, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
 - **Bot look:** identity and theme fields beside a live preview that uses the real widget, with a contrast warning (FR-PROJ-04, FR-PROJ-06).
 - **Entries:** Payload list and form, filters for topic, status and origin (FR-CONT).
 - **Test page:** question box, reply, score, matched words, runners-up, include drafts, and which action would start (FR-CONT-04, FR-ACT-11).
@@ -470,8 +471,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-IMP-01** A project can import from its website's sitemap. Every FAQ published in a page's structured data becomes an entry, and every page becomes a basic entry from its title, description and link. Check: an import of abdulkadersafi.com creates at least 1,000 FAQ entries and one entry per blog, project and service page.
 - [x] **FR-IMP-02** Importing again updates changed entries, adds new ones, and archives entries whose page is gone. It never overwrites an entry a person or Claude has edited. Check: edit an imported answer, import again, and the edit is still there.
 - [x] **FR-IMP-03** Imports run on demand and every night, and show what was added, changed, archived and failed. Check: a page that returns an error is listed and does not stop the rest, and its entries are not archived.
-- [ ] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
-- [ ] **FR-MISS-02** From a missed question, the owner can create an entry, link it to an existing entry, or dismiss it. Check: linking adds the question to that entry's examples and closes the row.
+- [x] **FR-MISS-01** Questions the bot could not answer are saved per project and grouped when they are nearly the same, with a count and last date. Check: "do you do seo" and "do u do SEO?" show as one row with a count of 2.
+- [x] **FR-MISS-02** From a missed question, the owner can create an entry, link it to an existing entry, or dismiss it. Check: linking adds the question to that entry's examples and closes the row.
 - [ ] **FR-MCP-01** An MCP server lets Claude Code and Claude Cowork list projects, search, read, create, update and archive entries, read missed questions, test a question and run an import. Check: from Claude Code, "add an answer about my Rust experience to abdulkadersafi" creates a draft in that project.
 - [ ] **FR-MCP-02** Every MCP call is limited to the projects of the user who connected, and every write names its project. Check: an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.
 - [ ] **FR-MCP-03** Entries written over MCP are saved as drafts. Publishing is a separate tool that works only for connections allowed to publish. Check: without that permission, the publish tool is refused.
@@ -508,8 +509,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-ACT-11** The test page shows which action a message would start, and why, without sending anything. Check: testing "book a call" shows the action, the matched words and the results that would run.
 - [x] **FR-CONT-05** On save, the editor warns when an example question already matches another entry. Check: adding "how much is a website" to a second entry names the first one.
 - [x] **FR-IMP-04** Include and exclude path rules per project. Check: excluding `/terms` skips it.
-- [ ] **FR-MISS-03** Visitors can mark an answer as helpful or not. "Not helpful" answers show in the same list. Check: a thumbs down adds a row with the question and the entry that answered.
-- [ ] **FR-LOG-03** Each project shows weekly numbers: conversations, answered, "did you mean", missed, and requests sent. Check: the numbers match the conversation records for that week.
+- [x] **FR-MISS-03** Visitors can mark an answer as helpful or not. "Not helpful" answers show in the same list. Check: a thumbs down adds a row with the question and the entry that answered.
+- [x] **FR-LOG-03** Each project shows weekly numbers: conversations, answered, "did you mean", missed, and requests sent. Check: the numbers match the conversation records for that week.
 
 ## 10. Standard states
 

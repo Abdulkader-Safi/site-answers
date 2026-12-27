@@ -1,7 +1,7 @@
 import type { CollectionSlug, DataFromCollectionSlug, Payload, PayloadRequest, Sort, Where } from 'payload'
 
 /** Every collection that belongs to a project. The plugin and project deletion use this list too. */
-export const PROJECT_COLLECTIONS = ['submissions', 'messages', 'conversations', 'entries', 'actions', 'sources'] as const satisfies CollectionSlug[]
+export const PROJECT_COLLECTIONS = ['missed-questions', 'submissions', 'messages', 'conversations', 'entries', 'actions', 'sources'] as const satisfies CollectionSlug[]
 export type ProjectCollection = (typeof PROJECT_COLLECTIONS)[number]
 
 type Doc<C extends ProjectCollection> = DataFromCollectionSlug<C>
@@ -13,6 +13,7 @@ type Needed = {
   sources: 'sitemapUrl'
   actions: 'name' | 'results' | 'successText'
   submissions: 'actionName' | 'fieldLabels' | 'data'
+  'missed-questions': 'text' | 'normalized' | 'reason' | 'lastAskedAt'
 }
 type Data<C extends ProjectCollection> = Pick<Doc<C>, Needed[C] & keyof Doc<C>> & Partial<Omit<Doc<C>, 'id' | 'project'>>
 

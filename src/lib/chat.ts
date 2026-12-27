@@ -5,8 +5,10 @@ import { answer, currentStep, type Command, type Outcome, type ProjectIndex, typ
 import type { Message } from '../payload-types'
 import { queueDelivery } from '../jobs/queue'
 import { PLACEHOLDER } from './checkAction'
+import { idOf } from './contentVersion'
 import { actionIdOf } from './engineSettings'
 import { forProject } from './forProject'
+import { recordMissed } from './missed'
 import { projectIndex } from './projectIndex'
 import { PublicError } from './publicApi'
 import { inTransaction } from './transaction'
@@ -29,8 +31,7 @@ const wrong = (message: string) => new PublicError(400, 'bad_request', message)
 /** Random text that the widget makes: 16 to 64 letters, digits, - or _. */
 const isRandom = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{16,64}$/.test(value)
 
-/** Reads and checks what the browser sent. */
-export async function readTurn(request: Request): Promise<VisitorTurn> {
+async function readBody(request: Request): Promise<Record<string, unknown>> {
   const chunks: Uint8Array[] = []
   let size = 0
   // Stops at the limit, whatever length the request claims to have.
@@ -39,12 +40,16 @@ export async function readTurn(request: Request): Promise<VisitorTurn> {
     if (size > MAX_BODY) throw new PublicError(413, 'too_long', 'That is too long.')
     chunks.push(chunk)
   }
-  let body: Record<string, unknown>
   try {
-    body = Object(JSON.parse(Buffer.concat(chunks).toString()))
+    return Object(JSON.parse(Buffer.concat(chunks).toString()))
   } catch {
     throw wrong('The request is not valid JSON.')
   }
+}
+
+/** Reads and checks what the browser sent. */
+export async function readTurn(request: Request): Promise<VisitorTurn> {
+  const body = await readBody(request)
   const { key, conversationToken, clientMessageId, choiceId, command, pageUrl } = body
   // A field that no visitor can see. Only a script fills it in.
   if (body.website) throw wrong('That could not be sent.')
@@ -62,6 +67,16 @@ export async function readTurn(request: Request): Promise<VisitorTurn> {
     pageUrl: typeof pageUrl === 'string' ? pageUrl : undefined,
   }
 }
+
+/** What a visitor thought of an answer. */
+export async function readFeedback(request: Request) {
+  const { key, conversationToken, messageId, helpful } = await readBody(request)
+  if (!isRandom(conversationToken) || !/^\d{1,9}$/.test(String(messageId)) || typeof helpful !== 'boolean') throw wrong('That feedback is not valid.')
+  return { key, conversationToken, messageId: Number(messageId), helpful }
+}
+
+/** Only this hash is stored. The token stays in the visitor's browser. */
+const tokenHash = (projectId: number, token: string) => createHash('sha256').update(`${projectId}:${token}`).digest('hex')
 
 /** The page without its query, which can hold a visitor's details. */
 function pageOf(url: string | undefined, origin: string | null): string | undefined {
@@ -98,7 +113,7 @@ export type BotMessage = ReturnType<typeof publicMessage>
 export async function chat(payload: Payload, projectId: number, turn: VisitorTurn, origin: string | null, onSubmission: () => void) {
   // Before the transaction, so that a waiting message never holds one connection while it asks for another.
   const index = await projectIndex(payload, projectId)
-  const visitorToken = createHash('sha256').update(`${projectId}:${turn.conversationToken}`).digest('hex')
+  const visitorToken = tokenHash(projectId, turn.conversationToken)
   // Two messages of one conversation wait for each other, also when the conversation is not stored yet.
   return inTransaction(payload, visitorToken, async (req) => {
     const mine = forProject(payload, projectId, req)
@@ -126,6 +141,9 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
     const both = { conversation: conversation.id, clientMessageId }
     const isDetail = old.action && kind !== 'entry' && !['cancelled', 'confirmed'].includes(reply.action?.status ?? '')
     await mine.create('messages', { ...both, role: 'visitor', text: tapped || command || (isDetail ? '[detail]' : text) })
+
+    // Not while an action asks for details, because this could be one.
+    if (reply.outcome === 'unknown' && text && !old.action) await recordMissed(req, projectId, 'unknown', text)
 
     let jobs: Awaited<ReturnType<typeof queueDelivery>>[] = []
     if (reply.action?.status === 'confirmed') {
@@ -160,5 +178,25 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
       extras: extrasOf({ ...reply, state }),
     })
     return { jobs, outcome: reply.outcome, conversationToken: turn.conversationToken, messages: [publicMessage(said, state, index)] }
+  })
+}
+
+/** Keeps the first opinion about an answer. One that did not help goes to the missed questions. */
+export async function feedback(payload: Payload, projectId: number, { conversationToken, messageId, helpful }: Awaited<ReturnType<typeof readFeedback>>) {
+  const visitorToken = tokenHash(projectId, conversationToken)
+  await inTransaction(payload, visitorToken, async (req) => {
+    const mine = forProject(payload, projectId, req)
+    const [conversation] = await mine.find('conversations', { where: { visitorToken: { equals: visitorToken } }, limit: 1, trash: true })
+    const message = conversation && (await mine.get('messages', messageId))
+    if (!message || idOf(message.conversation) !== conversation.id || message.outcome !== 'answered') {
+      throw new PublicError(404, 'not_found', 'That answer is not in this conversation.')
+    }
+    if (message.helpful) return
+    // Straight to the database, because the entry may be archived by now and would not pass the checks.
+    await payload.db.updateOne({ collection: 'messages', id: message.id, data: { helpful: helpful ? 'yes' : 'no' }, req })
+    if (helpful) return
+    const where = { conversation: { equals: conversation.id }, clientMessageId: { equals: message.clientMessageId }, role: { equals: 'visitor' } }
+    const [question] = await mine.find('messages', { where, limit: 1 })
+    if (question?.text) await recordMissed(req, projectId, 'notHelpful', question.text, message.entry ? idOf(message.entry) : undefined)
   })
 }
