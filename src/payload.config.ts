@@ -30,14 +30,17 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // The colours in app/(payload)/custom.scss are made for this one.
+    theme: 'dark',
     importMap: { baseDir: dirname },
     // The usual picture sends a hash of each user's email to Gravatar.
     avatar: 'default',
     components: {
+      graphics: { Logo: '/admin/Brand#Logo', Icon: '/admin/Brand#Icon' },
       afterNavLinks: ['/admin/TestLink#TestLink'],
       views: { test: { Component: '/admin/TestPage#TestPage', path: '/test', meta: { title: 'Test the bot' } } },
     },
-    meta: { titleSuffix: ' - Site Answers' },
+    meta: { titleSuffix: ' - Site Answers', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }] },
   },
   collections: [Projects, Entries, Actions, Sources, Submissions, MissedQuestions, Conversations, Messages, Users, Connections, OAuthClients, OAuthCodes, OAuthTokens].map(sentenceLabels),
   jobs,

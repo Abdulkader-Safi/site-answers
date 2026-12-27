@@ -14,6 +14,8 @@ import { SendTest as SendTest_3f58a15c13734ae70b951c9ccc936aae } from '../../../
 import { ImportNow as ImportNow_e5ddf7a6a9850b3c0f75760135c70b17 } from '../../../admin/ImportNow'
 import { Submission as Submission_fe65aafa65d7220b50e1c6a22b252d64 } from '../../../admin/Submission'
 import { Transcript as Transcript_9c4859028ce1dec2a05f032260474e1d } from '../../../admin/Transcript'
+import { Icon as Icon_d4751384a7cf3b09ce46117cb8895da1 } from '../../../admin/Brand'
+import { Logo as Logo_d4751384a7cf3b09ce46117cb8895da1 } from '../../../admin/Brand'
 import { TestLink as TestLink_f24ca69533ecc6bcfe2172a790a36199 } from '../../../admin/TestLink'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
@@ -38,6 +40,8 @@ export const importMap = {
   "/admin/ImportNow#ImportNow": ImportNow_e5ddf7a6a9850b3c0f75760135c70b17,
   "/admin/Submission#Submission": Submission_fe65aafa65d7220b50e1c6a22b252d64,
   "/admin/Transcript#Transcript": Transcript_9c4859028ce1dec2a05f032260474e1d,
+  "/admin/Brand#Icon": Icon_d4751384a7cf3b09ce46117cb8895da1,
+  "/admin/Brand#Logo": Logo_d4751384a7cf3b09ce46117cb8895da1,
   "/admin/TestLink#TestLink": TestLink_f24ca69533ecc6bcfe2172a790a36199,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,

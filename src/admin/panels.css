@@ -1,11 +1,11 @@
-/* Only what Payload's components do not have. The colours are Payload's, so both themes work. */
-.sa-chat { list-style: none; margin: 0; padding: 0; max-width: 760px; display: grid; gap: 20px; }
+/* Only what Payload's components do not have. The colours are Payload's, from app/(payload)/custom.scss. */
+.sa-chat { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; display: grid; gap: 20px; }
 .sa-chat__day { justify-self: center; }
 .sa-chat__message { display: grid; gap: 6px; max-width: min(85%, 560px); justify-self: start; }
 .sa-chat__message--visitor { justify-self: end; justify-items: end; }
 .sa-chat__who { color: var(--theme-elevation-600); font-size: 12px; }
 .sa-chat__text { background: var(--theme-elevation-100); border-radius: 4px 14px 14px; padding: 10px 14px; overflow-wrap: anywhere; line-height: 1.5; }
-.sa-chat__message--visitor .sa-chat__text { background: var(--theme-success-150); border-radius: 14px 4px 14px 14px; white-space: pre-wrap; }
+.sa-chat__message--visitor .sa-chat__text { background: var(--theme-elevation-800); color: var(--theme-elevation-0); border-radius: 14px 4px 14px 14px; white-space: pre-wrap; }
 .sa-chat__text :is(p, ul, ol) { margin: 0; }
 .sa-chat__text > * + * { margin-top: 8px; }
 .sa-chat__text :is(ul, ol) { padding-inline-start: 20px; }
@@ -20,7 +20,13 @@
 .sa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 12px; margin: 0; }
 .sa-tiles > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 12px 14px; border: 1px solid var(--theme-elevation-150); border-radius: var(--style-radius-s); background: var(--theme-elevation-50); }
 .sa-tiles dt { color: var(--theme-elevation-600); font-size: 13px; }
-.sa-tiles dd { margin: 0; font-size: 26px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.sa-tiles dd { margin: 0; font-size: 26px; line-height: 1.3; }
 .sa-panel h4 { margin: 20px 0 8px; font-size: 13px; font-weight: 600; }
 .sa-panel .table { margin-bottom: 0; }
 .sa-panel .table :is(th, td) { min-width: 100px; }
+
+/* Payload's own "error" button has no colour in this version. */
+.btn.sa-danger:not(.btn--disabled) {
+  --color: var(--theme-error-600); --btn-border: 1px solid var(--theme-error-500);
+  --hover-color: var(--theme-error-700); --hover-btn-border: 1px solid var(--theme-error-700);
+}

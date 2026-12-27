@@ -323,8 +323,9 @@ No tool deletes, and none returns submissions, conversations or users (FR-MCP-05
 
 #### Dashboard
 
+- **Dress:** the logo, icon, font and dark colours of Safi's portfolio, on the dashboard, the sign-in page and the page that connects an app. They are in `src/admin/Brand.tsx`, `src/app/(payload)/custom.scss` and `public/`.
 - **Project setup:** three steps for a new project, and the script tag to copy (FR-STATE-01).
-- **Weekly numbers:** a table on the project page for the last eight weeks, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
+- **Weekly numbers:** on the project page, this week in five tiles and the seven weeks before it in a table, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
 - **Bot look:** identity and theme fields beside a live preview that uses the real widget, with a contrast warning (FR-PROJ-04, FR-PROJ-06).
 - **Entries:** Payload list and form, filters for topic, status and origin (FR-CONT).
 - **Test page:** question box, reply, score, matched words, runners-up, include drafts, and which action would start (FR-CONT-04, FR-ACT-11).

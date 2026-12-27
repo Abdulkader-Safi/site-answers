@@ -1,13 +1,19 @@
-/* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
-/* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+/* Payload's own layout, plus the brand's font. */
 import config from '@payload-config'
 import '@payloadcms/next/css'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
+import { Zalando_Sans } from 'next/font/google'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
 import './custom.scss'
+
+const font = Zalando_Sans({
+  subsets: ['latin'],
+  variable: '--font-brand',
+  fallback: ['system-ui', 'sans-serif'],
+})
 
 type Args = {
   children: React.ReactNode
@@ -23,7 +29,12 @@ const serverFunction: ServerFunctionClient = async function (args) {
 }
 
 const Layout = ({ children }: Args) => (
-  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+  <RootLayout
+    config={config}
+    htmlProps={{ className: font.variable }}
+    importMap={importMap}
+    serverFunction={serverFunction}
+  >
     {children}
   </RootLayout>
 )
