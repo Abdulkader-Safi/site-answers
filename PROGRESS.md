@@ -12,7 +12,7 @@
 | M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
 | M6: missed questions and numbers | Done, 2026-12-27 |
 | M7: Claude access | Done, 2026-12-27, but for Claude Cowork, which needs a public address |
-| M8 | Started. Own button, backup and load test are done on the laptop. The server, the content and the launch wait for Safi |
+| M8 | Started. Own button, backup, load test and Payload's MCP plugin are done on the laptop. The server, the content and the launch wait for Safi |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -34,7 +34,8 @@ Tasks are cards in `docs/site-answers-todo`.
 
 - A backup was restored in a test install, and all entries came back as they were. Old backups are not removed yet: that deletes files, so Safi has to say yes.
 - 20 projects of 5,000 entries at 10 messages a second fit in 2 GB, with 95% of replies within 40 ms. NFR-01 and NFR-04 are ticked when the server shows the same.
-- The first reply of a very large project after a restart takes up to 1.7 seconds.
+- The first reply of a very large project after a restart takes 1 to 2 seconds in most cases. The slowest took 5.6 seconds, and 9.3 once while the laptop was busy. The version before the plugin varied as much.
+- Claude's access now runs on Payload's own MCP plugin, with our sign-in. The rules for drafts and publishing are in `src/mcp/rules.ts`. The M7 trial was done again with a new session, with the same result. With 20 large projects the app used 1.10 GiB of its 1.5 GiB.
 - Payload does not validate a field that its condition hides. Pictures are checked in a hook for that reason.
 - `scripts/patchPayload.mjs` repairs a bug in Payload 3.97.0 (issue 18425). Remove it when a stable version has the fix.
 - A write straight to the database also moves `updatedAt`, unless it is sent as `null`.
@@ -46,7 +47,7 @@ Tasks are cards in `docs/site-answers-todo`.
 - The real Claude Code signed in through the connect page. The page was also tested in Chrome, Firefox, Safari's engine and at iPhone size.
 - Two projects with clashing content were run through every tool. An editor gets the same words for a project of someone else as for one that does not exist.
 - FR-MCP-01 is not ticked. Claude Cowork cannot reach a local address, so it is tried at launch (card in `m8-launch`).
-- A draft of an imported entry stops the import from updating it. When only questions were added and the draft is published over MCP, the import goes on. When it is published in the dashboard, it does not.
+- A draft of an imported entry stops the import from updating it. When only questions were added and Claude publishes the draft, the import goes on. When it is published in the dashboard, it does not.
 - Changing a password does not sign apps out. Delete the connection for that.
 - When one account signs in twice at the same instant, Payload keeps only one of the sessions.
 - With the import alone, "how much do you charge per hour" is answered with market rates from a blog post. With the main answers beside it, the right one comes. They have to be in at launch.

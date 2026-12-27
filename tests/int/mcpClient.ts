@@ -46,9 +46,15 @@ export async function connect(token: string) {
 }
 export const closeAll = () => Promise.all(open.splice(0).map((client) => client.close()))
 
-/** What a tool answers: the data, or the words of the error. */
+/** What a tool answers: the data, or the words of the error. Payload puts its data in a block of JSON, inside a text. */
 export async function run(client: Client, name: string, args: Record<string, unknown> = {}) {
   const answer = await client.callTool({ name, arguments: args })
   const { text } = (answer.content as { text: string }[])[0]
-  return answer.isError ? { error: text } : JSON.parse(text)
+  if (answer.isError || /^\W*Error/.test(text)) return { error: text }
+  const blocks = [...text.matchAll(/```json\n(.*?)\n```/gs)].map(([, json]) => JSON.parse(json))
+  // A list has one block for each document.
+  if (/^(Collection|No documents)/.test(text)) return { docs: blocks.flat() }
+  // One document, asked for by its id, has no block around it.
+  if (text.startsWith('Resource from')) return { docs: [JSON.parse(text.slice(text.indexOf('\n')))] }
+  return blocks[0] ?? JSON.parse(text)
 }

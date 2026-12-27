@@ -5,6 +5,7 @@ import { idOf } from '../lib/contentVersion'
 import { forProject } from '../lib/forProject'
 import { missedLock, normalize, unmask } from '../lib/missed'
 import { lock } from '../lib/transaction'
+import { entryLock } from '../mcp/rules'
 
 const wrong = (message: string) => new APIError(message, 400, null, true)
 
@@ -103,12 +104,15 @@ export const MissedQuestions: CollectionConfig = {
 /** Adds a question to the examples of an entry, without touching changes that are not published yet. */
 async function addExample(req: Parameters<typeof lock>[0], project: number, id: number, text: string) {
   const mine = forProject(req.payload, project, req)
+  if (req.payloadAPI === 'MCP') await lock(req, entryLock(id))
   const entry = await mine.get('entries', id)
   if (!entry) throw wrong('That entry is not in this project, or it is archived.')
   const question = unmask(text)
   const [latest] = await mine.find('entries', { where: { id: { equals: id } }, draft: true })
   // Also when it waits in a draft. Claude puts it there first.
   if ([entry, latest].some(({ questions }) => questions?.some((one) => normalize(one) === normalize(question)))) return
+  // Claude never changes what visitors get. Its example waits with the other changes.
+  if (req.payloadAPI === 'MCP') return void (await mine.update('entries', id, { questions: [...(latest.questions ?? []), question], _status: 'draft' }, { draft: true }))
   if (latest._status !== entry._status) throw wrong('That entry has changes that are not published. Publish or undo them first.')
   await mine.update('entries', id, { questions: [...(entry.questions ?? []), question] })
 }

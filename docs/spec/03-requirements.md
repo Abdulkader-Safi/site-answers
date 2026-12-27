@@ -133,10 +133,10 @@ An action is something the bot does when a visitor wants more than an answer: bo
 
 - **FR-MCP-01 [Must]** An MCP server lets Claude Code and Claude Cowork list projects, search, read, create, update and archive entries, read missed questions, test a question and run an import.
   _Acceptance:_ from Claude Code, "add an answer about my Rust experience to abdulkadersafi" creates a draft in that project.
-- **FR-MCP-02 [Must]** Every MCP call is limited to the projects of the user who connected, and every write names its project.
+- **FR-MCP-02 [Must]** Every MCP call is limited to the projects of the user who connected, and an entry never moves to another project.
   _Acceptance:_ an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.
-- **FR-MCP-03 [Must]** Entries written over MCP are saved as drafts. Publishing is a separate tool that works only for connections allowed to publish.
-  _Acceptance:_ without that permission, the publish tool is refused.
+- **FR-MCP-03 [Must]** Entries written over MCP are saved as drafts, whatever the call asks for. Publishing works only for connections allowed to publish.
+  _Acceptance:_ without that permission, publishing is refused.
 - **FR-MCP-04 [Must]** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries.
   _Acceptance:_ in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
 - **FR-MCP-05 [Must]** Visitor names, emails, phone numbers and form submissions are not available over MCP.
