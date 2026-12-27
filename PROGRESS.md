@@ -6,7 +6,8 @@
 | --- | --- |
 | M0: de-risk the answers | Done, 2026-12-27 |
 | M1: app, projects and separation | Done, 2026-12-27 |
-| M2 to M8 | Not started |
+| M2: entries and the test page | Done, 2026-12-27 |
+| M3 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -22,6 +23,17 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: the app moves from `site-answer/` to the repo root, as the spec says (Safi).
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
+- 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M2 checks
+
+- 56 tests go through the real API on Postgres 17. The three question sets give the same counts through the database as from the files.
+- A change shows in the next answer, with no restart. This also holds when several entries are published at once.
+- Tried in a browser: the entry page, the test page, the clash warning after a save, and restoring the previous answer in two clicks.
+- The production build passes, and the migrations and the seed run on an empty database.
+- The clash warning would flag 21 of the 516 example questions checked on the 43 main entries. It counts drafts too, and never blocks a save.
+- Three requirements are built but not ticked, because their checks need later parts: FR-CONT-01 (an entry's action, M5), FR-CONT-02 and FR-CONT-04 (the widget, M3). FR-ANS-05 needs the message log (M3).
+- To watch in M3: in a project with only a few entries the bot is too sure of itself. With one entry about delivery, "when are you open and do you deliver" was answered at 100%. The engine was fitted on Safi's site, which has far more entries.
 
 ## M1 checks
 
@@ -83,12 +95,13 @@ The development set gave 96% because Claude wrote both its questions and the key
 ## Deviations from the spec
 
 - A small `entries` collection (title, answer, questions) came in M1, not M2. Separation cannot be tested without something that belongs to a project.
+- The archive for entries is Payload's own trash, worded as an archive. So the date is in `deletedAt`, not `archivedAt`. Stages 5 and 6 are updated.
+- An entry's action waits for the actions (M5).
 - `users.projects` is a list of rows with one project each, not a plain relationship, because the multi-tenant plugin reads that shape.
-- `projects` has no `suggestedEntries` or `contactAction` yet. They come with the entries (M2) and actions (M5).
+- `projects` has no `contactAction` yet. It comes with the actions (M5).
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
-- The engine needs set sentences the `projects` table has no field for: "did you mean", the summary, cancelled, and the field errors. Add them to stage 5 before M2, because of FR-ANS-05.
 - The template accepted pnpm 9 to 11. It now accepts 12 as well.
 
 ## Open questions for Safi

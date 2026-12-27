@@ -13,6 +13,7 @@ import { PROJECT_COLLECTIONS } from './lib/forProject'
 import { sentenceLabels } from './lib/labels'
 import { notFound } from './lib/notFound'
 import { migrations } from './migrations'
+import { archiveWords } from './lib/words'
 import type { Config } from './payload-types'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -23,6 +24,10 @@ export default buildConfig({
     importMap: { baseDir: dirname },
     // The usual picture sends a hash of each user's email to Gravatar.
     avatar: 'default',
+    components: {
+      afterNavLinks: ['/admin/TestLink#TestLink'],
+      views: { test: { Component: '/admin/TestPage#TestPage', path: '/test', meta: { title: 'Test the bot' } } },
+    },
     meta: { titleSuffix: ' - Site Answers' },
   },
   collections: [Projects, Entries, Users].map(sentenceLabels),
@@ -54,6 +59,7 @@ export default buildConfig({
       },
     }),
   ],
+  i18n: { translations: { en: archiveWords } },
   // Nothing uses it, and REST under /api is enough for the dashboard.
   graphQL: { disable: true },
   telemetry: false,

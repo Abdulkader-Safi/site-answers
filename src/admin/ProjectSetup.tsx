@@ -1,12 +1,14 @@
 import type { UIFieldServerComponent } from 'payload'
 
 import { forProject } from '../lib/forProject'
+import { visibleProject } from '../lib/visibleProject'
 import { ScriptTag } from './ScriptTag'
 import { AddEntry } from './AddEntry'
 
 /** The script tag to copy, with the first steps while the project has no entries. */
-export const ProjectSetup: UIFieldServerComponent = async ({ id, payload }) => {
-  if (!id) return null
+export const ProjectSetup: UIFieldServerComponent = async ({ id, payload, req }) => {
+  // The ID can come from the browser, so check that this user may see the project.
+  if (!id || !(await visibleProject(req, Number(id)).catch(() => null))) return null
   const [entry] = await forProject(payload, Number(id)).find('entries', { limit: 1 })
   const tag = <ScriptTag address={payload.config.serverURL} />
   if (entry) return tag

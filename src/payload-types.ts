@@ -156,6 +156,7 @@ export interface Project {
   subtitle?: string | null;
   avatarUrl?: string | null;
   greeting: string;
+  suggestedEntries?: (number | Entry)[] | null;
   smallTalk: {
     greeting: string;
     thanks: string;
@@ -168,6 +169,21 @@ export interface Project {
      * When nothing fits the question.
      */
     unknown: string;
+  };
+  messages: {
+    /**
+     * When two or three answers fit about equally.
+     */
+    choices: string;
+    summary: string;
+    cancelled: string;
+    /**
+     * When a visitor skips a detail that is needed.
+     */
+    required: string;
+    invalidEmail: string;
+    invalidPhone: string;
+    invalidChoice: string;
   };
   theme: {
     accent: string;
@@ -207,13 +223,44 @@ export interface Entry {
   id: number;
   project?: (number | null) | Project;
   title: string;
+  /**
+   * Up to 1,200 characters. You can use **bold**, lists and [links](https://example.com).
+   */
   answer: string;
   /**
    * Ways a visitor might ask this. Press Enter after each one. More is better.
    */
   questions?: string[] | null;
+  /**
+   * One word from each group should be in the question. Put the subject in the first group.
+   */
+  keyGroups?:
+    | {
+        words: string[];
+        id?: string | null;
+      }[]
+    | null;
+  avoid?: string[] | null;
+  /**
+   * Helps in a near tie. Written by hand: 2. Imported: 0.
+   */
+  priority: number;
+  linkUrl?: string | null;
+  linkLabel?: string | null;
+  suggestions?: (number | Entry)[] | null;
+  /**
+   * Such as services, projects or pricing.
+   */
+  topic?: string | null;
+  origin: 'manual' | 'claude' | 'import';
+  sourceUrl?: string | null;
+  sourceKey?: string | null;
+  sourceHash?: string | null;
+  edited?: boolean | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -332,6 +379,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   subtitle?: T;
   avatarUrl?: T;
   greeting?: T;
+  suggestedEntries?: T;
   smallTalk?:
     | T
     | {
@@ -340,6 +388,17 @@ export interface ProjectsSelect<T extends boolean = true> {
         goodbye?: T;
         about?: T;
         unknown?: T;
+      };
+  messages?:
+    | T
+    | {
+        choices?: T;
+        summary?: T;
+        cancelled?: T;
+        required?: T;
+        invalidEmail?: T;
+        invalidPhone?: T;
+        invalidChoice?: T;
       };
   theme?:
     | T
@@ -376,8 +435,27 @@ export interface EntriesSelect<T extends boolean = true> {
   title?: T;
   answer?: T;
   questions?: T;
+  keyGroups?:
+    | T
+    | {
+        words?: T;
+        id?: T;
+      };
+  avoid?: T;
+  priority?: T;
+  linkUrl?: T;
+  linkLabel?: T;
+  suggestions?: T;
+  topic?: T;
+  origin?: T;
+  sourceUrl?: T;
+  sourceKey?: T;
+  sourceHash?: T;
+  edited?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

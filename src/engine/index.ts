@@ -2,5 +2,5 @@
 export { answer, type AnswerInput } from './answer'
 export { ANSWER, ASK } from './modules'
 export { buildIndex, readLine, type ProjectIndex } from './project-index'
-export { rankEntries } from './score'
+export { findClashes, rankEntries } from './score'
 export type * from './types'

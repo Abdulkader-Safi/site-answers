@@ -2,8 +2,11 @@ import { randomBytes } from 'node:crypto'
 import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload'
 
 import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
+import { explain } from '../lib/ask'
+import { newContentVersion } from '../lib/contentVersion'
 import { PROJECT_COLLECTIONS } from '../lib/forProject'
 import { isColour, isOrigin, isSlug, isTimezone, isWebAddress } from '../lib/validate'
+import { visibleProject } from '../lib/visibleProject'
 
 /** 18 random bytes are exactly 24 characters of base64url. */
 const newKey = () => `pk_${randomBytes(18).toString('base64url')}`
@@ -39,11 +42,12 @@ export const Projects: CollectionConfig = {
   },
   hooks: {
     beforeChange: [({ data, operation }) => (operation === 'create' ? { ...data, publicKey: newKey() } : data)],
+    afterChange: [({ doc, req }) => newContentVersion(doc.id, req)],
     beforeDelete: [
       // Before, not after: deleting the project clears the link, and then nothing says what was in it.
       async ({ id, req }) => {
         for (const collection of PROJECT_COLLECTIONS) {
-          await req.payload.delete({ collection, where: { project: { equals: id } }, req })
+          await req.payload.delete({ collection, where: { project: { equals: id } }, trash: true, req })
         }
         const { docs: users } = await req.payload.find({
           collection: 'users',
@@ -64,10 +68,7 @@ export const Projects: CollectionConfig = {
       path: '/:id/replace-key',
       method: 'post',
       handler: async (req) => {
-        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
-        const id = Number(req.routeParams?.id)
-        // Throws "not found" unless this user may see the project.
-        await req.payload.findByID({ collection: 'projects', id, overrideAccess: false, user: req.user, req })
+        const { id } = await visibleProject(req)
         const { publicKey } = await req.payload.update({
           collection: 'projects',
           id,
@@ -78,21 +79,24 @@ export const Projects: CollectionConfig = {
       },
     },
     {
+      path: '/:id/test',
+      method: 'post',
+      handler: async (req) => {
+        const { id } = await visibleProject(req)
+        const body = await req.json?.().catch(() => null)
+        const text = typeof body?.text === 'string' ? body.text.trim() : ''
+        if (!text || text.length > 500) throw new APIError('Type a question of up to 500 characters.', 400, null, true)
+        return Response.json(await explain(req.payload, id, text, body.drafts === true))
+      },
+    },
+    {
       path: '/:id/delete',
       method: 'post',
       handler: async (req) => {
-        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
-        const id = Number(req.routeParams?.id)
-        const project = await req.payload.findByID({
-          collection: 'projects',
-          id,
-          overrideAccess: false,
-          user: req.user,
-          req,
-        })
+        const { id, name } = await visibleProject(req)
         if (!isAdmin(req.user)) throw new Forbidden(req.t)
         const body = await req.json?.().catch(() => null)
-        if (body?.name !== project.name) throw new APIError('The name does not match.', 400, null, true)
+        if (body?.name !== name) throw new APIError('The name does not match.', 400, null, true)
         await req.payload.delete({ collection: 'projects', id, req })
         return Response.json({ deleted: true })
       },
@@ -181,6 +185,15 @@ export const Projects: CollectionConfig = {
             { name: 'avatarUrl', type: 'text', validate: isWebAddress },
             { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
             {
+              name: 'suggestedEntries',
+              type: 'relationship',
+              relationTo: 'entries',
+              hasMany: true,
+              maxRows: 4,
+              label: 'Questions on the opening screen',
+              filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
+            },
+            {
               name: 'smallTalk',
               type: 'group',
               fields: [
@@ -189,6 +202,20 @@ export const Projects: CollectionConfig = {
                 reply('goodbye', 'Bye, and thanks for stopping by.'),
                 reply('about', 'I am a bot. I answer from what is written on this website.', 'When a visitor asks who or what the bot is.'),
                 reply('unknown', "I don't have an answer to that.", 'When nothing fits the question.'),
+              ],
+            },
+            {
+              name: 'messages',
+              type: 'group',
+              label: 'Other set sentences',
+              fields: [
+                reply('choices', 'Did you mean one of these?', 'When two or three answers fit about equally.'),
+                reply('summary', 'Please check your details before I send them.'),
+                reply('cancelled', 'Cancelled. Nothing was sent.'),
+                reply('required', 'I need this one to continue.', 'When a visitor skips a detail that is needed.'),
+                reply('invalidEmail', "That doesn't look like a full email address. Try one like name@example.com."),
+                reply('invalidPhone', "That doesn't look like a phone number. Use digits, with the country code if you can."),
+                reply('invalidChoice', 'Please pick one of the options.'),
               ],
             },
           ],

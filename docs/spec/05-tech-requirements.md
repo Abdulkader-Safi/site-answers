@@ -62,6 +62,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | theme                                         | group                   | accent, accentText, background, text, botBubble, visitorBubble (hex colours), radius (0 to 32 px), font (website's own, system), size (small, medium, large), icon, position (left, right) |
 | suggestedEntries                              | relationship, up to 4   | opening screen                                                                                                                                                                             |
 | smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown                                                                                                                                          |
+| messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
 | privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
 | contactAction                                 | relationship to actions | offered when nothing fits                                                                                                                                                                  |
@@ -89,7 +90,7 @@ email, password (Payload auth), name, role (admin, editor), projects (relationsh
 | origin                           | select                | manual, claude, import                                   |
 | sourceUrl, sourceKey, sourceHash | text                  | unique on project and sourceKey                          |
 | edited                           | checkbox              | true once a person or Claude changes an imported entry   |
-| archivedAt                       | date                  | hidden from answers                                      |
+| deletedAt                        | date                  | archived: hidden from answers and lists. Payload's trash |
 
 ### sources
 

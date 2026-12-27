@@ -35,8 +35,8 @@ for (const { name, slug, hours, price } of DEMOS) {
   // The other fields have defaults, which the generated type does not know.
   const { id } = await payload.create({ collection: 'projects', data: { name, slug } as never })
   const project = forProject(payload, id)
-  await project.create('entries', { title: 'Opening hours', answer: hours, questions: ['when are you open', 'opening hours'] })
-  await project.create('entries', { title: 'Prices', answer: price, questions: ['how much does it cost', 'prices'] })
+  await project.create('entries', { title: 'Opening hours', answer: hours, questions: ['when are you open', 'opening hours'], _status: 'published' })
+  await project.create('entries', { title: 'Prices', answer: price, questions: ['how much does it cost', 'prices'], _status: 'published' })
   ids.push(id)
 }
 
