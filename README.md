@@ -112,7 +112,7 @@ pnpm seed
 pnpm dev
 ```
 
-Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm seed` adds two demo projects and prints the sign-ins it made.
+Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm seed` adds two demo projects and prints the sign-ins it made. `pnpm seed:website` adds abdulkadersafi.com as a project with its real content and about 150 test questions.
 
 - `pnpm test` runs everything. The database tests empty their own database, whose name must end in `_test`.
 - `pnpm build && pnpm test:widget` tries the widget in Chrome, Firefox and Safari, on four sample websites. The first time, run `pnpm exec playwright install`. It makes its own database, `site_answers_widget_test`.

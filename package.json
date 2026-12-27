@@ -19,7 +19,8 @@
     "test:widget": "tsx tests/widget/prepare.ts && playwright test",
     "typecheck": "tsc --noEmit",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "seed:website": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seedWebsite.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",

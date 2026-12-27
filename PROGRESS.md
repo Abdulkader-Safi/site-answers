@@ -40,7 +40,8 @@ Tasks are cards in `docs/site-answers-todo`.
 - A draft of an imported entry stops the import from updating it. When only questions were added and the draft is published over MCP, the import goes on. When it is published in the dashboard, it does not.
 - Changing a password does not sign apps out. Delete the connection for that.
 - When one account signs in twice at the same instant, Payload keeps only one of the sessions.
-- For launch: "how much do you charge per hour" is now answered with market rates from a blog post, which visitors may take for Safi's own. It needs an entry.
+- With the import alone, "how much do you charge per hour" is answered with market rates from a blog post. With the main answers beside it, the right one comes. They have to be in at launch.
+- "do you fix slow wordpress sites" gets a wrong answer about editing the site. The website does not say, so Safi has to.
 
 ## M6 checks
 

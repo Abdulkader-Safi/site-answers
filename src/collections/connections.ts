@@ -12,7 +12,8 @@ export const Connections: CollectionConfig = {
   admin: {
     useAsTitle: 'app',
     defaultColumns: ['app', 'user', 'canPublish', 'lastUsedAt'],
-    description: `Apps that can write entries for you. To connect one, give it this address: ${mcpUrl()}. Delete a connection to sign the app out.`,
+    // A function, so that the address stays out of the generated types.
+    description: () => `Apps that can write entries for you. To connect one, give it this address: ${mcpUrl()}. Delete a connection to sign the app out.`,
   },
   lockDocuments: false,
   access: { create: () => false, read: own, update: own, delete: own },
