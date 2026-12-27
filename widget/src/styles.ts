@@ -18,6 +18,14 @@ button { cursor: pointer; }
 .launcher:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
 .launcher svg { width: 28px; height: 28px; }
 .launcher img { width: 100%; height: 100%; object-fit: cover; }
+.launcher .inside { width: 32px; height: 32px; object-fit: contain; }
+.launcher.wide {
+  display: flex; gap: 10px; width: auto; max-width: calc(100% - 40px); padding: 0 20px;
+  border-radius: 28px; font-size: 16px; font-weight: 600;
+}
+.wide > :not(span) { flex: none; }
+.wide img:not(.inside) { width: 36px; height: 36px; border-radius: 50%; }
+.wide span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel {
   display: flex; flex-direction: column; overflow: hidden; width: var(--width); height: var(--height);
   max-width: calc(100% - 40px); max-height: calc(100% - 40px);

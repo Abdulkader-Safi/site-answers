@@ -12,12 +12,12 @@ export function RestorePrevious() {
   // Looks again after each save, because the save made a new earlier version.
   useEffect(() => {
     if (!id) return
-    const stop = new AbortController()
-    fetch(`/api/entries/${id}/previous`, { signal: stop.signal })
+    let old = false
+    fetch(`/api/entries/${id}/previous`)
       .then((response) => (response.ok ? response.json() : { answer: null }))
-      .then((previous) => setAnswer(previous.answer))
+      .then((previous) => old || setAnswer(previous.answer))
       .catch(() => {})
-    return () => stop.abort()
+    return () => void (old = true)
   }, [id, lastUpdateTime])
 
   const restore = async () => {

@@ -30,33 +30,40 @@ export function LookPreview() {
     suggestions,
   })
   const first = useRef(config)
+  const button = JSON.stringify([theme?.buttonShows, theme?.buttonText, theme?.icon, theme?.buttonImage, theme?.buttonImageFit, theme?.icon === 'avatar' && avatarUrl])
+  const shown = useRef(button)
   const warnings = hardToRead(theme ?? {})
   const [broken, setBroken] = useState<string | null>(null)
-  const pictureProblem =
-    avatarUrl && broken === avatarUrl
-      ? 'The picture does not load. Check the picture address.'
-      : !avatarUrl && theme?.icon === 'avatar' && 'The button shows the chat icon, because there is no picture yet. Fill in the picture address above.'
+  const own = theme?.icon === 'image'
+  const onButton = own ? theme.buttonImage : avatarUrl
+  const missing = !onButton && theme?.buttonShows !== 'text' && (own || theme?.icon === 'avatar')
+  const pictureProblem = missing
+    ? `The button shows a speech bubble, because there is no ${own ? 'button image' : 'picture of the bot'} yet.`
+    : broken && (broken === avatarUrl || broken === onButton) && 'The picture does not load. Check its address.'
 
   useEffect(() => {
-    if (!avatarUrl) return
-    const picture = new Image()
-    picture.referrerPolicy = 'no-referrer'
-    picture.onerror = () => setBroken(avatarUrl)
-    picture.src = avatarUrl
-    return () => void (picture.onerror = null)
-  }, [avatarUrl])
+    let old = false
+    for (const src of new Set([avatarUrl, onButton])) {
+      if (!src) continue
+      const picture = new Image()
+      picture.referrerPolicy = 'no-referrer'
+      picture.onerror = () => old || setBroken(src)
+      picture.src = src
+    }
+    return () => void (old = true)
+  }, [avatarUrl, onButton])
 
   useEffect(() => {
     const ids = (JSON.parse(chosen) as (number | { id: number })[]).map((entry) => (typeof entry === 'object' ? entry.id : entry))
-    const stop = new AbortController()
+    let old = false
     const load = async () => {
       if (!ids.length) return setSuggestions([])
-      const response = await fetch(`/api/entries?depth=0&limit=4&where[id][in]=${ids.join(',')}`, { signal: stop.signal })
+      const response = await fetch(`/api/entries?depth=0&limit=4&where[id][in]=${ids.join(',')}`)
       const { docs = [] } = (await response.json()) as { docs?: { id: number; title: string }[] }
-      setSuggestions(ids.flatMap((id) => docs.filter((doc) => doc.id === id).map((doc) => ({ id: String(id), label: doc.title }))))
+      if (!old) setSuggestions(ids.flatMap((id) => docs.filter((doc) => doc.id === id).map((doc) => ({ id: String(id), label: doc.title }))))
     }
     load().catch(() => {})
-    return () => stop.abort()
+    return () => void (old = true)
   }, [chosen])
 
   useEffect(() => {
@@ -80,8 +87,10 @@ export function LookPreview() {
   useEffect(() => {
     const next = JSON.parse(config) as Config
     sample.current.suggestions = next.suggestions
-    if (next.theme) chat.current?.update(next)
-  }, [config])
+    // The button is under the open chat, so a change to it closes the chat.
+    if (next.theme) chat.current?.update(next, shown.current === button ? undefined : false)
+    shown.current = button
+  }, [config, button])
 
   return (
     <div style={{ position: 'sticky', top: '120px', alignSelf: 'flex-start', flex: '1 1 0', minWidth: '280px' }}>
@@ -92,7 +101,7 @@ export function LookPreview() {
         data-testid="preview"
         style={{ position: 'relative', transform: 'translateZ(0)', height: '640px', overflow: 'hidden', background: '#fff', border: '1px solid var(--theme-elevation-150)' }}
       />
-      <p style={{ margin: '8px 0' }}>Not saved yet. Close the chat to see its button. On the website it can use the website&apos;s own font.</p>
+      <p style={{ margin: '8px 0' }}>Not saved yet. Close or open the chat to see its button or its window. On the website it can use the website&apos;s own font.</p>
       <div role="status">
         {pictureProblem && <p style={{ margin: '0 0 8px', padding: '12px 16px', borderLeft: '4px solid var(--theme-warning-500)' }}>{pictureProblem}</p>}
         {warnings.length > 0 && (

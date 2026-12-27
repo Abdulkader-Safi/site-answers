@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { ADMIN, BOT, SITE_C } from './env'
 import { answer, ask, expect, launcher, open, panel, test } from './visitor'
@@ -44,16 +44,15 @@ test('shows a change at once in the preview, and on the website after it is save
 
   // The icon can be a picture, and the page says what is missing.
   await page.locator('#field-theme__icon').click()
-  await page.getByRole('option', { name: 'picture' }).click()
-  await expect(page.getByText('there is no picture yet')).toBeVisible()
+  await page.getByRole('option', { name: "The bot's picture" }).click()
+  await expect(page.getByText('there is no picture of the bot yet')).toBeVisible()
   await page.locator('#field-avatarUrl').fill(`${SITE_C}/no-such-picture.png`)
   await expect(page.getByText('The picture does not load')).toBeVisible()
   await page.locator('#field-avatarUrl').fill(`${BOT}/test-picture.svg`)
   await expect(page.getByText('The picture does not load')).toHaveCount(0)
-  await expect(header.locator('img')).toBeVisible()
-  await preview.getByRole('button', { name: 'Close chat' }).click()
+  await expect(header.locator('img')).toHaveCount(1)
+  // A change to the button closes the chat, which would hide it.
   await expect(preview.locator('button.launcher img')).toBeVisible()
-  await page.screenshot({ path: `test-results/look-${test.info().project.name}.png` })
   await preview.getByRole('button', { name: /^Open chat/ }).click()
 
   await page.locator('#field-theme__radius').fill('3')
@@ -73,6 +72,88 @@ test('shows a change at once in the preview, and on the website after it is save
   await visitor.getByRole('button', { name: 'Open chat: Bike help' }).click()
   await expect(visitor.locator('header')).toHaveCSS('background-color', 'rgb(10, 92, 54)')
   await expect(visitor.getByRole('dialog')).toHaveCSS('border-radius', '3px')
+})
+
+const pick = async (page: Page, field: string, name: string) => {
+  await page.locator(`#field-theme__${field}`).click()
+  await page.getByRole('option', { name, exact: true }).click()
+}
+
+test('puts an uploaded image and a text on the button', async ({ page, browser }) => {
+  test.setTimeout(40_000)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { id, call } = await owner(page.context().request)
+  await page.goto(`${BOT}/admin/collections/projects/${id}`)
+  await page.getByRole('button', { name: 'Look' }).click()
+  const launcher = page.getByTestId('preview').locator('button.launcher')
+
+  await expect(page.locator('#field-theme__buttonText')).toHaveCount(0)
+  await pick(page, 'icon', 'My own image')
+  await expect(page.getByText('there is no button image yet')).toBeVisible()
+  const file = page.getByTestId('field-theme__buttonImage-file')
+  await file.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
+  await expect(page.getByText('not an image that a browser can show')).toBeVisible()
+
+  // An SVG that tries to run code: it is only drawn.
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onload="parent.hacked=1"><script>parent.hacked=1</script><circle cx="12" cy="12" r="10" fill="gold"/></svg>'
+  await file.setInputFiles({ name: 'sun.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) })
+  await expect(launcher.locator('img.inside')).toBeVisible()
+  await pick(page, 'buttonImageFit', 'Fills the whole button')
+  await expect(launcher.locator('img')).toHaveCSS('width', '56px')
+  await pick(page, 'buttonShows', 'An icon and a text')
+  await page.locator('#field-theme__buttonText').fill('Need a hand?')
+  await expect(launcher).toHaveText('Need a hand?')
+  await page.locator('#field-theme__buttonText').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'test-results/button.png' })
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Updated successfully')).toBeVisible()
+
+  const visitor = await (await browser.newContext({ viewport: { width: 320, height: 600 } })).newPage()
+  const button = visitor.getByRole('button', { name: 'Need a hand?. Open chat' })
+  await visitor.goto(`${SITE_C}/plain.html`)
+  await expect(button.locator('img')).toBeVisible()
+  expect(await visitor.evaluate(() => 'hacked' in window)).toBe(false)
+
+  // A photo is made small, whatever its size.
+  const photo = await visitor.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 2000 })
+    const paper = canvas.getContext('2d')!
+    for (let i = 0; i < 3000; i++) {
+      paper.fillStyle = `hsl(${i * 7} 80% 50%)`
+      paper.fillRect((i * 97) % 3000, (i * 61) % 2000, 200, 200)
+    }
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await file.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') })
+  await expect(launcher.locator('img')).toHaveAttribute('src', /^data:image\/webp/)
+  await pick(page, 'buttonShows', 'A text')
+  await expect(launcher.locator('img, svg')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await visitor.waitForTimeout(500)
+  await visitor.reload()
+  await expect(button).toHaveText('Need a hand?')
+  expect((await call('GET', `/projects/${id}`)).theme.buttonImage.length).toBeLessThan(40_000)
+  await call('PATCH', `/projects/${id}`, { theme: { buttonShows: 'icon', icon: 'chat', buttonImage: '', buttonImageFit: 'inside' } })
+  await visitor.context().close()
+})
+
+test('shows the field for a choice made while the server still answers the one before', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { id } = await owner(page.context().request)
+  await page.goto(`${BOT}/admin/collections/projects/${id}`)
+  await page.getByRole('button', { name: 'Look' }).click()
+  await expect(page.locator('#field-theme__buttonText')).toHaveCount(0)
+  await page.route(`**/admin/collections/projects/${id}`, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((done) => setTimeout(done, 1500))
+    await route.continue()
+  })
+  const asked = page.waitForRequest((request) => request.method() === 'POST' && request.url().includes('/admin/'))
+  await pick(page, 'icon', 'Question mark')
+  await asked
+  // Just before the slow answer comes, so that it lands before the form asks again.
+  await page.waitForTimeout(1300)
+  await pick(page, 'buttonShows', 'An icon and a text')
+  await expect(page.locator('#field-theme__buttonText')).toBeVisible({ timeout: 8000 })
 })
 
 test('follows what the owner publishes, suggests and pauses', async ({ page }) => {

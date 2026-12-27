@@ -69,11 +69,11 @@ export function measure(set: QuestionSet, index: ProjectIndex) {
   }
 }
 
-/** 3,000 entries: the real ones, then copies with their words shuffled between them. */
-export function manyEntries(content: Content) {
+/** Many entries: the real ones, then copies with their words shuffled between them. */
+export function manyEntries(content: Content, count = 3000) {
   const pool = content.entries.flatMap((e) => e.questions).join(' ').split(' ')
   const entries = [...content.entries]
-  for (let i = 0; entries.length < 3000; i++) {
+  for (let i = 0; entries.length < count; i++) {
     // Six example questions each, as imported entries have.
     const questions = Array.from({ length: 6 }, (_, n) =>
       Array.from({ length: 9 }, (_, k) => pool[((i * 6 + n) * 7919 + k * 104729) % pool.length]).join(' '))

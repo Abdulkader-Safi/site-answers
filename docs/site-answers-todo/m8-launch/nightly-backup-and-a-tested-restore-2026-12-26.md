@@ -1,11 +1,11 @@
 ---
 id: "nightly-backup-and-a-tested-restore-2026-12-26"
-status: "backlog"
+status: "review"
 priority: "high"
 assignee: "claude"
 dueDate: null
 created: "2026-12-26T19:44:25.000Z"
-modified: "2026-12-26T19:44:25.000Z"
+modified: "2026-12-27T11:10:00.000Z"
 labels: ["m8", "infra"]
 order: 38
 ---
@@ -16,8 +16,10 @@ order: 38
 
 ## To do
 
-- [ ] Backup runs nightly
-- [ ] One restore has worked
+- [x] Backup runs nightly
+- [x] One restore has worked, in a test install on the laptop
+- [ ] Backups older than 14 days are removed. Waits for a yes from Safi, because it deletes files
+- [ ] The folder is copied off the server. Waits for the server
 
 ## Covers
 

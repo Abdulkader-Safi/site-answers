@@ -36,6 +36,15 @@ describe('projects', () => {
     expect(body.doc.publicKey).toBe(a.publicKey)
   })
 
+  it('keep the time of the last save, so the dashboard does not say that somebody else changed them', async () => {
+    const { body } = await api('PATCH', `/projects/${a.id}`, { token: editor, body: { subtitle: 'Hello' } })
+    const stored = async () => (await payload.findByID({ collection: 'projects', id: a.id })).updatedAt
+    expect(await stored()).toBe(body.doc.updatedAt)
+    const entry = { project: a.id, title: 'Prices', questions: [{ question: 'What does it cost?' }], answer: 'Ask us.', _status: 'published' }
+    expect((await api('POST', '/entries', { token: editor, body: entry })).status).toBe(201)
+    expect(await stored()).toBe(body.doc.updatedAt)
+  })
+
   it('can have the key replaced, by their own people only', async () => {
     const replaced = await api('POST', `/projects/${a.id}/replace-key`, { token: editor })
     expect(replaced.body.publicKey).toMatch(/^pk_[\w-]{24}$/)
@@ -57,9 +66,18 @@ describe('projects', () => {
     [{ theme: { accent: 'red; } body { display: none' } }],
     [{ theme: { radius: 33 } }],
     [{ avatarUrl: 'javascript:alert(1)' }],
+    [{ avatarUrl: 'data:text/html;base64,PHNjcmlwdD4=' }],
+    [{ theme: { buttonImage: 'data:image/svg+xml,<svg onload="alert(1)"/>' } }],
+    [{ theme: { buttonShows: 'text', buttonText: 'x'.repeat(41) } }],
     [{ slug: 'b' }],
   ])('refuse %j', async (body) => {
     expect((await api('PATCH', `/projects/${a.id}`, { token: admin, body })).status).toBe(400)
+  })
+
+  it('refuse a picture that would slow down the website', async () => {
+    const save = async (letters: number) =>
+      (await api('PATCH', `/projects/${a.id}`, { token: admin, body: { avatarUrl: `data:image/png;base64,${'A'.repeat(letters)}` } })).status
+    expect([await save(100_000), await save(1_000)]).toEqual([400, 200])
   })
 
   it('are made and deleted by admins only', async () => {

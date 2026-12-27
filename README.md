@@ -2,7 +2,7 @@
 
 A self-hosted chatbot with no LLM. One app serves many websites, each site adds one script tag, and the bot answers only from that site's content. Based on the design of [PyBot](https://github.com/huggingface/pybot), rebuilt with Next.js and Payload.
 
-Status, 2026-12-27: the answers, the projects, the chat widget and the website import work. Actions (such as booking a call) and MCP are not built yet. See `PROGRESS.md` for where things stand.
+Status, 2026-12-27: the answers, the projects, the chat widget, the website import, actions (such as booking a call) and writing entries with Claude work. It is not live on a website yet. See `PROGRESS.md` for where things stand.
 
 ## Install on a server
 
@@ -25,6 +25,22 @@ You need Docker with Compose, and Caddy for the web address.
 For a second install on the same server, clone into another folder and give it its own `COMPOSE_PROJECT_NAME`, `APP_PORT` and `PUBLIC_URL`. Each has its own database.
 
 To update: `git pull && docker compose up -d --build --wait`. Database changes run by themselves when the app starts. `/healthz` gives 200 when the app and its database work.
+
+## Backups
+
+Docker Compose makes a backup every night at 02:00 UTC, in the folder `backups`. The files hold visitors' details, so only root can read them. `docker compose ps` shows the `backup` service as unhealthy when the last one is more than 26 hours old. Old backups are not removed yet, so look at the folder now and then.
+
+Copy the folder to another machine as well, because a backup on the same server is lost with it. For example every morning, from that machine: `rsync -a root@your-server:/path/to/my-bot/backups/ my-bot-backups/`. Keep a copy of `.env` too: without its `ENCRYPTION_KEY` the secret headers of actions have to be typed again.
+
+To put a backup back:
+
+```
+docker compose stop app
+docker compose exec backup sh /backup.sh restore 2026-12-27-020000.dump
+docker compose start app
+```
+
+The database from before is kept under another name, which the command prints. `docker compose exec backup sh /backup.sh now` makes a backup at once, for example before an update.
 
 ## Put the chat on a website
 
@@ -50,7 +66,7 @@ It can also start an action. Use the number at the end of the action's address i
 <button onclick="SiteAnswers.open({ action: 3 })">Book a call</button>
 ```
 
-If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A project picture also needs its own address in `img-src`. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
+If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A picture from a web address also needs that address in `img-src`, and an uploaded one needs `data:` there. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
 
 ## Import a website
 
@@ -88,7 +104,7 @@ The project page shows numbers for each of the last eight weeks: conversations, 
 
 ## Let Claude write the entries
 
-Claude Code and Claude Cowork can search, write and test entries, go through missed questions and start imports. They write drafts. They never see requests or conversations.
+Claude Code and Claude Cowork can write entries and test them, go through missed questions, and start imports. They write drafts. They never see requests or conversations.
 
 ```
 claude mcp add --transport http site-answers https://bot.example.com/mcp
@@ -116,7 +132,7 @@ Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm
 
 - `pnpm test` runs everything. The database tests empty their own database, whose name must end in `_test`.
 - `pnpm build && pnpm test:widget` tries the widget in Chrome, Firefox and Safari, on four sample websites. The first time, run `pnpm exec playwright install`. It makes its own database, `site_answers_widget_test`.
-- `tests/load.ts` sends 10 messages a second to projects with 3,000 entries. The file says how to run it.
+- `tests/load.ts` sends 10 messages a second to projects with 3,000 entries. The file says how to run it. `tests/memory.ts` shows how much memory a large project takes.
 - `pnpm report` shows how well the engine answers the question sets.
 - After changing a collection: `pnpm generate:types`, then `pnpm payload migrate:create <name>`, and commit both.
 

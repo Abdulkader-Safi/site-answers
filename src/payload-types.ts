@@ -223,7 +223,7 @@ export interface Project {
   title?: string | null;
   subtitle?: string | null;
   /**
-   * The web address of a square picture. It shows at the top of the chat, and on the button when its icon is the picture.
+   * Of the bot. It shows at the top of the chat, and on the button when its icon is the picture.
    */
   avatarUrl?: string | null;
   greeting: string;
@@ -241,7 +241,14 @@ export interface Project {
     radius: number;
     font: 'website' | 'system';
     size: 'small' | 'medium' | 'large';
-    icon: 'chat' | 'question' | 'avatar';
+    buttonShows: 'icon' | 'both' | 'text';
+    buttonText?: string | null;
+    icon?: ('chat' | 'question' | 'avatar' | 'image') | null;
+    /**
+     * An SVG or another image. It keeps its own colours.
+     */
+    buttonImage?: string | null;
+    buttonImageFit?: ('inside' | 'fill') | null;
     position: 'left' | 'right';
   };
   /**
@@ -956,7 +963,11 @@ export interface ProjectsSelect<T extends boolean = true> {
         radius?: T;
         font?: T;
         size?: T;
+        buttonShows?: T;
+        buttonText?: T;
         icon?: T;
+        buttonImage?: T;
+        buttonImageFit?: T;
         position?: T;
       };
   synonyms?:

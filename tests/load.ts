@@ -1,7 +1,8 @@
 /**
  * Sends 10 messages a second for 30 seconds to the chat API at PUBLIC_URL, which must use the same
- * database. That is two projects with 3,000 entries each, because one project may get 300 messages a minute.
+ * database. Two projects with 3,000 entries each, because one project may get 300 messages a minute.
  * Run it on an empty, migrated database: `pnpm payload run tests/load.ts`.
+ * PROJECTS=20 ENTRIES=5000 before it tries the largest install that has to work. Filling that takes some minutes.
  */
 import { randomUUID } from 'node:crypto'
 import config from '@payload-config'
@@ -13,10 +14,12 @@ const BOT = process.env.PUBLIC_URL
 if (!new URL(process.env.DATABASE_URL ?? '').pathname.endsWith('_test')) throw new Error('The test database name must end in _test')
 
 const payload = await getPayload({ config })
-const entries = manyEntries(loadContent())
+const PROJECTS = Number(process.env.PROJECTS ?? 2)
+const entries = manyEntries(loadContent(), Number(process.env.ENTRIES ?? 3000))
 const sites: { key: string; origin: string }[] = []
-for (const name of ['Site A', 'Site B']) {
-  const origin = `https://${name.at(-1)!.toLowerCase()}.example.com`
+for (let number = 1; number <= PROJECTS; number++) {
+  const name = `Site ${number}`
+  const origin = `https://site-${number}.example.com`
   const project = await payload.create({
     collection: 'projects',
     data: { name, slug: name.toLowerCase().replace(' ', '-'), botName: name, allowedOrigins: [{ origin }] } as never,
@@ -33,7 +36,7 @@ for (const name of ['Site A', 'Site B']) {
   }))
   sites.push({ key: project.publicKey!, origin })
 }
-console.log(`stored ${entries.length} entries in each of 2 projects`)
+console.log(`stored ${entries.length} entries in each of ${PROJECTS} projects`)
 
 const { inScope, offTopic } = loadSet('development')
 const questions = [...inScope.map(({ q }) => q), ...offTopic]
@@ -41,25 +44,27 @@ let tokens: string[] = []
 const counts: Record<string, number> = {}
 
 async function send(n: number) {
-  const side = n % 2
+  const side = n % PROJECTS
   // Three messages in each conversation, and every conversation from another address.
-  const talk = Math.floor(n / 6)
-  tokens[talk * 2 + side] ??= randomUUID()
+  const talk = Math.floor(n / PROJECTS / 3)
+  const at = talk * PROJECTS + side
+  tokens[at] ??= randomUUID()
   const start = performance.now()
   const response = await fetch(`${BOT}/v1/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: sites[side].origin, 'X-Forwarded-For': `10.${side}.${talk >> 8}.${talk & 255}` },
-    body: JSON.stringify({ key: sites[side].key, conversationToken: tokens[talk * 2 + side], clientMessageId: randomUUID(), text: questions[(n * 7) % questions.length] }),
+    body: JSON.stringify({ key: sites[side].key, conversationToken: tokens[at], clientMessageId: randomUUID(), text: questions[(n * 7) % questions.length] }),
   })
   const text = await response.text()
   const time = performance.now() - start
   const outcome = response.ok ? JSON.parse(text).messages[0].outcome : `error ${response.status}`
   counts[outcome] = (counts[outcome] ?? 0) + 1
-  if (text.includes(side ? 'Site A: ' : 'Site B: ')) counts['WRONG PROJECT'] = (counts['WRONG PROJECT'] ?? 0) + 1
+  if ([...text.matchAll(/Site (\d+): /g)].some(([, number]) => Number(number) !== side + 1)) counts['WRONG PROJECT'] = (counts['WRONG PROJECT'] ?? 0) + 1
   return time
 }
 
-const first = [await send(0), await send(1)]
+const first: number[] = []
+for (let side = 0; side < PROJECTS; side++) first.push(await send(side))
 tokens = []
 const started = performance.now()
 const times = await Promise.all(Array.from({ length: 298 }, async (_, n) => {

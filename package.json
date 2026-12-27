@@ -4,9 +4,9 @@
   "description": "A self-hosted chatbot with no LLM, serving many websites",
   "type": "module",
   "scripts": {
-    "build": "pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next build",
+    "build": "node scripts/patchPayload.mjs && pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next build",
     "build:widget": "esbuild widget/src/index.ts --bundle --minify --target=es2022 --outfile=public/widget.js",
-    "dev": "pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev": "node scripts/patchPayload.mjs && pnpm build:widget && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",

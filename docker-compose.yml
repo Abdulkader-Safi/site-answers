@@ -41,5 +41,29 @@ services:
       timeout: 3s
       retries: 20
 
+  # Every night into ./backups. See "Backups" in the README.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: site_answers
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: site_answers
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    command: ['sh', '/backup.sh']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # "docker compose ps" says unhealthy when the last backup is more than 26 hours old.
+      test: ['CMD-SHELL', 'test -n "$$(find /backups -name "*.dump" -mmin -1560)"']
+      interval: 60s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
 volumes:
   data:

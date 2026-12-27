@@ -9,7 +9,8 @@ docs
 tests
 playwright.config.ts
 widget/samples
-scripts
+scripts/*
+!scripts/patchPayload.mjs
 backups
 *.md
 public/widget.js
