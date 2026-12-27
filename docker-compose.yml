@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       # Only this machine can reach it. Caddy puts it on the web.
-      - '127.0.0.1:${APP_PORT:-3000}:3000'
+      - '127.0.0.1:${APP_PORT:-3040}:3000'
     environment:
       DATABASE_URL: postgres://site_answers:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/site_answers
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env}
