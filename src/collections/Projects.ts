@@ -27,6 +27,8 @@ const reply = (name: string, defaultValue: string, description?: string): Field 
 export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'status', 'slug'] },
+  // Payload lets every signed-in user read and remove the locks of all projects.
+  lockDocuments: false,
   access: {
     create: adminOnly,
     delete: adminOnly,

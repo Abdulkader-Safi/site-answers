@@ -6,6 +6,8 @@ export const Users: CollectionConfig = {
   slug: 'users',
   admin: { useAsTitle: 'email', defaultColumns: ['email', 'name', 'role'] },
   auth: true,
+  // Payload lets every signed-in user read and remove the locks of all projects.
+  lockDocuments: false,
   access: {
     create: adminOnly,
     delete: adminOnly,
