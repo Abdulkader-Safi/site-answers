@@ -6,7 +6,9 @@ import { previousVersion } from '../lib/previousVersion'
 import { isWebAddress } from '../lib/validate'
 
 /** Set by the server, for the import and for Claude. */
-const SERVER_FIELDS = ['origin', 'sourceUrl', 'sourceKey', 'sourceHash', 'edited'] as const
+const SERVER_FIELDS = ['origin', 'source', 'sourceUrl', 'sourceKey', 'sourceHash', 'edited'] as const
+/** What the import writes again when the website changes. */
+const IMPORTED_FIELDS = ['title', 'answer', 'topic', 'linkUrl', 'linkLabel', '_status', 'deletedAt'] as const
 
 /** The multi-tenant plugin adds the project and limits each user to their own projects. */
 export const Entries: CollectionConfig = {
@@ -31,11 +33,17 @@ export const Entries: CollectionConfig = {
       ({ data, originalDoc, req }) => {
         if (!data || req.payloadAPI === 'local') return data
         const kept = Object.fromEntries(SERVER_FIELDS.map((name) => [name, originalDoc?.[name]]))
-        return { ...data, ...kept, origin: kept.origin ?? 'manual', edited: kept.edited ?? false }
+        const changed = IMPORTED_FIELDS.some((name) => name in data && (data[name] || null) !== (originalDoc?.[name] || null))
+        const edited = Boolean(kept.edited || (kept.origin === 'import' && changed))
+        // In another project the entry has no source, and the import of this one makes it again.
+        const moved = originalDoc?.project && data.project && idOf(data.project) !== idOf(originalDoc.project)
+        return { ...data, ...kept, origin: kept.origin ?? 'manual', edited, ...(moved ? { source: null, sourceKey: null, sourceHash: null } : {}) }
       },
     ],
     afterChange: [
-      async ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, req, context }) => {
+        // The import does this once, at its end.
+        if (context.import) return
         // Both projects, when an entry moves from one to another.
         const projects = [doc.project, previousDoc?.project ?? doc.project].map(idOf)
         for (const project of new Set(projects)) await newContentVersion(project, req)
@@ -172,7 +180,8 @@ export const Entries: CollectionConfig = {
       ],
       admin: { position: 'sidebar', readOnly: true },
     },
-    // For the import (M4). Only the server sets them.
+    // For the import. Only the server sets them.
+    { name: 'source', type: 'relationship', relationTo: 'sources', index: true, admin: { hidden: true } },
     ...(['sourceUrl', 'sourceKey', 'sourceHash'] as const).map((name) => ({
       name,
       type: 'text' as const,
@@ -182,7 +191,13 @@ export const Entries: CollectionConfig = {
       name: 'edited',
       type: 'checkbox',
       defaultValue: false,
-      admin: { hidden: true },
+      label: 'Changed by hand',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => data.origin === 'import',
+        description: 'The import leaves an entry alone once someone changes its text, topic, link or status.',
+      },
     },
   ],
 }

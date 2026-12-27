@@ -29,7 +29,7 @@ await project('Bert', KEY_B, SITE_B, 'Bert bakes bread.', {
   greeting: 'Hello from Bert.',
   theme: { accent: '#7a1f4d', accentText: '#ffffff', background: '#1b1b1f', text: '#f4f4f6', botBubble: '#2c2c33', visitorBubble: '#5a2142', radius: 0, position: 'left', size: 'small', font: 'system', icon: 'question' },
 })
-await project('Cleo', KEY_C, SITE_C, 'Cleo fixes bikes.', {})
+await project('Cleo', KEY_C, SITE_C, 'Cleo fixes bikes.', { allowedOrigins: [SITE_C, 'https://nowhere.invalid'].map((origin) => ({ origin })) })
 await payload.create({ collection: 'users', data: { ...ADMIN, name: 'Admin', role: 'admin' } })
 await payload.destroy()
 process.exit(0)
