@@ -6,7 +6,8 @@
 | --- | --- |
 | M0: de-risk the answers | Done, 2026-12-27 |
 | M1: app, projects and separation | Done, 2026-12-27 |
-| M2 to M8 | Not started |
+| M2: entries and the test page | In progress |
+| M3 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -22,6 +23,7 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: the app moves from `site-answer/` to the repo root, as the spec says (Safi).
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
+- 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
 
 ## M1 checks
 
@@ -88,7 +90,6 @@ The development set gave 96% because Claude wrote both its questions and the key
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
-- The engine needs set sentences the `projects` table has no field for: "did you mean", the summary, cancelled, and the field errors. Add them to stage 5 before M2, because of FR-ANS-05.
 - The template accepted pnpm 9 to 11. It now accepts 12 as well.
 
 ## Open questions for Safi

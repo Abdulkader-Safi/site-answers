@@ -1,6 +1,6 @@
 ---
 id: "entries-with-drafts-versions-and-archive-2026-12-26"
-status: "backlog"
+status: "todo"
 priority: "high"
 assignee: "claude"
 dueDate: null

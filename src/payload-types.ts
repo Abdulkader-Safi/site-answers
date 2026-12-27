@@ -169,6 +169,21 @@ export interface Project {
      */
     unknown: string;
   };
+  messages: {
+    /**
+     * When two or three answers fit about equally.
+     */
+    choices: string;
+    summary: string;
+    cancelled: string;
+    /**
+     * When a visitor skips a detail that is needed.
+     */
+    required: string;
+    invalidEmail: string;
+    invalidPhone: string;
+    invalidChoice: string;
+  };
   theme: {
     accent: string;
     accentText: string;
@@ -340,6 +355,17 @@ export interface ProjectsSelect<T extends boolean = true> {
         goodbye?: T;
         about?: T;
         unknown?: T;
+      };
+  messages?:
+    | T
+    | {
+        choices?: T;
+        summary?: T;
+        cancelled?: T;
+        required?: T;
+        invalidEmail?: T;
+        invalidPhone?: T;
+        invalidChoice?: T;
       };
   theme?:
     | T

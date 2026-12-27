@@ -191,6 +191,20 @@ export const Projects: CollectionConfig = {
                 reply('unknown', "I don't have an answer to that.", 'When nothing fits the question.'),
               ],
             },
+            {
+              name: 'messages',
+              type: 'group',
+              label: 'Other set sentences',
+              fields: [
+                reply('choices', 'Did you mean one of these?', 'When two or three answers fit about equally.'),
+                reply('summary', 'Please check your details before I send them.'),
+                reply('cancelled', 'Cancelled. Nothing was sent.'),
+                reply('required', 'I need this one to continue.', 'When a visitor skips a detail that is needed.'),
+                reply('invalidEmail', "That doesn't look like a full email address. Try one like name@example.com."),
+                reply('invalidPhone', "That doesn't look like a phone number. Use digits, with the country code if you can."),
+                reply('invalidChoice', 'Please pick one of the options.'),
+              ],
+            },
           ],
         },
         {
