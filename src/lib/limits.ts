@@ -1,6 +1,6 @@
 import { isIP } from 'node:net'
 
-import { PublicError } from './publicApi'
+import { PublicError } from './publicError'
 
 export const PER_VISITOR = 20
 export const PER_PROJECT = 300

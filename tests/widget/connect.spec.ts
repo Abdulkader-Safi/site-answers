@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
@@ -10,9 +11,10 @@ test('connects an app through the dashboard sign-in', async ({ page, request }) 
   // The app, as a program on this computer.
   const app = createServer((_, response) => response.end('Back in the app')).listen(0)
   const redirect_uri = `http://localhost:${(app.address() as AddressInfo).port}/callback`
+  const verifier = 'v'.repeat(43)
   const { client_id } = await (await request.post(`${BOT}/oauth/register`, { data: { client_name: 'Test app', redirect_uris: [redirect_uri] } })).json()
   const address = `${BOT}/oauth/authorize?${new URLSearchParams({
-    client_id, redirect_uri, response_type: 'code', code_challenge_method: 'S256', code_challenge: 'x'.repeat(43), state: 's', resource: `${BOT}/mcp`,
+    client_id, redirect_uri, response_type: 'code', code_challenge_method: 'S256', code_challenge: createHash('sha256').update(verifier).digest('base64url'), state: 's', resource: `${BOT}/mcp`,
   })}`
 
   await page.goto(`${BOT}/oauth/authorize?client_id=x`)
@@ -36,5 +38,14 @@ test('connects an app through the dashboard sign-in', async ({ page, request }) 
   await page.goto(address)
   await page.getByRole('button', { name: 'Connect' }).click()
   await page.waitForURL(/callback\?code=[\w-]{43}&iss=.*&state=s$/)
+  const form = { grant_type: 'authorization_code', client_id, redirect_uri, code_verifier: verifier, code: new URL(page.url()).searchParams.get('code')! }
+  expect((await request.post(`${BOT}/oauth/token`, { form })).status()).toBe(200)
   app.close()
+
+  await page.goto(`${BOT}/admin/collections/connections?sort=-createdAt`)
+  await expect(page.getByText('Delete a connection to sign the app out.')).toContainText(`${BOT}/mcp`)
+  await page.getByRole('link', { name: 'Test app' }).first().click()
+  await expect(page.locator('#field-canPublish')).not.toBeChecked()
+  await expect(page.locator('#field-canPublish')).toBeEnabled()
+  await page.screenshot({ path: `test-results/connection-${test.info().project.name}.png` })
 })

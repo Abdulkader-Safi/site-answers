@@ -86,6 +86,19 @@ Open one and choose the entry that answers it, or make a new one with the plus b
 
 The project page shows numbers for each of the last eight weeks: conversations, answered, "did you mean", missed and requests sent.
 
+## Let Claude write the entries
+
+Claude Code and Claude Cowork can search, write and test entries, go through missed questions and start imports. They write drafts. They never see requests or conversations.
+
+```
+claude mcp add --transport http site-answers https://bot.example.com/mcp
+claude mcp login site-answers
+```
+
+In Claude Cowork, add the same address as a connector. It needs a public https address. Either way a page opens where you sign in to the dashboard and choose whether the app may publish. You can change that later, or sign the app out, under Claude connections.
+
+The skill in `skills/site-answers-content` teaches Claude how to write a good entry. For Claude Code, copy that folder to `~/.claude/skills/`. For Claude Cowork, zip it and upload it as a skill. Then ask, for example: "go through this week's missed questions for my-site".
+
 ## Work on it
 
 You need Node 22.23.5 or newer, pnpm 12 and a Postgres 17.
@@ -113,4 +126,5 @@ Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm
 - `docs/site-answers-todo`: one markdown card per task, read with mdk.
 - `src/`: the app. The engine is in `src/engine`.
 - `widget/`: the chat widget and the sample websites.
+- `skills/`: the skill for Claude.
 - `tests/questions/`: the question sets that measure the answers.

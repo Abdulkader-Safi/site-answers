@@ -648,7 +648,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Apps that can write entries for you. To connect one, give it this address: http://localhost:3000/mcp. Delete a connection to sign the app out.
+ * Apps that can write entries for you. To connect one, give it this address: http://localhost:4100/mcp. Delete a connection to sign the app out.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "connections".
