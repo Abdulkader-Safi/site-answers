@@ -1,0 +1,44 @@
+# One install. COMPOSE_PROJECT_NAME and APP_PORT in .env keep it apart from others on the same server.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Only this machine can reach it. Caddy puts it on the web.
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    environment:
+      DATABASE_URL: postgres://site_answers:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/site_answers
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Set PAYLOAD_SECRET in .env}
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/healthz']
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 20s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: site_answers
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: site_answers
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U site_answers']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  data:

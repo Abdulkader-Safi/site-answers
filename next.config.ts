@@ -6,6 +6,7 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  redirects: async () => [{ source: '/', destination: '/admin', permanent: false }],
   turbopack: { root: path.dirname(fileURLToPath(import.meta.url)) },
 }
 
