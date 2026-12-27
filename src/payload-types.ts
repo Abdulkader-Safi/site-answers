@@ -222,6 +222,9 @@ export interface Project {
   botName: string;
   title?: string | null;
   subtitle?: string | null;
+  /**
+   * The web address of a square picture. It shows at the top of the chat, and on the button when its icon is the picture.
+   */
   avatarUrl?: string | null;
   greeting: string;
   suggestedEntries?: (number | Entry)[] | null;

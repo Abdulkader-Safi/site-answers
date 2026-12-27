@@ -2,6 +2,7 @@ import { ReplaceKey as ReplaceKey_3d79f2c9f1d77fc45e86baa5001c961a } from '../..
 import { DeleteProject as DeleteProject_d7a0b825ea6e684d2d494712ff851365 } from '../../../admin/DeleteProject'
 import { ProjectSetup as ProjectSetup_4364a5ea4284d55062c101a2b42e2fd9 } from '../../../admin/ProjectSetup'
 import { WeeklyNumbers as WeeklyNumbers_292550e6270765029207a97367e36d8e } from '../../../admin/WeeklyNumbers'
+import { ColourPicker as ColourPicker_3740bef36a0b80b2d66d06055cc0ba4e } from '../../../admin/ColourPicker'
 import { LookPreview as LookPreview_f094742509d85c62bf07a5dd06fa9cc3 } from '../../../admin/LookPreview'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
@@ -24,6 +25,7 @@ export const importMap = {
   "/admin/DeleteProject#DeleteProject": DeleteProject_d7a0b825ea6e684d2d494712ff851365,
   "/admin/ProjectSetup#ProjectSetup": ProjectSetup_4364a5ea4284d55062c101a2b42e2fd9,
   "/admin/WeeklyNumbers#WeeklyNumbers": WeeklyNumbers_292550e6270765029207a97367e36d8e,
+  "/admin/ColourPicker#ColourPicker": ColourPicker_3740bef36a0b80b2d66d06055cc0ba4e,
   "/admin/LookPreview#LookPreview": LookPreview_f094742509d85c62bf07a5dd06fa9cc3,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,
