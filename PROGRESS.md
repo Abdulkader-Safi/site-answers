@@ -85,8 +85,10 @@ The development set gave 96% because Claude wrote both its questions and the key
 ## Deviations from the spec
 
 - A small `entries` collection (title, answer, questions) came in M1, not M2. Separation cannot be tested without something that belongs to a project.
+- The archive for entries is Payload's own trash, worded as an archive. So the date is in `deletedAt`, not `archivedAt`. Stages 5 and 6 are updated.
+- An entry's action waits for the actions (M5).
 - `users.projects` is a list of rows with one project each, not a plain relationship, because the multi-tenant plugin reads that shape.
-- `projects` has no `suggestedEntries` or `contactAction` yet. They come with the entries (M2) and actions (M5).
+- `projects` has no `contactAction` yet. It comes with the actions (M5).
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.

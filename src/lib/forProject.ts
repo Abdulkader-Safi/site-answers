@@ -5,7 +5,8 @@ export const PROJECT_COLLECTIONS = ['entries'] as const satisfies CollectionSlug
 export type ProjectCollection = (typeof PROJECT_COLLECTIONS)[number]
 
 type Doc<C extends ProjectCollection> = DataFromCollectionSlug<C>
-type Data<C extends ProjectCollection> = Omit<Doc<C>, 'id' | 'project' | 'createdAt' | 'updatedAt'>
+/** What a new document needs. The other fields have defaults. */
+type Data<C extends ProjectCollection> = Pick<Doc<C>, 'title' | 'answer'> & Partial<Omit<Doc<C>, 'id' | 'project'>>
 
 /**
  * The only way public, import and MCP code may reach data. Everything it returns or changes
@@ -25,9 +26,9 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
   return {
     find: async <C extends ProjectCollection>(
       collection: C,
-      { where, limit = 0, sort }: { where?: Where; limit?: number; sort?: Sort } = {},
+      { where, limit = 0, sort, draft }: { where?: Where; limit?: number; sort?: Sort; draft?: boolean } = {},
     ) => {
-      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, pagination: false, ...fixed })
+      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, draft, pagination: false, ...fixed })
       return docs as Doc<C>[]
     },
 

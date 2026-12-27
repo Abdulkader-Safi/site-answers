@@ -43,7 +43,7 @@ export const Projects: CollectionConfig = {
       // Before, not after: deleting the project clears the link, and then nothing says what was in it.
       async ({ id, req }) => {
         for (const collection of PROJECT_COLLECTIONS) {
-          await req.payload.delete({ collection, where: { project: { equals: id } }, req })
+          await req.payload.delete({ collection, where: { project: { equals: id } }, trash: true, req })
         }
         const { docs: users } = await req.payload.find({
           collection: 'users',
@@ -180,6 +180,15 @@ export const Projects: CollectionConfig = {
             { name: 'subtitle', type: 'text' },
             { name: 'avatarUrl', type: 'text', validate: isWebAddress },
             { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
+            {
+              name: 'suggestedEntries',
+              type: 'relationship',
+              relationTo: 'entries',
+              hasMany: true,
+              maxRows: 4,
+              label: 'Questions on the opening screen',
+              filterOptions: ({ id }) => (id ? { project: { equals: id } } : false),
+            },
             {
               name: 'smallTalk',
               type: 'group',

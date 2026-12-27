@@ -144,7 +144,7 @@ email, password (Payload auth), name, role (admin, editor), projects (relationsh
 | origin                           | select                | manual, claude, import                                   |
 | sourceUrl, sourceKey, sourceHash | text                  | unique on project and sourceKey                          |
 | edited                           | checkbox              | true once a person or Claude changes an imported entry   |
-| archivedAt                       | date                  | hidden from answers                                      |
+| deletedAt                        | date                  | archived: hidden from answers and lists. Payload's trash |
 
 #### sources
 

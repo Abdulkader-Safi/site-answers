@@ -13,6 +13,7 @@ import { PROJECT_COLLECTIONS } from './lib/forProject'
 import { sentenceLabels } from './lib/labels'
 import { notFound } from './lib/notFound'
 import { migrations } from './migrations'
+import { archiveWords } from './lib/words'
 import type { Config } from './payload-types'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -54,6 +55,7 @@ export default buildConfig({
       },
     }),
   ],
+  i18n: { translations: { en: archiveWords } },
   // Nothing uses it, and REST under /api is enough for the dashboard.
   graphQL: { disable: true },
   telemetry: false,

@@ -8,15 +8,11 @@ import { Forbidden, type AfterErrorHook } from 'payload'
 export const notFound: AfterErrorHook = async ({ collection, error, req }) => {
   const id = req.routeParams?.id
   if (!(error instanceof Forbidden) || !collection || !req.user || id === undefined) return
-  const visible = await req.payload
-    .findByID({
-      collection: collection.slug as 'entries',
-      id: id as number,
-      depth: 0,
-      disableErrors: true,
-      overrideAccess: false,
-      user: req.user,
-    })
-    .catch(() => null)
-  if (!visible) return { status: 404, response: { errors: [{ message: req.t('general:notFound') }] } }
+  const { payload, user } = req
+  const args = { collection: collection.slug as 'entries', depth: 0, disableErrors: true, overrideAccess: false, trash: true, user }
+  // Under /versions/ the ID is a version's, and may be the same number as a document they can see.
+  const read = req.pathname?.includes('/versions/')
+    ? payload.findVersionByID({ ...args, id: String(id) })
+    : payload.findByID({ ...args, id: id as number })
+  if (!(await read.catch(() => null))) return { status: 404, response: { errors: [{ message: req.t('general:notFound') }] } }
 }
