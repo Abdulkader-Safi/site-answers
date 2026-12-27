@@ -11,6 +11,9 @@ import { api, PASSWORD, payload, signIn } from './api'
 
 const A = 'https://a.example.com'
 const B = 'https://b.example.com'
+// Its styles cannot be read outside the app.
+vi.mock('@payloadcms/ui', () => ({ Pill: () => null }))
+
 let a: Project
 let b: Project
 let servicesA: number
