@@ -82,8 +82,12 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   await page.getByRole('button', { name: 'Look' }).click()
   const launcher = page.getByTestId('preview').locator('button.launcher')
   const pick = async (field: string, name: string) => {
-    await page.locator(`#field-theme__${field}`).click()
-    await page.getByRole('option', { name, exact: true }).click()
+    const option = page.getByRole('option', { name, exact: true })
+    // The form draws itself again a moment after a change, which closes an open list.
+    await expect(async () => {
+      if (!(await option.isVisible())) await page.locator(`#field-theme__${field}`).click()
+      await option.click({ timeout: 1000 })
+    }).toPass()
   }
 
   await expect(page.locator('#field-theme__buttonText')).toHaveCount(0)
@@ -132,7 +136,7 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   await visitor.reload()
   await expect(button).toHaveText('Need a hand?')
   expect((await call('GET', `/projects/${id}`)).theme.buttonImage.length).toBeLessThan(40_000)
-  await call('PATCH', `/projects/${id}`, { theme: { buttonShows: 'icon', icon: 'chat', buttonImage: '' } })
+  await call('PATCH', `/projects/${id}`, { theme: { buttonShows: 'icon', icon: 'chat', buttonImage: '', buttonImageFit: 'inside' } })
   await visitor.context().close()
 })
 
