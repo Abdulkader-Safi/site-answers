@@ -48,6 +48,7 @@ for (const [name, site] of [['light', SITE_A], ['dark', SITE_B]]) {
 }
 
 test('works with the keyboard alone', async ({ page, browserName }) => {
+  const phone = page.viewportSize()!.width <= 480
   // Safari skips links and buttons unless Option is held, or a setting is on.
   const next = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
   const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab'
@@ -59,10 +60,13 @@ test('works with the keyboard alone', async ({ page, browserName }) => {
   await page.keyboard.press(next)
   await expect(panel(page).getByRole('button', { name: 'Send' })).toBeFocused()
   await page.keyboard.press(next)
-  await expect(close).toBeFocused()
+  // A phone has no corner to resize with.
+  const first = phone ? close : panel(page).getByRole('button', { name: /^Resize chat/ })
+  await expect(first).toBeFocused()
   await page.keyboard.press(back)
   await expect(panel(page).getByRole('button', { name: 'Send' })).toBeFocused()
   await page.keyboard.press(next)
+  if (!phone) await page.keyboard.press(next)
   await page.keyboard.press(next)
   await expect(panel(page).getByRole('log')).toBeFocused()
   await page.keyboard.press(next)

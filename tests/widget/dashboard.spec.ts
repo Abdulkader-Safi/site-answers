@@ -338,7 +338,7 @@ test('closes missed questions with an entry, a new entry, or by dismissing them'
   const drawer = page.getByRole('dialog')
   // The button is there a moment before it works.
   await expect(async () => {
-    await picker.getByRole('button', { name: /add new/i }).click({ timeout: 1000 })
+    if (!(await drawer.isVisible())) await picker.getByRole('button', { name: /add new/i }).click({ timeout: 1000 })
     await expect(drawer.locator('#field-title')).toBeVisible({ timeout: 2000 })
   }).toPass()
   await drawer.locator('#field-title').fill('Submarines')

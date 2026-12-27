@@ -37,6 +37,10 @@ Requirements say what the product must do, not how. Tech choices are in Stage 4.
   _Acceptance:_ an entry containing `<img onerror=...>` and a `javascript:` link displays as harmless text.
 - **FR-WIDG-06 [Should]** The website can open the chat from its own buttons, optionally with a question or an action.
   _Acceptance:_ a "Book a call" button on the page opens the chat on the booking action.
+- **FR-WIDG-07 [Should]** The visitor can start a new chat. The old one stays in the dashboard.
+  _Acceptance:_ ask a question and press "New chat". The window shows only the greeting, the next question starts another conversation, and both are in the dashboard.
+- **FR-WIDG-08 [Should]** The visitor can make the chat window larger or smaller, between a smallest and a largest size. On a phone it fills the screen.
+  _Acceptance:_ drag the corner, use the arrow keys, or press the corner once. The window stops at both limits, never leaves the screen, and has the same size on the next page.
 
 ### Answering
 
