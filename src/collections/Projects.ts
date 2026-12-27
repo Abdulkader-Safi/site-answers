@@ -1,0 +1,196 @@
+import { randomBytes } from 'node:crypto'
+import { APIError, type CollectionConfig, type Field } from 'payload'
+
+import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
+import { isColour, isOrigin, isSlug, isTimezone, isWebAddress } from '../lib/validate'
+
+/** 18 random bytes are exactly 24 characters of base64url. */
+const newKey = () => `pk_${randomBytes(18).toString('base64url')}`
+
+const colour = (name: string, defaultValue: string): Field => ({
+  name,
+  type: 'text',
+  required: true,
+  defaultValue,
+  validate: isColour,
+  admin: { width: '33%' },
+})
+
+const reply = (name: string, defaultValue: string, description?: string): Field => ({
+  name,
+  type: 'textarea',
+  required: true,
+  defaultValue,
+  admin: { description },
+})
+
+export const Projects: CollectionConfig = {
+  slug: 'projects',
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'status', 'slug'] },
+  access: {
+    create: adminOnly,
+    delete: adminOnly,
+    read: ({ req }) => isAdmin(req.user) || (req.user ? { id: { in: projectIds(req.user) } } : false),
+    update: ({ req }) => isAdmin(req.user) || (req.user ? { id: { in: projectIds(req.user) } } : false),
+  },
+  hooks: {
+    beforeChange: [({ data, operation }) => (operation === 'create' ? { ...data, publicKey: newKey() } : data)],
+  },
+  endpoints: [
+    {
+      path: '/:id/replace-key',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const id = Number(req.routeParams?.id)
+        // Throws "not found" unless this user may see the project.
+        await req.payload.findByID({ collection: 'projects', id, overrideAccess: false, user: req.user, req })
+        const { publicKey } = await req.payload.update({
+          collection: 'projects',
+          id,
+          data: { publicKey: newKey() },
+          req,
+        })
+        return Response.json({ publicKey })
+      },
+    },
+  ],
+  fields: [
+    { name: 'name', type: 'text', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      validate: isSlug,
+      admin: { position: 'sidebar', description: 'A short name, such as my-site.' },
+    },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'active',
+      options: [
+        { label: 'Active', value: 'active' },
+        { label: 'Paused', value: 'paused' },
+      ],
+      admin: { position: 'sidebar', description: 'A paused project gives no answers, and its widget is hidden.' },
+    },
+    {
+      name: 'publicKey',
+      type: 'text',
+      unique: true,
+      index: true,
+      access: { create: nobody, update: nobody },
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data.id) },
+    },
+    {
+      name: 'replaceKey',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data.id),
+        components: { Field: '/admin/ReplaceKey#ReplaceKey' },
+      },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Website',
+          fields: [
+            {
+              name: 'allowedOrigins',
+              type: 'array',
+              labels: { singular: 'Website', plural: 'Allowed websites' },
+              fields: [{ name: 'origin', type: 'text', required: true, validate: isOrigin }],
+            },
+            { name: 'timezone', type: 'text', required: true, defaultValue: 'UTC', validate: isTimezone },
+            { name: 'notifyEmails', type: 'array', fields: [{ name: 'email', type: 'email', required: true }] },
+            { name: 'privacyText', type: 'textarea', admin: { description: 'Shown before a visitor sends their details.' } },
+            { name: 'privacyUrl', type: 'text', validate: isWebAddress },
+          ],
+        },
+        {
+          label: 'Bot',
+          fields: [
+            { name: 'botName', type: 'text', required: true, defaultValue: 'Assistant' },
+            { name: 'title', type: 'text' },
+            { name: 'subtitle', type: 'text' },
+            { name: 'avatarUrl', type: 'text', validate: isWebAddress },
+            { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
+            {
+              name: 'smallTalk',
+              type: 'group',
+              fields: [
+                reply('greeting', 'Hello. What would you like to know?'),
+                reply('thanks', "You're welcome."),
+                reply('goodbye', 'Bye, and thanks for stopping by.'),
+                reply('about', 'I am a bot. I answer from what is written on this website.', 'When a visitor asks who or what the bot is.'),
+                reply('unknown', "I don't have an answer to that.", 'When nothing fits the question.'),
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Look',
+          fields: [
+            {
+              name: 'theme',
+              type: 'group',
+              fields: [
+                { type: 'row', fields: [colour('accent', '#1f4fd8'), colour('accentText', '#ffffff')] },
+                { type: 'row', fields: [colour('background', '#ffffff'), colour('text', '#1c1c1c')] },
+                { type: 'row', fields: [colour('botBubble', '#f0f1f4'), colour('visitorBubble', '#dbe5ff')] },
+                {
+                  name: 'radius',
+                  type: 'number',
+                  required: true,
+                  defaultValue: 12,
+                  min: 0,
+                  max: 32,
+                  admin: { description: 'Corner size in pixels, 0 to 32.' },
+                },
+                {
+                  name: 'font',
+                  type: 'select',
+                  required: true,
+                  defaultValue: 'website',
+                  options: [
+                    { label: "The website's own", value: 'website' },
+                    { label: 'System', value: 'system' },
+                  ],
+                },
+                { name: 'size', type: 'select', required: true, defaultValue: 'medium', options: ['small', 'medium', 'large'] },
+                { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: ['chat', 'question', 'avatar'] },
+                { name: 'position', type: 'select', required: true, defaultValue: 'right', options: ['left', 'right'] },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Words',
+          fields: [
+            {
+              name: 'synonyms',
+              type: 'array',
+              admin: { description: 'Words that mean the same here, such as call: zoom, chat, meeting.' },
+              fields: [
+                { name: 'word', type: 'text', required: true },
+                { name: 'alternatives', type: 'text', hasMany: true, required: true },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'contentVersion',
+      type: 'number',
+      required: true,
+      defaultValue: 1,
+      access: { create: nobody, update: nobody },
+      admin: { hidden: true },
+    },
+  ],
+}

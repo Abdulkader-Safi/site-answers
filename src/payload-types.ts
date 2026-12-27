@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    projects: Project;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -75,6 +76,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -117,10 +119,103 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  name: string;
+  /**
+   * A short name, such as my-site.
+   */
+  slug: string;
+  /**
+   * A paused project gives no answers, and its widget is hidden.
+   */
+  status: 'active' | 'paused';
+  publicKey?: string | null;
+  allowedOrigins?:
+    | {
+        origin: string;
+        id?: string | null;
+      }[]
+    | null;
+  timezone: string;
+  notifyEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown before a visitor sends their details.
+   */
+  privacyText?: string | null;
+  privacyUrl?: string | null;
+  botName: string;
+  title?: string | null;
+  subtitle?: string | null;
+  avatarUrl?: string | null;
+  greeting: string;
+  smallTalk: {
+    greeting: string;
+    thanks: string;
+    goodbye: string;
+    /**
+     * When a visitor asks who or what the bot is.
+     */
+    about: string;
+    /**
+     * When nothing fits the question.
+     */
+    unknown: string;
+  };
+  theme: {
+    accent: string;
+    accentText: string;
+    background: string;
+    text: string;
+    botBubble: string;
+    visitorBubble: string;
+    /**
+     * Corner size in pixels, 0 to 32.
+     */
+    radius: number;
+    font: 'website' | 'system';
+    size: 'small' | 'medium' | 'large';
+    icon: 'chat' | 'question' | 'avatar';
+    position: 'left' | 'right';
+  };
+  /**
+   * Words that mean the same here, such as call: zoom, chat, meeting.
+   */
+  synonyms?:
+    | {
+        word: string;
+        alternatives: string[];
+        id?: string | null;
+      }[]
+    | null;
+  contentVersion: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  name: string;
+  /**
+   * Admins see every project. Editors see only the projects listed here.
+   */
+  role: 'admin' | 'editor';
+  projects?:
+    | {
+        project: number | Project;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -164,10 +259,15 @@ export interface PayloadKv {
  */
 export interface PayloadLockedDocument {
   id: number;
-  document?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
+  document?:
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
@@ -212,9 +312,81 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  status?: T;
+  publicKey?: T;
+  allowedOrigins?:
+    | T
+    | {
+        origin?: T;
+        id?: T;
+      };
+  timezone?: T;
+  notifyEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  privacyText?: T;
+  privacyUrl?: T;
+  botName?: T;
+  title?: T;
+  subtitle?: T;
+  avatarUrl?: T;
+  greeting?: T;
+  smallTalk?:
+    | T
+    | {
+        greeting?: T;
+        thanks?: T;
+        goodbye?: T;
+        about?: T;
+        unknown?: T;
+      };
+  theme?:
+    | T
+    | {
+        accent?: T;
+        accentText?: T;
+        background?: T;
+        text?: T;
+        botBubble?: T;
+        visitorBubble?: T;
+        radius?: T;
+        font?: T;
+        size?: T;
+        icon?: T;
+        position?: T;
+      };
+  synonyms?:
+    | T
+    | {
+        word?: T;
+        alternatives?: T;
+        id?: T;
+      };
+  contentVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  projects?:
+    | T
+    | {
+        project?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;
