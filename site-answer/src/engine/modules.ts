@@ -6,7 +6,7 @@ import { stem, words } from './understand'
 /** What a module proposes. The arbiter chooses one. */
 export type Proposal = Omit<Reply, 'state'> & { state: State }
 
-export type Turn = { text: string; line: Line; state: State; index: ProjectIndex; command?: Command }
+export type Turn = { text: string; line: Line; ranked: Scored[]; state: State; index: ProjectIndex; command?: Command }
 
 const say = (key: keyof Messages, turn: Turn) => ({
   text: turn.index.settings.messages[key],
@@ -143,7 +143,7 @@ export function actionInProgress(turn: Turn): Proposal | undefined {
 }
 
 function aside(turn: Turn, action: Action, progress: ActionState): Proposal | undefined {
-  const best = rankEntries(turn.line, turn.index)[0]
+  const best = turn.ranked[0]
   if (!confident(best)) return undefined
   const { action: again } = actionReply(action, progress, turn)
   return { ...answerWith(best.item.entry, best.score, turn), suggestions: undefined, offerAction: undefined, action: again }
@@ -151,7 +151,7 @@ function aside(turn: Turn, action: Action, progress: ActionState): Proposal | un
 
 export function startAction(turn: Turn): Proposal | undefined {
   // "Can I talk to a person, not a bot" may be an entry's own question.
-  if ((rankEntries(turn.line, turn.index)[0]?.match ?? 0) >= EXACT) return undefined
+  if ((turn.ranked[0]?.match ?? 0) >= EXACT) return undefined
   const best = [...turn.index.actions.values()]
     .map((item) => ({ item, score: scoreAction(item, turn.line, turn.index) }))
     .filter(({ score }) => score > 0)
@@ -197,8 +197,8 @@ const KEYED_ANSWER = 0.55
 
 const confident = (r: Scored | undefined): r is Scored => !!r && r.score >= ASK && r.match >= (r.keyed ? KEYED_ANSWER : ANSWER)
 
-export function entries(turn: Turn, ranked: Scored[] = rankEntries(turn.line, turn.index)): Proposal | undefined {
-  const near = ranked.filter((r) => r.score >= ASK).slice(0, 3)
+export function entries(turn: Turn): Proposal | undefined {
+  const near = turn.ranked.filter((r) => r.score >= ASK).slice(0, 3)
   const [first, second] = near
   if (!first) return undefined
   if (confident(first) && (!second || first.match - second.match >= CLEAR)) {

@@ -39,7 +39,9 @@ Checks on that result:
 - Weakest: projects, 67% of 9.
 - Claude wrote these questions and also the stored wordings. Real visitors may word things differently, so expect less. The margins on wrong answers and off-topic are thin.
 
-Time per reply with 3,000 entries is 5 to 13 ms for 95% of questions on the laptop, against a target of 50 ms.
+Time per reply with 3,000 entries is about 10 ms for 95% of questions on the laptop, against a target of 50 ms.
+
+After the test, ranking was changed to run once per message instead of twice. All counts stayed the same. While checking that, Claude saw one missed question of the set, because the report printed it. The report no longer prints misses for blind sets.
 
 ### Practice questions, after round one
 

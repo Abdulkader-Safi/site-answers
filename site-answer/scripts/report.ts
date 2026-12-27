@@ -74,8 +74,10 @@ export function timing(content: Content, questions: string[]) {
   const pool = content.entries.flatMap((e) => e.questions).join(' ').split(' ')
   const entries = [...content.entries]
   for (let i = 0; entries.length < 3000; i++) {
-    const q = Array.from({ length: 9 }, (_, k) => pool[(i * 7919 + k * 104729) % pool.length]).join(' ')
-    entries.push({ id: `extra-${i}`, title: q, answer: q, questions: [q], priority: 0 })
+    // Six example questions each, as imported entries have.
+    const questions = Array.from({ length: 6 }, (_, n) =>
+      Array.from({ length: 9 }, (_, k) => pool[((i * 6 + n) * 7919 + k * 104729) % pool.length]).join(' '))
+    entries.push({ id: `extra-${i}`, title: questions[0], answer: '', questions, priority: 0 })
   }
   const index = buildIndex({ ...content, entries })
   questions.forEach((q) => pick(q, index))
@@ -105,5 +107,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`  off-topic (${set.offTopic.length}): refused ${r.offRefused}, ${pct(r.offTopicRefused)} (target 90%)`)
   if (set.misspelt) console.log(`  misspelt (${set.misspelt.length}): same entry ${r.misspeltSame} (target 17)`)
   console.log(`  time with 3,000 entries: p95 ${time.p95.toFixed(1)} ms, slowest ${time.max.toFixed(1)} ms (target 50 ms)`)
-  if (process.argv.includes('--misses') || name !== 'held-out') r.misses.forEach((m) => console.log('   ', m))
+  if (process.argv.includes('--misses') || ['development', 'suggested'].includes(name)) r.misses.forEach((m) => console.log('   ', m))
 }

@@ -23,3 +23,5 @@ A new agent writes questions from the site alone, and another matches them to en
 ## Done
 
 Passes: 86% of 93 found (target 75%), 4 of 53 confident answers wrong (target 10% at most), 27 of 30 off-topic refused (target 90%). The old engine finds 40% on the same questions. M0 stays open until Safi accepts this set or writes their own.
+
+Follow-up: entries were ranked twice per message, which made one test time out. Now once, with the same answers. The speed check uses filler entries with six example questions, as real ones have.

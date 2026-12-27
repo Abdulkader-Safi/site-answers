@@ -3,6 +3,7 @@ import {
   type Turn,
 } from './modules'
 import { readLine, type ProjectIndex } from './project-index'
+import { rankEntries } from './score'
 import type { Command, Reply, State } from './types'
 
 export type AnswerInput = {
@@ -19,7 +20,8 @@ export function answer(input: AnswerInput): Reply {
   const { index, choiceId, command } = input
   const text = input.text.slice(0, 500)
   const state = input.state.action ? { ...input.state } : observe(text, input.state, index)
-  const turn: Turn = { text, line: readLine(text, index), state, index, command }
+  const line = readLine(text, index)
+  const turn: Turn = { text, line, ranked: rankEntries(line, index), state, index, command }
 
   if (choiceId) {
     const action = index.actions.get(choiceId)?.action
