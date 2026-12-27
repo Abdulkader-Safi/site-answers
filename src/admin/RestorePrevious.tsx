@@ -1,11 +1,24 @@
 'use client'
-import { Button, toast } from '@payloadcms/ui'
-import { useState } from 'react'
+import { Button, toast, useDocumentInfo } from '@payloadcms/ui'
+import { useEffect, useState } from 'react'
 
 /** Two clicks: open it to read the earlier answer, then restore. */
-export function RestorePrevious({ id, answer }: { id: number; answer: string }) {
+export function RestorePrevious() {
+  const { id, lastUpdateTime } = useDocumentInfo()
+  const [answer, setAnswer] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+
+  // Looks again after each save, because the save made a new earlier version.
+  useEffect(() => {
+    if (!id) return
+    const stop = new AbortController()
+    fetch(`/api/entries/${id}/previous`, { signal: stop.signal })
+      .then((response) => (response.ok ? response.json() : { answer: null }))
+      .then((previous) => setAnswer(previous.answer))
+      .catch(() => {})
+    return () => stop.abort()
+  }, [id, lastUpdateTime])
 
   const restore = async () => {
     setBusy(true)
@@ -16,6 +29,7 @@ export function RestorePrevious({ id, answer }: { id: number; answer: string }) 
     setBusy(false)
   }
 
+  if (answer === null) return null
   if (!open) {
     return (
       <div>

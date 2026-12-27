@@ -6,7 +6,7 @@
 | --- | --- |
 | M0: de-risk the answers | Done, 2026-12-27 |
 | M1: app, projects and separation | Done, 2026-12-27 |
-| M2: entries and the test page | In progress |
+| M2: entries and the test page | Done, 2026-12-27 |
 | M3 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
@@ -24,6 +24,16 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M2 checks
+
+- 56 tests go through the real API on Postgres 17. The three question sets give the same counts through the database as from the files.
+- A change shows in the next answer, with no restart. This also holds when several entries are published at once.
+- Tried in a browser: the entry page, the test page, the clash warning after a save, and restoring the previous answer in two clicks.
+- The production build passes, and the migrations and the seed run on an empty database.
+- The clash warning would flag 21 of the 516 example questions checked on the 43 main entries. It counts drafts too, and never blocks a save.
+- Three requirements are built but not ticked, because their checks need later parts: FR-CONT-01 (an entry's action, M5), FR-CONT-02 and FR-CONT-04 (the widget, M3). FR-ANS-05 needs the message log (M3).
+- To watch in M3: in a project with only a few entries the bot is too sure of itself. With one entry about delivery, "when are you open and do you deliver" was answered at 100%. The engine was fitted on Safi's site, which has far more entries.
 
 ## M1 checks
 

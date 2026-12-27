@@ -464,7 +464,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-ACT-08** Before details are sent, the visitor sees what they are used for, with a link to the site's privacy page. Check: the text and link come from the project's settings and appear on every summary.
 - [ ] **FR-CONT-01** An entry has a title, topic, answer, example questions, keyword groups, words that rule it out, a link, suggested next questions and an optional action to start. Check: all of these can be edited in the dashboard with no code change or restart.
 - [ ] **FR-CONT-02** Entries are draft or published. Only published ones are used to answer. Check: a draft never appears in a widget reply. Publishing it makes it answerable within 10 seconds.
-- [ ] **FR-CONT-03** Entries keep earlier versions that can be restored. Check: after an edit, the previous answer can be restored in two clicks.
+- [x] **FR-CONT-03** Entries keep earlier versions that can be restored. Check: after an edit, the previous answer can be restored in two clicks.
 - [ ] **FR-CONT-04** The dashboard has a test page: type a question for a project and see the answer, the score, the matched words and the runners-up. Check: the test page and the widget give the same result for the same question. It can include drafts.
 - [ ] **FR-IMP-01** A project can import from its website's sitemap. Every FAQ published in a page's structured data becomes an entry, and every page becomes a basic entry from its title, description and link. Check: an import of abdulkadersafi.com creates at least 1,000 FAQ entries and one entry per blog, project and service page.
 - [ ] **FR-IMP-02** Importing again updates changed entries, adds new ones, and archives entries whose page is gone. It never overwrites an entry a person or Claude has edited. Check: edit an imported answer, import again, and the edit is still there.
@@ -505,7 +505,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-ACT-09** A question asked in the middle of an action is answered, and then the action continues. Check: "how much does it cost?" at the phone step gets the price answer, then the phone question again.
 - [ ] **FR-ACT-10** The calendar link can carry the visitor's name and email, so they don't type them twice. Check: with the link template set, the calendar page opens with both filled in, where that service supports it.
 - [ ] **FR-ACT-11** The test page shows which action a message would start, and why, without sending anything. Check: testing "book a call" shows the action, the matched words and the results that would run.
-- [ ] **FR-CONT-05** On save, the editor warns when an example question already matches another entry. Check: adding "how much is a website" to a second entry names the first one.
+- [x] **FR-CONT-05** On save, the editor warns when an example question already matches another entry. Check: adding "how much is a website" to a second entry names the first one.
 - [ ] **FR-IMP-04** Include and exclude path rules per project. Check: excluding `/terms` skips it.
 - [ ] **FR-MISS-03** Visitors can mark an answer as helpful or not. "Not helpful" answers show in the same list. Check: a thumbs down adds a row with the question and the entry that answered.
 - [ ] **FR-LOG-03** Each project shows weekly numbers: conversations, answered, "did you mean", missed, and requests sent. Check: the numbers match the conversation records for that week.

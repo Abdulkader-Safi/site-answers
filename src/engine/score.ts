@@ -1,4 +1,4 @@
-import { parts, type IndexedAction, type IndexedEntry, type Key, type Line, type ProjectIndex } from './project-index'
+import { parts, readLine, type IndexedAction, type IndexedEntry, type Key, type Line, type ProjectIndex } from './project-index'
 import { isStop } from './understand'
 
 /** PyBot's weights: two signals are needed, so one passing word never answers a line. */
@@ -102,12 +102,50 @@ const covered = (line: Line, all: Set<string>, index: ProjectIndex): number => {
   return whole ? total(line.content.filter((w) => all.has(w)), index) / whole : 1
 }
 
+type Weighed = { word: string; w: number }[]
+
+const weigh = (line: Line, index: ProjectIndex): Weighed =>
+  [...parts(line.stems)].map((word) => ({ word, w: weight(word, index) })).filter(({ w }) => w > 0)
+
+const lengthOf = (said: Weighed): number => Math.sqrt(said.reduce((sum, { w }) => sum + w * w, 0))
+
+/** The example question of an entry that is closest to a line, as a cosine. */
+function closestQuestion(said: Weighed, length: number, item: IndexedEntry): { value: number; at: number } {
+  let best = { value: 0, at: -1 }
+  item.questions.forEach((question, at) => {
+    let shared = 0
+    for (const { word, w } of said) if (question.has(word)) shared += w * w
+    const value = shared / (length * item.lengths[at] || 1)
+    if (value > best.value) best = { value, at }
+  })
+  return best
+}
+
+/** From this closeness, two example questions ask the same thing. On Safi's site it flags 1 question in 25. */
+const SAME_QUESTION = 0.8
+
+/** The example questions of an entry that another entry already has, or nearly. */
+export function findClashes(id: string, index: ProjectIndex): { question: string; id: string; title: string; match: string }[] {
+  const others = [...index.entries.values()].filter((item) => item.entry.id !== id)
+  return (index.entries.get(id)?.entry.questions ?? []).flatMap((question) => {
+    const said = weigh(readLine(question, index), index)
+    const length = lengthOf(said)
+    let best = { value: 0, at: -1, entry: undefined as IndexedEntry['entry'] | undefined }
+    for (const item of others) {
+      const found = closestQuestion(said, length, item)
+      if (found.value > best.value) best = { ...found, entry: item.entry }
+    }
+    if (!best.entry || best.value < SAME_QUESTION) return []
+    return [{ question, id: best.entry.id, title: best.entry.title, match: best.entry.questions[best.at] }]
+  })
+}
+
 /** Entries that fit the line, best first. */
 export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
-  const said = [...parts(line.stems)].map((word) => ({ word, w: weight(word, index) })).filter(({ w }) => w > 0)
+  const said = weigh(line, index)
   const whole = said.reduce((sum, { w }) => sum + w, 0)
   if (!whole) return []
-  const length = Math.sqrt(said.reduce((sum, { w }) => sum + w * w, 0))
+  const length = lengthOf(said)
   const strange = total(line.content.filter((w) => !index.mentions.has(w)), index)
   const known = strange ? 1 - strange / total(line.content, index) : 1
 
@@ -126,13 +164,7 @@ export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
       const n = item.counts.get(word) ?? 0
       entry += w * Math.max(n && n / (n + few), item.title.has(word) ? TITLE : 0)
     }
-    // The closest example question, as a cosine.
-    let closest = 0
-    item.questions.forEach((question, q) => {
-      let shared = 0
-      for (const { word, w } of said) if (question.has(word)) shared += w * w
-      closest = Math.max(closest, shared / (length * item.lengths[q] || 1))
-    })
+    const closest = closestQuestion(said, length, item).value
     const { hit, points, matched: keys } = matchGroups(item.groups, line)
     const share = points >= MIN_KEYED ? hit / item.groups.length : 0
     const keyed = share === 1

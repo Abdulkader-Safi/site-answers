@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
+import { clashes } from '../lib/ask'
 import { idOf, newContentVersion } from '../lib/contentVersion'
 import { previousVersion } from '../lib/previousVersion'
 import { isWebAddress } from '../lib/validate'
@@ -44,6 +45,29 @@ export const Entries: CollectionConfig = {
   },
   endpoints: [
     {
+      path: '/:id/clashes',
+      method: 'get',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const id = Number(req.routeParams?.id)
+        const { payload, user } = req
+        // Throws "not found" unless this user may see the entry.
+        const entry = await payload.findByID({
+          collection: 'entries', id, draft: true, trash: true, depth: 0, overrideAccess: false, user, req,
+        })
+        return Response.json(await clashes(payload, idOf(entry.project as number), id))
+      },
+    },
+    {
+      path: '/:id/previous',
+      method: 'get',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const previous = await previousVersion(req, Number(req.routeParams?.id))
+        return Response.json({ answer: previous?.version.answer ?? null })
+      },
+    },
+    {
       path: '/:id/restore-previous',
       method: 'post',
       handler: async (req) => {
@@ -74,6 +98,7 @@ export const Entries: CollectionConfig = {
       label: 'Example questions',
       admin: { description: 'Ways a visitor might ask this. Press Enter after each one. More is better.' },
     },
+    { name: 'clashes', type: 'ui', admin: { components: { Field: '/admin/Clashes#Clashes' } } },
     {
       type: 'collapsible',
       label: 'Matching',
@@ -132,7 +157,7 @@ export const Entries: CollectionConfig = {
       admin: {
         position: 'sidebar',
         condition: (data) => Boolean(data.id),
-        components: { Field: '/admin/PreviousVersion#PreviousVersion' },
+        components: { Field: '/admin/RestorePrevious#RestorePrevious' },
       },
     },
     {

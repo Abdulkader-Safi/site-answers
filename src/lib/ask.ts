@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { answer, buildIndex, rankEntries, readLine, type AnswerInput } from '../engine'
+import { answer, buildIndex, findClashes, rankEntries, readLine, type AnswerInput } from '../engine'
 import { loadProject, projectIndex } from './projectIndex'
 
 /** One turn for a project. The widget and the test page both come through here, so they cannot differ. */
@@ -26,3 +26,9 @@ export async function explain(payload: Payload, projectId: number, text: string,
 }
 
 export type Explained = Awaited<ReturnType<typeof explain>>
+
+/** Example questions of an entry that another entry of the project already has. Drafts count too. */
+export const clashes = async (payload: Payload, projectId: number, entryId: number) =>
+  findClashes(String(entryId), buildIndex(await loadProject(payload, projectId, { drafts: true })))
+
+export type Clash = Awaited<ReturnType<typeof clashes>>[number]

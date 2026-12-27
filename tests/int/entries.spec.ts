@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
 import { DeleteProject } from '@/admin/DeleteProject'
-import { PreviousVersion } from '@/admin/PreviousVersion'
 import { ProjectSetup } from '@/admin/ProjectSetup'
 import { ask } from '@/lib/ask'
 import { newContentVersion } from '@/lib/contentVersion'
@@ -9,7 +8,6 @@ import { forProject } from '@/lib/forProject'
 import { api, PASSWORD, payload, signIn } from './api'
 
 // The buttons load Payload's stylesheets, which Node cannot read. Only what is around them is tested.
-vi.mock('@/admin/RestorePrevious', () => ({ RestorePrevious: () => null }))
 vi.mock('@/admin/ScriptTag', () => ({ ScriptTag: () => null }))
 vi.mock('@/admin/AddEntry', () => ({ AddEntry: () => null }))
 vi.mock('@/admin/ConfirmDelete', () => ({ ConfirmDelete: () => null }))
@@ -77,6 +75,8 @@ it('restores the previous answer', async () => {
   expect((await api('POST', `/entries/${id}/restore-previous`, { token: editor })).status).toBe(400)
   await change(id, { answer: 'two', _status: 'published' })
   await change(id, { answer: 'two', _status: 'published' })
+  expect((await api('GET', `/entries/${id}/previous`, { token: editor })).body).toEqual({ answer: 'one' })
+  expect((await api('GET', `/entries/${id}/previous`)).status).toBe(401)
   expect((await api('POST', `/entries/${id}/restore-previous`, { token: editor }))).toMatchObject({ status: 200 })
   expect((await live(id)).answer).toBe('one')
 })
@@ -117,6 +117,7 @@ it('says "not found" for the versions and archive of another project', async () 
     ['GET', `/entries/versions/${version}`],
     ['POST', `/entries/versions/${version}`],
     ['POST', `/entries/${ofB}/restore-previous`],
+    ['GET', `/entries/${ofB}/previous`],
     ['PATCH', `/entries/${ofB}?trash=true`],
     ['DELETE', `/entries/${ofB}?trash=true`],
     ['GET', `/entries/${ofB}?draft=true&trash=true`],
@@ -130,19 +131,14 @@ it('says "not found" for the versions and archive of another project', async () 
 
 it('shows nothing of another project in the panels of the dashboard, whatever ID is sent', async () => {
   const { docs } = await payload.find({ collection: 'users', where: { email: { equals: 'e@example.com' } }, depth: 0 })
-  const { id: mine } = await make({ _status: 'published' })
-  await change(mine, { answer: 'two', _status: 'published' })
   const panel = (component: unknown, id: number, user: unknown) =>
     (component as (props: object) => Promise<unknown>)({ id, payload, data: {}, req: { payload, user } })
   const user = { ...docs[0], collection: 'users' }
-  expect(await panel(PreviousVersion, mine, user)).not.toBeNull()
   expect(await panel(ProjectSetup, a, user)).not.toBeNull()
   for (const who of [user, null]) {
-    expect(await panel(PreviousVersion, ofB, who)).toBeNull()
     expect(await panel(ProjectSetup, b, who)).toBeNull()
     expect(await panel(DeleteProject, b, who)).toBeNull()
   }
-  expect(await panel(PreviousVersion, mine, null)).toBeNull()
 })
 
 it('deletes archived entries with their project', async () => {
@@ -182,4 +178,21 @@ it('refreshes the bot even when a request asks for other fields only', async () 
   await payload.delete({ collection: 'entries', id, select: { title: true } })
   expect(await reply(b)).not.toBe('two')
   await expect(newContentVersion(undefined as never, {} as never)).rejects.toThrow()
+})
+
+it('names the other entry that already has an example question, and still saves', async () => {
+  const first = await make({ title: 'Website prices', questions: ['how much is a website'], _status: 'published' })
+  const second = await make({ title: 'Second', questions: ['how much is a website?', 'do you paint fences'], _status: 'published' })
+  expect(second.id).toBeTruthy()
+  const get = (id: number, token?: string) => api('GET', `/entries/${id}/clashes`, { token })
+  expect((await get(second.id, editor)).body).toEqual([
+    { question: 'how much is a website?', id: String(first.id), title: 'Website prices', match: 'how much is a website' },
+  ])
+  // A question that the other project has is not a clash, and is not shown.
+  await payload.update({ collection: 'entries', id: ofB, data: { questions: ['do you paint fences'] } })
+  expect((await get(second.id, editor)).body).toHaveLength(1)
+  await change(first.id, { deletedAt: new Date().toISOString() })
+  expect((await get(second.id, editor)).body).toEqual([])
+  expect((await get(ofB, editor)).status).toBe(404)
+  expect((await get(second.id)).status).toBe(401)
 })
