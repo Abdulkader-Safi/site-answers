@@ -28,12 +28,17 @@ const isRandom = (value: unknown): value is string => typeof value === 'string' 
 
 /** Reads and checks what the browser sent. */
 export async function readTurn(request: Request): Promise<VisitorTurn> {
-  if (Number(request.headers.get('content-length')) > MAX_BODY) throw new PublicError(413, 'too_long', 'That is too long.')
-  const raw = await request.text()
-  if (raw.length > MAX_BODY) throw new PublicError(413, 'too_long', 'That is too long.')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  // Stops at the limit, whatever length the request claims to have.
+  for await (const chunk of (request.body ?? []) as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.length
+    if (size > MAX_BODY) throw new PublicError(413, 'too_long', 'That is too long.')
+    chunks.push(chunk)
+  }
   let body: Record<string, unknown>
   try {
-    body = Object(JSON.parse(raw))
+    body = Object(JSON.parse(Buffer.concat(chunks).toString()))
   } catch {
     throw wrong('The request is not valid JSON.')
   }

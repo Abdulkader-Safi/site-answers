@@ -52,7 +52,7 @@ export const publicEndpoint =
       if (status === 500) console.error(JSON.stringify({ endpoint, error: error instanceof Error ? error.name : 'unknown' }))
     }
     console.log(JSON.stringify({ endpoint, project: handled?.project, outcome, status, ms: Math.round(performance.now() - started) }))
-    return Response.json(body, { status, headers: { ...corsHeaders(status === 403 ? null : origin), 'Cache-Control': 'no-store' } })
+    return Response.json(body, { status, headers: { ...corsHeaders(status === 403 ? null : origin), 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '60' } : {}) } })
   }
 
 const corsHeaders = (origin: string | null): Record<string, string> => ({

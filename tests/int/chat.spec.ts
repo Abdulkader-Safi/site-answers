@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { Transcript } from '@/admin/Transcript'
 import { OPTIONS, POST } from '@/app/v1/chat/route'
 import { GET } from '@/app/v1/config/route'
+import { PER_PROJECT, PER_VISITOR, visitorAddress } from '@/lib/limits'
 import { forProject } from '@/lib/forProject'
 import type { Project } from '@/payload-types'
 import { api, PASSWORD, payload, signIn } from './api'
@@ -13,17 +14,19 @@ const B = 'https://b.example.com'
 let a: Project
 let b: Project
 let servicesA: number
+// Each call comes from another address, so that the limits do not get in the way.
+let calls = 0
 const log = vi.spyOn(console, 'log').mockImplementation(() => {})
 
 const config = async (key: string, origin?: string) => {
   const response = await GET(new Request(`http://bot/v1/config?key=${key}`, { headers: origin ? { origin } : {} }))
   return { status: response.status, body: await response.json(), headers: response.headers }
 }
-const chat = async (project: Project, body: object, origin: string | null = project === a ? A : B) => {
+const chat = async (project: Project, body: object, origin: string | null = project === a ? A : B, forwarded = `10.0.${++calls >> 8}.${calls & 255}`) => {
   const response = await POST(
     new Request('http://bot/v1/chat', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': forwarded, ...(origin ? { origin } : {}) },
       body: JSON.stringify({ key: project.publicKey, conversationToken: randomUUID(), clientMessageId: randomUUID(), ...body }),
     }),
   )
@@ -91,7 +94,7 @@ it('refuses what the widget would never send', async () => {
     expect(reply.error.message).toBeTruthy()
   }
   expect((await chat(a, { text: 'hi', pageUrl: 'x'.repeat(9000) })).status).toBe(413)
-  const raw = await POST(new Request('http://bot/v1/chat', { method: 'POST', headers: { origin: A }, body: 'null' }))
+  const raw = await POST(new Request('http://bot/v1/chat', { method: 'POST', headers: { origin: A, 'x-forwarded-for': '10.1.1.1' }, body: 'null' }))
   expect(raw.status).toBe(400)
   expect((await chat(a, { text: 'hello \0 \ud83d' })).status).toBe(200)
 })
@@ -184,6 +187,38 @@ it('lets an editor read and archive their conversations, and nothing more', asyn
   }
   expect((await api('DELETE', `/conversations/${mine.id}`, { token: admin })).status).toBe(200)
   expect((await payload.count({ collection: 'messages', where: { conversation: { equals: mine.id } } })).totalDocs).toBe(0)
+})
+
+it('limits each visitor and each project, whatever address the visitor claims to have', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 120_000 })
+  const statuses = []
+  for (let i = 0; i <= PER_VISITOR; i++) statuses.push((await chat(a, { text: '' }, A, `1.2.3.${i}, 203.0.113.7`)).status)
+  expect(statuses).toEqual([...Array(PER_VISITOR).fill(400), 429])
+  const refused = await chat(a, { text: 'hi' }, A, '203.0.113.7')
+  expect(refused.headers.get('retry-after')).toBe('60')
+  expect(refused.headers.get('access-control-allow-origin')).toBe(A)
+  expect((await chat(a, { text: 'hi' }, A, '203.0.113.8')).status).toBe(200)
+  vi.setSystemTime(Date.now() + 60_000)
+  expect((await chat(a, { text: 'hi' }, A, '203.0.113.7')).status).toBe(200)
+
+  // The project total is one now. Tapping an unknown choice is the cheapest message.
+  const send = (project: Project) => chat(project, { choiceId: '0' })
+  for (let i = 1; i < PER_PROJECT; i += 23) {
+    const batch = await Promise.all(Array.from({ length: Math.min(23, PER_PROJECT - i) }, () => send(a)))
+    expect(batch.every(({ status }) => status === 200)).toBe(true)
+  }
+  expect((await send(a)).status).toBe(429)
+  expect((await send(b)).status).toBe(200)
+  vi.useRealTimers()
+}, 30_000)
+
+it('reads the address that Caddy saw', () => {
+  const of = (value?: string) => visitorAddress(new Headers(value ? { 'x-forwarded-for': value } : {}))
+  expect(of('9.9.9.9, 203.0.113.7')).toBe('203.0.113.7')
+  expect(of('::ffff:203.0.113.7')).toBe('203.0.113.7')
+  expect(of('2001:db8:1:2:aaaa::1')).toBe(of('2001:DB8:1:2:bbbb:1:2:3'))
+  expect(of('2001:db8::1')).toBe('2001:db8:0:0')
+  expect([of(), of('nonsense')]).toEqual(['unknown', 'unknown'])
 })
 
 it('deletes conversations with their project', async () => {
