@@ -15,6 +15,8 @@ const check = async (page: Page, when: string) => {
 
 for (const [name, site] of [['light', SITE_A], ['dark', SITE_B]]) {
   test(`has no WCAG 2.2 AA problem that a tool can find, in the ${name} look`, async ({ page }) => {
+    // Seven full checks, which take a while on a small machine.
+    test.setTimeout(60_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`${site}/plain.html`)
     await expect(launcher(page)).toBeVisible()
