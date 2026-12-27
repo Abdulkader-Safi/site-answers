@@ -1,10 +1,12 @@
+import type { Command } from '../../src/engine/types'
 import type { BotMessage } from '../../src/lib/chat'
 import type { WidgetConfig } from '../../src/lib/widgetConfig'
 import { link, markdown } from './markdown'
 import { styles } from './styles'
 
 export type Config = WidgetConfig
-export type Question = { text?: string; choiceId?: string; clientMessageId: string }
+type Said = { text?: string; choiceId?: string; command?: Command; website?: string }
+export type Question = Said & { clientMessageId: string }
 
 type VisitorItem = Question & { from: 'visitor'; label: string; status: 'waiting' | 'sent' | 'failed'; error?: string }
 type Item = VisitorItem | (BotMessage & { from: 'bot' })
@@ -69,7 +71,10 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
   const header = el('header', {}, names, close)
   const log = el('div', { className: 'log', tabIndex: 0, role: 'log', ariaLabel: 'Conversation' })
   const input = el('textarea', { rows: 1, maxLength: 500, placeholder: 'Type a question...', ariaLabel: 'Your question', value: state.draft, enterKeyHint: 'send' })
-  const form = el('form', {}, input, el('button', { type: 'submit' }, 'Send'))
+  // No visitor sees or reaches this one. A script that fills in every field does.
+  const trap = el('input', { name: 'website', className: 'trap', tabIndex: -1, autocomplete: 'off' })
+  trap.setAttribute('aria-hidden', 'true')
+  const form = el('form', {}, input, trap, el('button', { type: 'submit' }, 'Send'))
   const panel = el('section', { className: 'panel', role: 'dialog' }, header, log, form)
   panel.setAttribute('aria-labelledby', 'title')
   const root = el('div', { className: 'root' }, launcher, panel)
@@ -111,26 +116,71 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     }
   }
 
-  function choices(list: { id: string; label: string }[]) {
+  function button(label: string, said: Said, className = '') {
+    const node = el('button', { type: 'button', className }, label)
+    node.addEventListener('click', () => {
+      send(said, label)
+      // The button is gone now, so the focus needs a place inside the chat.
+      input.focus({ preventScroll: true })
+    })
+    return node
+  }
+
+  const choices = (list: { id: string; label: string }[]) =>
+    el('div', { className: 'choices' }, ...list.map(({ id, label }) => button(label, { choiceId: id })))
+
+  /** What the visitor can press at this step of an action. */
+  function steps({ status, field, first, suggested }: NonNullable<BotMessage['action']>) {
     const row = el('div', { className: 'choices' })
-    for (const { id, label } of list) {
-      const button = el('button', { type: 'button' }, label)
-      button.addEventListener('click', () => {
-        send({ choiceId: id }, label)
-        // The button is gone now, so the focus needs a place inside the chat.
-        input.focus({ preventScroll: true })
-      })
-      row.append(button)
-    }
+    if (status === 'summary') row.append(button('Yes, send it', { command: 'confirm' }, 'main'))
+    if (suggested) row.append(button(suggested, { text: suggested }))
+    for (const option of field?.options ?? []) row.append(button(option, { text: option }))
+    if (field?.type === 'datetime') row.append(...picker())
+    if (field && !field.required) row.append(button('Skip', { text: 'skip' }))
+    if (!first) row.append(button('Back', { command: 'back' }))
+    row.append(button('Cancel', { command: 'cancel' }))
     return row
+  }
+
+  function picker() {
+    const when = el('input', { type: 'datetime-local', ariaLabel: 'Date and time' })
+    const use = el('button', { type: 'button' }, 'Use this time')
+    use.addEventListener('click', () => {
+      if (!when.value) return when.focus()
+      // The owner may be in another part of the world.
+      const text = `${when.value.replace('T', ' ')} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`
+      send({ text }, text)
+      input.focus({ preventScroll: true })
+    })
+    return [when, use]
+  }
+
+  /** Fits the box, and the keyboard of a phone, to what is asked. */
+  function fit(type: string | undefined) {
+    input.placeholder = type ? 'Type your answer...' : 'Type a question...'
+    input.ariaLabel = type ? 'Your answer' : 'Your question'
+    input.inputMode = type === 'email' ? 'email' : type === 'phone' ? 'tel' : ''
+    input.autocomplete = type === 'email' ? 'email' : type === 'phone' ? 'tel' : ''
   }
 
   function bubble(item: Item): HTMLElement {
     const sender = el('span', { className: 'sr' }, item.from === 'bot' ? `${config.name}: ` : 'You: ')
     if (item.from === 'visitor') return el('div', { className: 'visitor' }, sender, item.label)
-    const node = el('div', { className: 'bot' }, sender, markdown(item.text))
+    const node = el('div', { className: 'bot' }, sender)
+    const { action } = item
+    if (action?.error) node.append(el('p', { className: 'error' }, action.error))
+    node.append(markdown(item.text))
     const more = item.link && link(item.link.url, item.link.label || 'Read more')
     if (more) node.append(el('p', {}, more))
+    // A question in between was answered. This is where the action goes on.
+    if (item.outcome === 'answered' && action?.field) node.append(el('p', {}, action.field.prompt))
+    if (action?.details) {
+      const list = el('dl')
+      for (const { label, value } of action.details) list.append(el('dt', {}, label), el('dd', {}, value || '-'))
+      const { text, url } = config.privacy
+      const page = url && link(url, 'Privacy')
+      node.append(list, el('p', { className: 'privacy' }, text, ...(page ? [' ', page] : [])))
+    }
     return node
   }
 
@@ -157,7 +207,11 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     drawn = state.items.length
     tail = []
     const last = state.items.at(-1)
+    const step = last?.from === 'bot' && last.action && (last.action.field || last.action.details) ? last.action : undefined
+    // Not while an answer is on its way, so that the box does not change twice.
+    if (last?.from !== 'visitor') fit(step?.field?.type)
     if (!last) tail.push(choices(config.suggestions))
+    else if (step) tail.push(steps(step))
     else if (last.from === 'bot') {
       const list = [...(last.choices ?? []), ...(last.offerAction ? [last.offerAction] : []), ...(last.suggestions ?? [])]
       if (list.length) tail.push(choices(list))
@@ -180,8 +234,8 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     draw()
     keep()
     try {
-      const { text, choiceId, clientMessageId } = item
-      const replies = await ask({ text, choiceId, clientMessageId })
+      const { text, choiceId, command, clientMessageId } = item
+      const replies = await ask({ text, choiceId, command, clientMessageId, website: trap.value || undefined })
       item.status = 'sent'
       state.items.push(...replies.map((reply) => ({ ...reply, from: 'bot' as const })))
     } catch (error) {
@@ -192,7 +246,7 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
     keep()
   }
 
-  function send(question: { text?: string; choiceId?: string }, label: string) {
+  function send(question: Said, label: string) {
     if (waiting()) return false
     // An unanswered question stays in view. The new one takes its place at the end.
     const item: VisitorItem = { ...question, from: 'visitor', label, status: 'waiting', clientMessageId: randomId() }
@@ -241,7 +295,7 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !event.isComposing) return show(false)
     if (event.key !== 'Tab') return
-    const stops = [...panel.querySelectorAll<HTMLElement>('button, a[href], textarea, [tabindex="0"]')]
+    const stops = [...panel.querySelectorAll<HTMLElement>('button, a[href], textarea, input:not(.trap), [tabindex="0"]')]
     const [from, to] = event.shiftKey ? [stops[0], stops[stops.length - 1]] : [stops[stops.length - 1], stops[0]]
     if (shadow.activeElement !== from) return
     event.preventDefault()
@@ -261,7 +315,7 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
 
   return {
     host,
-    open: (question?: { text?: string; choiceId?: string }, label = question?.text ?? '') => {
+    open: (question?: Said, label = question?.text ?? '') => {
       show(true)
       if (question) send(question, label)
     },

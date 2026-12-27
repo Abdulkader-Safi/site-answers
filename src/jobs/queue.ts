@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 
 /** Two imports of one project never run at once. */
 export const importKey = (project: number) => `import:${project}`
@@ -22,6 +22,17 @@ export const queueImport = async (payload: Payload, input: ImportInput) =>
 /** Starts at once and does not wait for the end. When another import of the project is running, the timer starts it later. */
 export const startImport = async (payload: Payload, project: number, source: number, approved: number) => {
   const job = await queueImport(payload, { project, source, approved })
-  if (!job) return
-  payload.jobs.runByID({ id: job.id }).catch((err) => payload.logger.error({ err, msg: 'An import did not start' }))
+  if (job) startJobs(payload, [job.id])
+}
+
+/** Which result of which request. Never the details themselves, because a job may end up in the log. */
+export type DeliveryInput = { project: number; submission: number; delivery: string }
+
+/** In the transaction of the request, so that both are saved or neither is. */
+export const queueDelivery = async (req: PayloadRequest, input: DeliveryInput, waitUntil?: Date) =>
+  (await req.payload.jobs.queue({ task: 'deliver', input, waitUntil, req })).id
+
+/** Does not wait for the end. A job that does not start here is started by the timer. */
+export const startJobs = (payload: Payload, ids: (number | string)[]) => {
+  for (const id of ids) payload.jobs.runByID({ id }).catch((err) => payload.logger.error({ err, msg: 'A job did not start' }))
 }

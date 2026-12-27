@@ -5,7 +5,7 @@ export const styles = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 .root { font: 15px/1.5 var(--font); color: var(--text); text-align: start; -webkit-text-size-adjust: 100%; }
-button, textarea { font: inherit; color: inherit; background: none; border: 0; }
+button, textarea, input { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .launcher, .panel { position: fixed; z-index: 2147483000; bottom: 20px; }
@@ -48,6 +48,18 @@ a:hover { text-decoration-thickness: 2px; }
   border-radius: min(var(--radius), 18px); overflow-wrap: anywhere;
 }
 .choices button:hover { background: var(--botBubble); }
+.choices .main { background: var(--accent); color: var(--accentText); border-color: transparent; font-weight: 600; }
+.choices .main:hover { background: var(--accent); text-decoration: underline; }
+.choices input {
+  min-height: 36px; max-width: 100%; padding: 6px 10px; font-size: 16px; border: 1px solid color-mix(in srgb, var(--text) 60%, transparent);
+  border-radius: min(var(--radius), 12px);
+}
+.error { font-weight: 600; }
+dt { font-size: 13px; }
+dd { font-weight: 600; white-space: pre-wrap; }
+dd + dt { margin-top: 6px; }
+.privacy { font-size: 13px; }
+.trap { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; clip-path: inset(50%); }
 .failed { align-self: flex-end; font-size: 14px; text-align: end; }
 .failed button { text-decoration: underline; padding: 4px; min-height: 28px; font-weight: 600; }
 .typing { display: flex; gap: 5px; padding: 16px 14px; }
@@ -73,5 +85,5 @@ form button { height: 42px; padding: 0 16px; font-weight: 600; background: var(-
 }
 @keyframes open { from { opacity: 0; transform: translateY(12px); } }
 @keyframes dot { 30% { transform: translateY(-4px); opacity: 1; } 60% { transform: none; } }
-@media (forced-colors: active) { .launcher, .panel, .bot, .visitor, form button { border: 1px solid; } }
+@media (forced-colors: active) { .launcher, .panel, .bot, .visitor, .main, form button { border: 1px solid; } }
 `

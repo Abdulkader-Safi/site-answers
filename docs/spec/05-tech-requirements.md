@@ -64,8 +64,8 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown. `{business}` in a set reply becomes the project name |
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
 | notifyEmails                                  | array of email          | default for email results                                                                                                                                                                  |
-| privacyText, privacyUrl                       | text                    | shown before details are sent                                                                                                                                                              |
-| contactAction                                 | relationship to actions | offered when nothing fits                                                                                                                                                                  |
+| privacyText, privacyUrl                       | text                    | shown before details are sent. When empty: "Your details are sent to (project name) to answer this request."                                                                               |
+| contactAction                                 | relationship to actions | on the opening screen, and offered when nothing fits                                                                                                                                                                  |
 | synonyms                                      | array                   | word and its alternatives, such as call: zoom, chat, meeting                                                                                                                               |
 | contentVersion                                | number                  | goes up on every publish, used to refresh the engine                                                                                                                                       |
 
@@ -86,7 +86,7 @@ email, password (Payload auth), name, role (admin, editor), projects (relationsh
 | priority                         | number                | hand-written 2, imported 0                               |
 | linkUrl, linkLabel               | text                  | http or https only                                       |
 | suggestions                      | relationship, up to 3 | next questions                                           |
-| action                           | group                 | none, or start an action                                 |
+| action                           | relationship          | offered as a button after the answer                     |
 | origin                           | select                | manual, claude, import                                   |
 | sourceUrl, sourceKey, sourceHash | text                  | unique on project and sourceKey                          |
 | source                           | relationship          | the source it came from. Only that source may archive it |
@@ -113,17 +113,17 @@ sitemapUrl, includePaths, excludePaths, enabled, lastRunAt, lastResult (added, c
 
 Result blocks:
 
-- `api`: url, method (POST, PUT), bodyType (JSON, form), preset (generic, Payload form builder), mapping of fields, headers (name, value, secret)
+- `api`: url (https), method (POST, PUT), bodyType (JSON, form), preset (generic, Payload form builder with the form's ID), mapping of fields (a field without one keeps its own name), headers (name, value, secret). Only admins can add or change this block
 - `email`: to (defaults to the project's addresses), subject, reply-to field
 - `link`: label, url, with optional `{{name}}` and `{{email}}`
 
-`api` and `email` need at least one field.
+`api` and `email` need at least one field. An action has one `link` at most.
 
 Example: "Book a meeting" has the groups "book, schedule, arrange" and "meeting, call, zoom", asks for name and email, then runs `email` and `link`.
 
 ### submissions
 
-action, fieldLabels and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), archivedAt.
+action, fieldLabels (a list, because the order counts) and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
 
 ### conversations
 
@@ -251,7 +251,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 ```
 
 - **States:** closed, opening, empty, waiting, answered, choices, action step, summary, link shown, sent, failed with retry. Full screen under 480 px.
-- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()` (FR-WIDG-06).
+- **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()`. The action is its number in the dashboard (FR-WIDG-06).
 - **Look:** theme values become CSS variables inside the Shadow DOM. They are checked on save (hex colours, number ranges), so a setting can never inject CSS. The API address comes from the script's own `src`.
 - **Install:** `<script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>`
 
@@ -273,7 +273,7 @@ The server owns the conversation, including action progress. The widget keeps th
 ## Background and long-running tasks
 
 - **Import:** nightly and on demand, one at a time per project, four pages at once, 10-second limit per page. Archives only pages that are missing from a sitemap that loaded correctly, or that return 404 or 410. Leaving a page out with a path rule counts as missing, and a question that is gone from a page that was read is archived too. Entries changed by hand are left as they are. Example questions are written once, when the entry is made, so the ones added later stay. If more than 30% of entries would be archived, it stops, changes nothing and asks. All changes are saved together, or not at all.
-- **Results:** API requests and emails each get their own job, with five tries over about an hour, then "failed" with a resend button. API requests time out after 10 seconds. A 4xx reply other than 408 or 429 is not retried.
+- **Results:** API requests and emails each get their own job, with five tries over about an hour, then "failed" with a resend button. API requests time out after 10 seconds. The tries come after 1, 4, 15 and 40 minutes. A redirect, or a 4xx reply other than 408 or 429, is not retried. "Send a test" sends made-up details once and saves nothing.
 - No job deletes conversations or submissions (FR-LOG-04).
 
 ## Security

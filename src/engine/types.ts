@@ -96,6 +96,14 @@ export type ActionReply = {
   answers: Record<string, string>
 }
 
+/** What the widget shows for an action in progress: the detail it asks for, or everything it collected. */
+export type Step = {
+  first?: boolean
+  field?: Pick<Field, 'type' | 'prompt' | 'options' | 'required'>
+  suggested?: string
+  details?: { label: string; value: string }[]
+}
+
 export type Reply = {
   outcome: Outcome
   text: string

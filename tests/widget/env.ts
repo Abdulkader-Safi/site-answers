@@ -18,4 +18,5 @@ export const env = {
   PAYLOAD_SECRET: 'only-for-tests',
   PUBLIC_URL: BOT,
   SMTP_HOST: '',
+  ENCRYPTION_KEY: '0'.repeat(64),
 }

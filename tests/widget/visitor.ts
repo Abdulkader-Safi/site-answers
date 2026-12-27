@@ -23,10 +23,16 @@ export const test = base.extend<{ page: Page }>({
 export const launcher = (page: Page) => page.getByRole('button', { name: /^Open chat/ })
 export const panel = (page: Page) => page.getByRole('dialog')
 export const box = (page: Page) => page.getByRole('textbox', { name: 'Your question' })
-export const ask = async (page: Page, text: string) => {
-  await box(page).fill(text)
-  await box(page).press('Enter')
+const say = async (page: Page, name: string, text: string) => {
+  // While the bot is typing, the next message stays in the box.
+  await expect(panel(page).getByRole('img', { name: /is typing$/ })).toHaveCount(0)
+  const input = page.getByRole('textbox', { name })
+  await input.fill(text)
+  await input.press('Enter')
 }
+export const ask = (page: Page, text: string) => say(page, 'Your question', text)
+/** To what an action asks. */
+export const answer = (page: Page, text: string) => say(page, 'Your answer', text)
 export const open = async (page: Page, url = '/plain.html') => {
   await page.goto(url)
   await launcher(page).click()

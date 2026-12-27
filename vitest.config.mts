@@ -7,6 +7,7 @@ const env = {
   PAYLOAD_SECRET: 'only-for-tests',
   PUBLIC_URL: 'http://localhost:3000',
   SMTP_HOST: '',
+  ENCRYPTION_KEY: '0'.repeat(64),
 }
 Object.assign(process.env, env)
 

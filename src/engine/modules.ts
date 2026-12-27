@@ -1,6 +1,6 @@
 import type { ProjectIndex, Line } from './project-index'
 import { EXACT, rankEntries, scoreAction, type Scored } from './score'
-import type { Action, ActionReply, ActionState, Choice, Command, Entry, Field, Messages, Reply, SmallTalk, State } from './types'
+import type { Action, ActionReply, ActionState, Choice, Command, Entry, Field, Messages, Reply, SmallTalk, State, Step } from './types'
 import { stem, words } from './understand'
 
 /** What a module proposes. The arbiter chooses one. */
@@ -53,12 +53,14 @@ export function answerWith(entry: Entry, score: number, turn: Turn): Proposal {
 
 // Actions
 
+export const isEmail = (text: string) => EMAIL.test(text)
 const EMAIL = /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[a-z]{2,}$/i
 
 /** The value to keep, or which message explains what is wrong. */
 export function checkField(field: Field, text: string): { value: string } | { error: keyof Messages } {
   const value = text.trim()
-  if (!value || (!field.required && /^(skip|none|no)$/i.test(value))) {
+  const option = field.options?.find((o) => o.toLowerCase() === value.toLowerCase())
+  if (!value || (!field.required && !option && /^(skip|none|no)$/i.test(value))) {
     return field.required ? { error: 'required' } : { value: '' }
   }
   if (field.type === 'email') return EMAIL.test(value) ? { value } : { error: 'invalidEmail' }
@@ -66,12 +68,15 @@ export function checkField(field: Field, text: string): { value: string } | { er
     const digits = value.replace(/\D/g, '').length
     return /^[+\d\s().-]+$/.test(value) && digits >= 6 && digits <= 15 ? { value } : { error: 'invalidPhone' }
   }
-  if (field.type === 'choice') {
-    const option = field.options?.find((o) => o.toLowerCase() === value.toLowerCase())
-    return option ? { value: option } : { error: 'invalidChoice' }
-  }
+  if (field.type === 'choice') return option ? { value: option } : { error: 'invalidChoice' }
   return { value }
 }
+
+/** Asks for the visitor's own name, and not for the name of a company or a pet. */
+const isOwnName = (field: Field) => /^(your[_-]?|full[_-]?|first[_-]?)?name$/i.test(field.name)
+
+const remembered = (field: Field, { name, email }: State) =>
+  field.type === 'email' ? email : isOwnName(field) ? name : undefined
 
 function actionReply(action: Action, progress: ActionState, turn: Turn, error?: keyof Messages, first = false): Proposal {
   const { step, answers } = progress
@@ -83,14 +88,26 @@ function actionReply(action: Action, progress: ActionState, turn: Turn, error?: 
     if (!action.fields.length) return finish(action, progress, turn)
     return { ...base, ...say('summary', turn), action: { id: action.id, status: 'summary', answers } }
   }
-  const remembered = field.type === 'email' ? turn.state.email : /name/i.test(field.name) ? turn.state.name : undefined
-  const ask: ActionReply = { id: action.id, status: 'asking', field, suggested: remembered, answers }
+  const ask: ActionReply = { id: action.id, status: 'asking', field, suggested: remembered(field, turn.state), answers }
   if (error) ask.error = turn.index.settings.messages[error]
   const text = first && action.intro ? `${action.intro}\n\n${field.prompt}` : field.prompt
   return { ...base, text, sourceId: `action:${action.id}`, action: ask }
 }
 
+/** Where an action in progress stands. */
+export function currentStep({ action: progress, name, email }: State, index: ProjectIndex): Step | undefined {
+  const action = progress && index.actions.get(progress.id)?.action
+  if (!action) return undefined
+  const field = action.fields[progress.step]
+  if (!field) return { details: action.fields.map((f) => ({ label: f.label, value: progress.answers[f.name] ?? '' })) }
+  const { type, prompt, options, required = false } = field
+  return { first: progress.step === 0, field: { type, prompt, options, required }, suggested: remembered(field, { name, email }) }
+}
+
 function finish(action: Action, progress: ActionState, turn: Turn): Proposal {
+  // The owner may have added a detail while the visitor was typing.
+  const missing = action.fields.findIndex(({ name, required }) => required && !progress.answers[name])
+  if (missing >= 0) return actionReply(action, { ...progress, step: missing }, turn)
   return {
     outcome: 'action',
     text: action.successText,
@@ -102,6 +119,8 @@ function finish(action: Action, progress: ActionState, turn: Turn): Proposal {
 }
 
 export function beginAction(action: Action, turn: Turn): Proposal {
+  // Its button was pressed again. What was typed so far is kept.
+  if (turn.state.action?.id === action.id) return actionReply(action, turn.state.action, turn)
   return actionReply(action, { id: action.id, step: 0, answers: {} }, turn, undefined, true)
 }
 
@@ -141,22 +160,32 @@ export function actionInProgress(turn: Turn): Proposal | undefined {
   const answers = { ...progress.answers, [field.name]: checked.value }
   const state = { ...turn.state }
   if (field.type === 'email' && checked.value) state.email = checked.value
-  if (/^(full_?)?name$/i.test(field.name) && checked.value) state.name = checked.value
+  if (isOwnName(field) && checked.value) state.name = checked.value
   return actionReply(action, { ...progress, step: progress.step + 1, answers }, { ...turn, state })
 }
 
 function aside(turn: Turn, action: Action, progress: ActionState): Proposal | undefined {
   const best = turn.ranked[0]
-  if (!confident(best)) return undefined
+  return confident(best) ? answerAside(best.item.entry, best.score, turn, action, progress) : undefined
+}
+
+function answerAside(entry: Entry, score: number, turn: Turn, action: Action, progress: ActionState): Proposal {
   const { action: again } = actionReply(action, progress, turn)
-  return { ...answerWith(best.item.entry, best.score, turn), suggestions: undefined, offerAction: undefined, action: again }
+  return { ...answerWith(entry, score, turn), suggestions: undefined, offerAction: undefined, action: again }
+}
+
+/** An entry that the visitor chose. An action in progress goes on after it. */
+export function answerTapped(entry: Entry, turn: Turn): Proposal {
+  const progress = turn.state.action
+  const action = progress && turn.index.actions.get(progress.id)?.action
+  return action ? answerAside(entry, 1, turn, action, progress) : answerWith(entry, 1, turn)
 }
 
 export function startAction(turn: Turn): Proposal | undefined {
   // "Can I talk to a person, not a bot" may be an entry's own question.
   if ((turn.ranked[0]?.match ?? 0) >= EXACT) return undefined
   const best = [...turn.index.actions.values()]
-    .map((item) => ({ item, score: scoreAction(item, turn.line, turn.index) }))
+    .map((item) => ({ item, ...scoreAction(item, turn.line, turn.index) }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score || (b.item.action.priority ?? 0) - (a.item.action.priority ?? 0))[0]
   return best && { ...beginAction(best.item.action, turn), score: best.score }

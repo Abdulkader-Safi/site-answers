@@ -160,9 +160,31 @@ describe('actions', () => {
     expect(r.action).toMatchObject({ status: 'asking', field: { name: 'email' } })
     expect(r.state.action?.step).toBe(1)
   })
+  it('keeps what was typed when its button is pressed again, and after another entry was chosen', () => {
+    const { state } = chat('book a meeting', 'Sam')
+    expect(answer({ text: '', choiceId: 'book', state, index }).action).toMatchObject({ field: { name: 'email' }, answers: { name: 'Sam' } })
+    const aside = answer({ text: '', choiceId: 'website-price', state, index })
+    expect(aside).toMatchObject({ sourceId: 'entry:website-price', action: { field: { name: 'email' } } })
+  })
+  it('stops when the action is switched off, and asks for a detail that was added', () => {
+    const { state } = chat('book a meeting', 'Sam')
+    const without = buildIndex({ entries, actions: [], settings })
+    expect(answer({ text: 'sam@example.com', state, index: without }).state.action).toBeUndefined()
+    const done = { id: 'book', step: 99, answers: { name: 'Sam' } }
+    expect(answer({ text: '', command: 'confirm', state: { action: done }, index }).action).toMatchObject({ status: 'asking', field: { name: 'email' } })
+  })
+  it('takes "No" as an answer when it is one of the options', () => {
+    const field = { name: 'vat', label: 'VAT', prompt: 'VAT?', type: 'choice' as const, options: ['Yes', 'No'] }
+    const own = buildIndex({ entries, actions: [{ ...book, fields: [field] }], settings })
+    const { state } = answer({ text: 'book a meeting', state: {}, index: own })
+    expect(answer({ text: 'no', state, index: own }).action?.answers).toEqual({ vat: 'No' })
+  })
   it('offers a remembered name', () => {
     const r = chat("hi, i'm Sam", 'book a meeting')
     expect(r.action?.suggested).toBe('Sam')
+    const company = { name: 'company_name', label: 'Company', prompt: 'COMPANY?', type: 'text' as const }
+    const own = buildIndex({ entries, actions: [{ ...book, fields: [company] }], settings })
+    expect(answer({ text: 'book a meeting', state: { name: 'Sam' }, index: own }).action?.suggested).toBeUndefined()
     expect(chat("i'm looking for a website").state.name).toBeUndefined()
   })
   it('goes straight to the result when there are no fields', () => {

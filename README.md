@@ -10,7 +10,7 @@ You need Docker with Compose, and Caddy for the web address.
 
 1. Get the code: `git clone <this repository> my-bot && cd my-bot`
 2. Copy the settings: `cp .env.example .env`
-3. Fill in `.env`: a name, a free port, the web address, a password and a secret. The file says how to make the last two.
+3. Fill in `.env`: a name, a free port, the web address, a password and two secrets. The file says how to make the last three.
 4. Start it: `docker compose up -d --build --wait`
 5. Add the address to your Caddyfile, with the same port, and reload Caddy:
 
@@ -44,6 +44,12 @@ A button on the website can open the chat, with or without a question:
 <button onclick="SiteAnswers.open({ question: 'What services do you offer?' })">Our services</button>
 ```
 
+It can also start an action. Use the number at the end of the action's address in the dashboard:
+
+```html
+<button onclick="SiteAnswers.open({ action: 3 })">Book a call</button>
+```
+
 If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A project picture also needs its own address in `img-src`. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
 
 ## Import a website
@@ -56,6 +62,21 @@ Add the address of the sitemap under Sources, save it, and press "Import now". E
 - If more than 30% of the entries would be archived, nothing changes until someone agrees.
 - An entry that was deleted for good comes back at the next import. Archive it to keep it out.
 - It reads https pages of the project's allowed websites only, up to 2 MB each.
+
+## Let visitors send a request
+
+Make one under Actions: the words that start it, the details to ask for, and what happens at the end. It can email the details, send them to an API and show a link such as a calendar, or a mix.
+
+- Emails need the `SMTP_` settings in `.env`, and an address under "Send requests to" in the project.
+- For Payload's form builder, send to `https://example.com/api/form-submissions`, choose it as the receiver and give the ID of the form. The short names of the details have to match the names in the form.
+- For Laravel, send to a route in `routes/api.php`. Web routes refuse requests without a CSRF token.
+- Secret headers are encrypted with `ENCRYPTION_KEY` and not shown again. Keep a copy of that key.
+- A calendar link can carry what the visitor said: `https://cal.com/me/call?name={{name}}&email={{email}}`.
+- "Send a test" sends made-up details to the real addresses.
+
+Every request is saved under Requests before it is sent. If sending fails, it is tried five times in about an hour, and then waits for someone to press "Send again".
+
+An install from before this version needs an `ENCRYPTION_KEY` in `.env` before it is updated.
 
 ## Work on it
 

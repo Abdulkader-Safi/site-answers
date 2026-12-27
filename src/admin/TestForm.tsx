@@ -72,7 +72,7 @@ export function TestForm() {
   )
 }
 
-function Result({ reply, entries }: Explained) {
+function Result({ reply, action, entries }: Explained) {
   const more = reply.choices ?? reply.suggestions ?? []
   return (
     <>
@@ -83,6 +83,24 @@ function Result({ reply, entries }: Explained) {
           Link: <a href={reply.link.url}>{reply.link.label ?? reply.link.url}</a>
         </p>
       )}
+      {action && (
+        <section aria-labelledby="action" style={{ maxWidth: '640px' }}>
+          <h3 id="action">
+            <a href={`/admin/collections/actions/${action.id}`}>{action.name}</a>
+          </h3>
+          <p>
+            Matched words: {action.matched.join(', ')}. How sure: {percent(action.score)}.
+          </p>
+          {action.asks.length > 0 && <p>It asks for: {action.asks.join(', ')}</p>}
+          <p>At the end it would do this. Nothing is sent from here.</p>
+          <ul>
+            {action.results.map((result, i) => (
+              <li key={i}>{result}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {reply.offerAction && <p>Offers the action: {reply.offerAction.label}</p>}
       {more.length > 0 && <p>Buttons: {more.map(({ label }) => label).join(', ')}</p>}
       {entries.length > 0 && (
         <table style={{ marginTop: '24px', borderCollapse: 'collapse' }}>

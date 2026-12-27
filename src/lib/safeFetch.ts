@@ -43,6 +43,37 @@ const publicLookup: LookupFunction = (hostname, options, callback) => {
 
 type Download = { status: number; location?: string; body: string }
 
+/** The parts of an address that are checked before a request. A name is checked again when it is looked up. */
+export function checkAddress(url: URL) {
+  if (url.protocol !== 'https:') throw new FetchError('Only https addresses can be used.')
+  if (url.username || url.password || url.port) throw new FetchError('Use an address without a port or a password.')
+  if (isIP(url.hostname.replace(/^\[|\]$/g, ''))) throw new FetchError('Use the name of the website, not a number.')
+}
+
+const readable = (error: Error, timeout: number) => {
+  const late = error.name === 'AbortError' || error.name === 'TimeoutError'
+  return late ? new FetchError(`No full reply within ${timeout / 1000} seconds.`) : error instanceof FetchError ? error : new FetchError('The connection failed.')
+}
+
+/** Sends a request and gives the status of the reply. Its text is not read, and redirects are not followed. */
+export const send = (
+  url: URL,
+  { method, headers, body }: { method: string; headers: Record<string, string>; body: string },
+  { lookup = publicLookup, timeout = TIMEOUT }: { lookup?: LookupFunction; timeout?: number } = {},
+) =>
+  new Promise<number>((resolve, reject) => {
+    const request = (url.protocol === 'https:' ? https : http).request(url, {
+      method, lookup, agent: false, signal: AbortSignal.timeout(timeout),
+      headers: { 'User-Agent': 'SiteAnswers/1.0', ...headers, 'Content-Length': String(Buffer.byteLength(body)) },
+    })
+    request.on('error', (error) => reject(readable(error, timeout)))
+    request.on('response', (response) => {
+      resolve(response.statusCode ?? 0)
+      response.destroy()
+    })
+    request.end(body)
+  })
+
 /** One request, with a limit on its time and its size after unpacking. */
 export const download = (url: URL, { lookup = publicLookup, timeout = TIMEOUT }: { lookup?: LookupFunction; timeout?: number } = {}) =>
   new Promise<Download>((resolve, reject) => {
@@ -57,8 +88,7 @@ export const download = (url: URL, { lookup = publicLookup, timeout = TIMEOUT }:
       request.destroy()
       // The unpacker too, or it goes on with what it already has.
       stream?.destroy()
-      const late = error.name === 'AbortError' || error.name === 'TimeoutError'
-      reject(late ? new FetchError(`No full reply within ${timeout / 1000} seconds.`) : error instanceof FetchError ? error : new FetchError('The connection failed.'))
+      reject(readable(error, timeout))
     }
     request.on('error', fail)
     request.on('response', (response) => {

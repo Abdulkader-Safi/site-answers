@@ -69,7 +69,9 @@ export interface Config {
   collections: {
     projects: Project;
     entries: Entry;
+    actions: Action;
     sources: Source;
+    submissions: Submission;
     conversations: Conversation;
     messages: Message;
     users: User;
@@ -83,7 +85,9 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     entries: EntriesSelect<false> | EntriesSelect<true>;
+    actions: ActionsSelect<false> | ActionsSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
+    submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     conversations: ConversationsSelect<false> | ConversationsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -112,6 +116,7 @@ export interface Config {
     tasks: {
       import: TaskImport;
       nightlyImports: TaskNightlyImports;
+      deliver: TaskDeliver;
       inline: {
         input: unknown;
         output: unknown;
@@ -168,7 +173,11 @@ export interface Project {
       }[]
     | null;
   /**
-   * Shown before a visitor sends their details.
+   * A button on the opening screen, and when the bot has no answer.
+   */
+  contactAction?: (number | null) | Action;
+  /**
+   * Shown before a visitor sends their details. When empty: Your details are sent to (project name) to answer this request.
    */
   privacyText?: string | null;
   privacyUrl?: string | null;
@@ -237,6 +246,143 @@ export interface Project {
   createdAt: string;
 }
 /**
+ * What the bot can do for a visitor, such as booking a call.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "actions".
+ */
+export interface Action {
+  id: number;
+  project?: (number | null) | Project;
+  /**
+   * Also the text of its button, such as Book a meeting.
+   */
+  name: string;
+  enabled?: boolean | null;
+  /**
+   * One word from every group has to be in the message. Such as "book, schedule, arrange" and "meeting, call, zoom".
+   */
+  keyGroups?:
+    | {
+        words: string[];
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Any one of these starts it.
+   */
+  phrases?: string[] | null;
+  avoid?: string[] | null;
+  /**
+   * Decides when two actions fit equally well.
+   */
+  priority: number;
+  /**
+   * Shown before the first question.
+   */
+  intro?: string | null;
+  /**
+   * Asked one at a time, in this order.
+   */
+  fields?:
+    | {
+        /**
+         * Shown when the visitor checks their details.
+         */
+        label: string;
+        type: 'text' | 'longtext' | 'email' | 'phone' | 'choice' | 'datetime';
+        /**
+         * Such as: What is your email address?
+         */
+        prompt: string;
+        options?: string[] | null;
+        required?: boolean | null;
+        /**
+         * Used in emails and requests. Made from the label when it is empty.
+         */
+        name?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  results: (
+    | {
+        /**
+         * Leave empty to use the project's own addresses.
+         */
+        to?:
+          | {
+              email: string;
+              id?: string | null;
+            }[]
+          | null;
+        subject: string;
+        /**
+         * The short name of the visitor's email detail, such as email. A reply then goes to the visitor.
+         */
+        replyTo?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'email';
+      }
+    | {
+        /**
+         * Such as https://example.com/api/contact. Only admins can add or change this result.
+         */
+        url: string;
+        method: 'POST' | 'PUT';
+        bodyType: 'json' | 'form';
+        preset: 'generic' | 'payload';
+        formId?: string | null;
+        /**
+         * Only for details that the API calls something else. The others go under their own short name.
+         */
+        mapping?:
+          | {
+              field: string;
+              target: string;
+              id?: string | null;
+            }[]
+          | null;
+        headers?:
+          | {
+              name: string;
+              /**
+               * A secret is not shown again. Leave it empty to keep the saved one.
+               */
+              value?: string | null;
+              secret?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'api';
+      }
+    | {
+        label: string;
+        /**
+         * Such as https://cal.com/me/call?name={{name}}&email={{email}}. The visitor's name and email are filled in.
+         */
+        url: string;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'link';
+      }
+  )[];
+  successText: string;
+  secrets?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "entries".
  */
@@ -269,6 +415,10 @@ export interface Entry {
   linkUrl?: string | null;
   linkLabel?: string | null;
   suggestions?: (number | Entry)[] | null;
+  /**
+   * Offered as a button after the answer.
+   */
+  action?: (number | null) | Action;
   /**
    * Such as services, projects or pricing.
    */
@@ -321,6 +471,52 @@ export interface Source {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * What visitors sent through an action.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: number;
+  project?: (number | null) | Project;
+  status: 'new' | 'replied' | 'closed';
+  actionName: string;
+  action?: (number | null) | Action;
+  conversation?: (number | null) | Conversation;
+  pageUrl?: string | null;
+  fieldLabels:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  deliveries?:
+    | {
+        kind: 'email' | 'api';
+        result: string;
+        status: 'pending' | 'sent' | 'failed';
+        tries: number;
+        lastError?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * What visitors asked, and which entry gave each answer.
@@ -481,7 +677,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'import' | 'nightlyImports';
+        taskSlug: 'inline' | 'import' | 'nightlyImports' | 'deliver';
         taskID: string;
         input?:
           | {
@@ -514,7 +710,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'import' | 'nightlyImports') | null;
+  taskSlug?: ('inline' | 'import' | 'nightlyImports' | 'deliver') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -604,6 +800,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         email?: T;
         id?: T;
       };
+  contactAction?: T;
   privacyText?: T;
   privacyUrl?: T;
   smallTalk?:
@@ -678,6 +875,7 @@ export interface EntriesSelect<T extends boolean = true> {
   linkUrl?: T;
   linkLabel?: T;
   suggestions?: T;
+  action?: T;
   topic?: T;
   origin?: T;
   source?: T;
@@ -689,6 +887,92 @@ export interface EntriesSelect<T extends boolean = true> {
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "actions_select".
+ */
+export interface ActionsSelect<T extends boolean = true> {
+  project?: T;
+  name?: T;
+  enabled?: T;
+  keyGroups?:
+    | T
+    | {
+        words?: T;
+        id?: T;
+      };
+  phrases?: T;
+  avoid?: T;
+  priority?: T;
+  intro?: T;
+  fields?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        prompt?: T;
+        options?: T;
+        required?: T;
+        name?: T;
+        id?: T;
+      };
+  results?:
+    | T
+    | {
+        email?:
+          | T
+          | {
+              to?:
+                | T
+                | {
+                    email?: T;
+                    id?: T;
+                  };
+              subject?: T;
+              replyTo?: T;
+              id?: T;
+              blockName?: T;
+            };
+        api?:
+          | T
+          | {
+              url?: T;
+              method?: T;
+              bodyType?: T;
+              preset?: T;
+              formId?: T;
+              mapping?:
+                | T
+                | {
+                    field?: T;
+                    target?: T;
+                    id?: T;
+                  };
+              headers?:
+                | T
+                | {
+                    name?: T;
+                    value?: T;
+                    secret?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  successText?: T;
+  secrets?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -704,6 +988,33 @@ export interface SourcesSelect<T extends boolean = true> {
   lastResult?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions_select".
+ */
+export interface SubmissionsSelect<T extends boolean = true> {
+  project?: T;
+  status?: T;
+  actionName?: T;
+  action?: T;
+  conversation?: T;
+  pageUrl?: T;
+  fieldLabels?: T;
+  data?: T;
+  deliveries?:
+    | T
+    | {
+        kind?: T;
+        result?: T;
+        status?: T;
+        tries?: T;
+        lastError?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -897,6 +1208,18 @@ export interface TaskImport {
  */
 export interface TaskNightlyImports {
   input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskDeliver".
+ */
+export interface TaskDeliver {
+  input: {
+    project: number;
+    submission: number;
+    delivery: string;
+  };
   output?: unknown;
 }
 /**

@@ -20,6 +20,9 @@ export const email = () => {
     skipVerify: true,
     transportOptions: {
       host: SMTP_HOST,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 30_000,
       port,
       secure: port === 465,
       auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,

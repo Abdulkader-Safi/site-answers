@@ -29,7 +29,13 @@ export const Transcript: UIFieldServerComponent = async ({ id, req }) => {
                 From <a href={`/admin/collections/entries/${idOf(entry)}`}>{titles.get(idOf(entry)) ?? 'an entry'}</a>
               </small>
             ) : (
-              <small>{source?.startsWith('settings:') ? "From the project's settings" : 'From an entry that was deleted'}</small>
+              <small>
+                {source?.startsWith('action:') ? (
+                  <>
+                    From <a href={`/admin/collections/actions/${source.slice(7)}`}>an action</a>
+                  </>
+                ) : source?.startsWith('settings:') ? "From the project's settings" : 'From an entry that was deleted'}
+              </small>
             ))}
         </li>
       ))}

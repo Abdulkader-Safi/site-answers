@@ -1,8 +1,9 @@
 import type { JobsConfig, Payload, TaskConfig } from 'payload'
 
 import { idOf } from '../lib/contentVersion'
+import { deliver } from './deliver'
 import { importSource } from './importSource'
-import { importKey, queueImport, type ImportInput } from './queue'
+import { importKey, queueImport, type DeliveryInput, type ImportInput } from './queue'
 
 const importTask: TaskConfig<{ input: ImportInput; output: object }> = {
   slug: 'import',
@@ -29,13 +30,28 @@ const nightlyTask: TaskConfig<{ input: object; output: object }> = {
   },
 }
 
+const deliverTask: TaskConfig<{ input: DeliveryInput; output: object }> = {
+  slug: 'deliver',
+  inputSchema: [
+    { name: 'project', type: 'number', required: true },
+    { name: 'submission', type: 'number', required: true },
+    { name: 'delivery', type: 'text', required: true },
+  ],
+  // Only for trouble on our side, such as a database that is away. The tries of a delivery are counted in the request.
+  retries: { attempts: 5, backoff: { type: 'fixed', delay: 60_000 } },
+  handler: async ({ input, req }) => {
+    await deliver(req.payload, input)
+    return { output: {} }
+  },
+}
+
 export const jobs: JobsConfig = {
   // Payload would let every signed-in user start any job. Ours start from the code.
   access: { run: () => false, queue: () => false, cancel: () => false },
   enableConcurrencyControl: true,
   deleteJobOnComplete: true,
   autoRun: [{ cron: '* * * * *', queue: 'default' }],
-  tasks: [importTask, nightlyTask],
+  tasks: [importTask, nightlyTask, deliverTask],
 }
 
 /**

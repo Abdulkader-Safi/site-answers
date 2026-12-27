@@ -9,7 +9,8 @@
 | M2: entries and the test page | Done, 2026-12-27 |
 | M3: widget and chat | Done, 2026-12-27 |
 | M4: import | Done, 2026-12-27, but for one page over the size limit |
-| M5 to M8 | Not started |
+| M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
+| M6 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -26,6 +27,16 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M5 checks
+
+- An action asks for details one at a time, shows a summary with the privacy text, and saves the request after a yes. Checked in Chrome, Firefox, Safari's engine and at iPhone size, with Axe on each new screen.
+- With the mail server and the API both down, nothing was lost. Each went through when it came back, and what had worked was not sent twice. The servers were small ones inside the tests.
+- After five tries in an hour a result counts as failed, and a button sends it again.
+- What a visitor types as a detail is not in the messages, the jobs, the errors or the log.
+- Ten ways to ask for a meeting: at least eight start the action. "i read a book" does not.
+- Archive, restore and permanent delete were clicked through in the dashboard. Permanent delete asks first, is for admins only, and also clears the name and email the conversation remembered.
+- Not ticked: FR-ACT-05. It asks for a real Payload form and a real Laravel form, and needs their addresses from Safi. For the same reason M5's exit check is only done against stand-ins.
 
 ## M4 checks
 
@@ -122,14 +133,14 @@ The development set gave 96% because Claude wrote both its questions and the key
 
 - A small `entries` collection (title, answer, questions) came in M1, not M2. Separation cannot be tested without something that belongs to a project.
 - The archive for entries is Payload's own trash, worded as an archive. So the date is in `deletedAt`, not `archivedAt`. Stages 5 and 6 are updated.
-- An entry's action waits for the actions (M5).
 - `users.projects` is a list of rows with one project each, not a plain relationship, because the multi-tenant plugin reads that shape.
-- `projects` has no `contactAction` yet. It comes with the actions (M5).
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
 - Entries have a `source`, because two sources of one project must not archive each other's entries. `edited` is set only by changes to what the import writes, so that adding example questions does not cut an entry off from its website. Stages 5 and 6 are updated.
 - An import archives a question that is gone from a page it could read, and pages left out with a path rule. Stages 5 and 6 are updated.
+- The tries of an email or a request are counted in the request itself, not by Payload's jobs. Payload would write the mail server's own error to the log, and that can quote an address.
+- The first summary button says "Yes, send it", because the box below already has a "Send".
 - The template accepted pnpm 9 to 11. It now accepts 12 as well.
 
 ## Open questions for Safi
@@ -137,3 +148,4 @@ The development set gave 96% because Claude wrote both its questions and the key
 1. The wording of the 43 main entries has not been reviewed by Safi.
 2. Should the import read pages of up to 5 MB, in place of 2 MB? One blog post is 2.19 MB.
 3. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.
+4. For M5: the address of a contact form to send to, an SMTP account and the calendar link.

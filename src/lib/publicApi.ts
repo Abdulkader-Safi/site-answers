@@ -5,7 +5,7 @@ import type { Project } from '../payload-types'
 
 /** An error the widget may read. */
 export class PublicError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(readonly status: number, readonly code: string, message: string, readonly retryAfter?: number) {
     super(message)
   }
 }
@@ -39,6 +39,7 @@ export const publicEndpoint =
     let handled: Handled | undefined
     let body: unknown
     let outcome: string | undefined
+    let retryAfter: number | undefined
     try {
       handled = await handle(await getPayload({ config }), request, origin)
       body = handled.body
@@ -47,12 +48,13 @@ export const publicEndpoint =
       const known = error instanceof PublicError ? error : new PublicError(500, 'failed', 'Something went wrong. Try again.')
       status = known.status
       outcome = known.code
+      retryAfter = known.retryAfter
       body = { error: { code: known.code, message: known.message } }
       // The kind of error only. Its message may quote what the visitor typed.
       if (status === 500) console.error(JSON.stringify({ endpoint, error: error instanceof Error ? error.name : 'unknown' }))
     }
     console.log(JSON.stringify({ endpoint, project: handled?.project, outcome, status, ms: Math.round(performance.now() - started) }))
-    return Response.json(body, { status, headers: { ...corsHeaders(status === 403 ? null : origin), 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '60' } : {}) } })
+    return Response.json(body, { status, headers: { ...corsHeaders(status === 403 ? null : origin), 'Cache-Control': 'no-store', ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}) } })
   }
 
 const corsHeaders = (origin: string | null): Record<string, string> => ({

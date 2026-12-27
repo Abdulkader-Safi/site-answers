@@ -1,12 +1,15 @@
 import { createHash } from 'node:crypto'
-import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
-import { commitTransaction, createLocalReq, initTransaction, killTransaction, type Payload, type PayloadRequest } from 'payload'
+import type { Payload } from 'payload'
 
-import { answer, type Command, type Outcome, type Reply, type State } from '../engine'
+import { answer, currentStep, type Command, type Outcome, type ProjectIndex, type Reply, type State, type Step } from '../engine'
 import type { Message } from '../payload-types'
+import { queueDelivery } from '../jobs/queue'
+import { PLACEHOLDER } from './checkAction'
+import { actionIdOf } from './engineSettings'
 import { forProject } from './forProject'
 import { projectIndex } from './projectIndex'
 import { PublicError } from './publicApi'
+import { inTransaction } from './transaction'
 
 const COMMANDS: Command[] = ['start', 'cancel', 'back', 'confirm']
 const MAX_TEXT = 500
@@ -43,6 +46,8 @@ export async function readTurn(request: Request): Promise<VisitorTurn> {
     throw wrong('The request is not valid JSON.')
   }
   const { key, conversationToken, clientMessageId, choiceId, command, pageUrl } = body
+  // A field that no visitor can see. Only a script fills it in.
+  if (body.website) throw wrong('That could not be sent.')
   if (!isRandom(conversationToken) || !isRandom(clientMessageId)) throw wrong('The conversation or message ID is missing.')
   // Postgres cannot store a zero character or half of an emoji.
   const text = typeof body.text === 'string' ? Buffer.from(body.text).toString().replaceAll('\0', '').trim() : ''
@@ -64,47 +69,52 @@ function pageOf(url: string | undefined, origin: string | null): string | undefi
   return page && page.origin === origin ? (page.origin + page.pathname).slice(0, 500) : undefined
 }
 
-const extrasOf = ({ link, choices, suggestions, offerAction, action }: Reply) => ({ link, choices, suggestions, offerAction, action })
-
-const publicMessage = (message: Message) => ({
-  id: String(message.id),
-  text: message.text ?? '',
-  outcome: message.outcome as Outcome,
-  ...(message.extras as Partial<ReturnType<typeof extrasOf>>),
+/** What is stored with a message. Never what the visitor typed: that stays in the conversation's state. */
+const extrasOf = ({ link, choices, suggestions, offerAction, action }: Reply) => ({
+  link, choices, suggestions, offerAction,
+  action: action && { status: action.status, error: action.error },
 })
+
+/** The link of an action opens with what the visitor already said: {{name}} and {{email}}. */
+const filled = (url: string, { name, email }: State) =>
+  url.replace(PLACEHOLDER, (_, key: string) => encodeURIComponent({ name, email }[key.trim()] ?? ''))
+
+/** A stored message as the widget gets it, with the visitor's own details from the state. */
+function publicMessage(message: Message, state: State, index: ProjectIndex) {
+  const { action, link, ...extras } = (message.extras ?? {}) as Partial<ReturnType<typeof extrasOf>>
+  return {
+    id: String(message.id),
+    text: message.text ?? '',
+    outcome: message.outcome as Outcome,
+    ...extras,
+    ...(link && { link: action?.status === 'confirmed' ? { ...link, url: filled(link.url, state) } : link }),
+    ...(action && { action: { ...action, ...(currentStep(state, index) satisfies Step | undefined) } as { status: typeof action.status; error?: string } & Step }),
+  }
+}
 
 export type BotMessage = ReturnType<typeof publicMessage>
 
-/** Two messages of one conversation wait for each other, also when the conversation is not stored yet. */
-async function lock(req: PayloadRequest, visitorToken: string) {
-  const { sessions } = req.payload.db as unknown as PostgresAdapter
-  const session = sessions[String(await req.transactionID)]
-  if (!session) throw new Error('The chat needs a transaction')
-  await session.db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${visitorToken}, 0))`)
-}
-
 /** One message of a visitor: finds the conversation, answers, and stores both sides. */
-export async function chat(payload: Payload, projectId: number, turn: VisitorTurn, origin: string | null) {
+export async function chat(payload: Payload, projectId: number, turn: VisitorTurn, origin: string | null, onSubmission: () => void) {
   // Before the transaction, so that a waiting message never holds one connection while it asks for another.
   const index = await projectIndex(payload, projectId)
   const visitorToken = createHash('sha256').update(`${projectId}:${turn.conversationToken}`).digest('hex')
-  const req = await createLocalReq({}, payload)
-  await initTransaction(req)
-  try {
-    await lock(req, visitorToken)
+  // Two messages of one conversation wait for each other, also when the conversation is not stored yet.
+  return inTransaction(payload, visitorToken, async (req) => {
     const mine = forProject(payload, projectId, req)
     const [known] = await mine.find('conversations', { where: { visitorToken: { equals: visitorToken } }, limit: 1, trash: true })
     if (known) {
       const where = { conversation: { equals: known.id }, clientMessageId: { equals: turn.clientMessageId }, role: { equals: 'bot' } }
       const [before] = await mine.find('messages', { where, limit: 1 })
       if (before) {
-        await commitTransaction(req)
-        return { outcome: 'repeated', conversationToken: turn.conversationToken, messages: [publicMessage(before)] }
+        return { jobs: [], outcome: 'repeated', conversationToken: turn.conversationToken, messages: [publicMessage(before, known.state as State, index)] }
       }
     }
 
     const { text, choiceId, command, clientMessageId } = turn
-    const { state, ...reply } = answer({ text, choiceId, command, index, state: (known?.state ?? {}) as State })
+    const old = (known?.state ?? {}) as State
+    const { state, ...reply } = answer({ text, choiceId, command, index, state: old })
+    const [kind, id] = reply.sourceId.split(':')
     const lastMessageAt = new Date().toISOString()
     // A new message brings an archived conversation back.
     const conversation = known
@@ -114,22 +124,41 @@ export async function chat(payload: Payload, projectId: number, turn: VisitorTur
 
     const tapped = choiceId && (index.entries.get(choiceId)?.entry.title ?? index.actions.get(choiceId)?.action.name)
     const both = { conversation: conversation.id, clientMessageId }
-    await mine.create('messages', { ...both, role: 'visitor', text: text || tapped || command })
-    const [kind, id] = reply.sourceId.split(':')
+    const isDetail = old.action && kind !== 'entry' && !['cancelled', 'confirmed'].includes(reply.action?.status ?? '')
+    await mine.create('messages', { ...both, role: 'visitor', text: tapped || command || (isDetail ? '[detail]' : text) })
+
+    let jobs: Awaited<ReturnType<typeof queueDelivery>>[] = []
+    if (reply.action?.status === 'confirmed') {
+      const action = await mine.get('actions', actionIdOf(reply.action.id))
+      if (!action) throw new Error('The action is gone')
+      const shown = action.results.find((result) => result.blockType === 'link')
+      if (shown) reply.link = { url: shown.url, label: shown.label }
+      if (action.fields?.length) {
+        onSubmission()
+        // Saved before anything is sent, in the same transaction as the reply that says so.
+        const { id: submission, deliveries } = await mine.create('submissions', {
+          action: action.id,
+          actionName: action.name,
+          conversation: conversation.id,
+          pageUrl: pageOf(turn.pageUrl, origin),
+          fieldLabels: action.fields.map(({ name, label }) => ({ name, label })),
+          data: reply.action.answers,
+          deliveries: action.results.flatMap(({ blockType, id: result }) =>
+            blockType === 'link' ? [] : [{ kind: blockType, result: result!, status: 'pending' as const, tries: 0 }]),
+        })
+        jobs = await Promise.all((deliveries ?? []).map(({ id: delivery }) => queueDelivery(req, { project: projectId, submission, delivery: delivery! })))
+      }
+    }
     const said = await mine.create('messages', {
       ...both,
       role: 'bot',
       text: reply.text,
       outcome: reply.outcome,
-      source: reply.sourceId,
+      source: kind === 'action' ? `action:${actionIdOf(id)}` : reply.sourceId,
       entry: kind === 'entry' ? Number(id) : undefined,
       score: reply.score,
       extras: extrasOf({ ...reply, state }),
     })
-    await commitTransaction(req)
-    return { outcome: reply.outcome, conversationToken: turn.conversationToken, messages: [publicMessage(said)] }
-  } catch (error) {
-    await killTransaction(req)
-    throw error
-  }
+    return { jobs, outcome: reply.outcome, conversationToken: turn.conversationToken, messages: [publicMessage(said, state, index)] }
+  })
 }

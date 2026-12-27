@@ -4,11 +4,13 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { buildConfig } from 'payload'
 
+import { Actions } from './collections/Actions'
 import { Conversations } from './collections/Conversations'
 import { Entries } from './collections/Entries'
 import { Messages } from './collections/Messages'
 import { Projects } from './collections/Projects'
 import { Sources } from './collections/Sources'
+import { Submissions } from './collections/Submissions'
 import { Users } from './collections/Users'
 import { jobs, releaseJobs } from './jobs'
 import { isAdmin } from './lib/access'
@@ -34,7 +36,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' - Site Answers' },
   },
-  collections: [Projects, Entries, Sources, Conversations, Messages, Users].map(sentenceLabels),
+  collections: [Projects, Entries, Actions, Sources, Submissions, Conversations, Messages, Users].map(sentenceLabels),
   jobs,
   onInit: releaseJobs,
   email: email(),

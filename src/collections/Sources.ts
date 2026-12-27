@@ -2,7 +2,7 @@ import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isImporting, startImport } from '../jobs/queue'
 import { idOf } from '../lib/contentVersion'
-import { isSitemap } from '../lib/validate'
+import { isHttps } from '../lib/validate'
 import { websiteHosts } from '../lib/websiteHosts'
 
 /** The source in the address, if this user may see it. Throws "sign in first" or "not found" otherwise. */
@@ -61,7 +61,7 @@ export const Sources: CollectionConfig = {
       required: true,
       label: 'Sitemap',
       validate: async (value: string | null | undefined, { data, req }: { data: { project?: number | { id: number } }; req: Parameters<typeof websiteHosts>[1] }) => {
-        const good = isSitemap(value)
+        const good = isHttps(value)
         if (good !== true || !data.project) return good
         const hosts = await websiteHosts(idOf(data.project), req)
         return hosts.includes(new URL(value!).hostname) || "Add this website to the project's allowed websites first."
