@@ -24,15 +24,17 @@ export function ReplaceKey() {
 
   if (!asking) {
     return (
-      <Button buttonStyle="secondary" size="small" onClick={() => setAsking(true)}>
-        Replace key
-      </Button>
+      <div>
+        <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setAsking(true)}>
+          Replace key
+        </Button>
+      </div>
     )
   }
   return (
     <div role="group" aria-label="Replace key">
-      <p>The bot stops working on the website until its script tag has the new key.</p>
-      <Button buttonStyle="error" size="small" disabled={busy} onClick={replace}>
+      <p style={{ margin: '12px 0' }}>The bot stops working on the website until its script tag has the new key.</p>
+      <Button buttonStyle="primary" size="small" disabled={busy} onClick={replace}>
         Replace it now
       </Button>{' '}
       <Button buttonStyle="secondary" size="small" disabled={busy} onClick={() => setAsking(false)}>

@@ -61,6 +61,7 @@ describe('an editor of project A', () => {
     ['PATCH', () => `/projects/${b}`],
     ['DELETE', () => `/projects/${b}`],
     ['POST', () => `/projects/${b}/replace-key`],
+    ['POST', () => `/projects/${b}/delete`],
   ])('gets "not found" for %s on project B', async (method, path) => {
     const body = method === 'PATCH' ? { answer: 'changed', name: 'changed' } : undefined
     const response = await api(method, path(), { token: editor, body })
@@ -108,6 +109,30 @@ it('an editor with no project sees nothing, and an admin sees both', async () =>
     expect((await api('GET', path, { token: nobody })).body.docs ?? []).toEqual([])
     expect((await api('GET', path, { token: admin })).body.totalDocs).toBe(2)
   }
+})
+
+describe('deleting a project', () => {
+  it('needs an admin and the exact name', async () => {
+    expect((await api('POST', `/projects/${a}/delete`, { token: editor, body: { name: 'A' } })).status).toBe(403)
+    expect((await api('DELETE', `/projects/${a}`, { token: admin })).status).toBe(403)
+    expect((await api('DELETE', `/projects?where[id][equals]=${a}`, { token: admin })).status).toBe(403)
+    for (const body of [undefined, {}, { name: 'a' }, { name: 'B' }]) {
+      expect((await api('POST', `/projects/${a}/delete`, { token: admin, body })).status).toBe(400)
+    }
+    expect((await payload.count({ collection: 'projects' })).totalDocs).toBe(2)
+  })
+
+  it('takes its entries and assignments with it, and nothing else', async () => {
+    const c = (await payload.create({ collection: 'projects', data: { name: 'C', slug: 'c' } as never })).id
+    const entry = await forProject(payload, c).create('entries', { title: 'T', answer: 'x' })
+    const { id } = await user('both', 'editor', [a, c])
+    expect((await api('POST', `/projects/${c}/delete`, { token: admin, body: { name: 'C' } })).status).toBe(200)
+    expect(await payload.findByID({ collection: 'entries', id: entry.id, disableErrors: true })).toBeNull()
+    const { projects } = await payload.findByID({ collection: 'users', id, depth: 0 })
+    expect(projects?.map((row) => row.project)).toEqual([a])
+    expect((await payload.count({ collection: 'entries' })).totalDocs).toBe(2)
+    await payload.delete({ collection: 'users', id })
+  })
 })
 
 describe('a visitor', () => {

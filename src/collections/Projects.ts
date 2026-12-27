@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
-import { APIError, type CollectionConfig, type Field } from 'payload'
+import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload'
 
 import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
+import { PROJECT_COLLECTIONS } from '../lib/forProject'
 import { isColour, isOrigin, isSlug, isTimezone, isWebAddress } from '../lib/validate'
 
 /** 18 random bytes are exactly 24 characters of base64url. */
@@ -31,12 +32,32 @@ export const Projects: CollectionConfig = {
   lockDocuments: false,
   access: {
     create: adminOnly,
-    delete: adminOnly,
+    // Only through /delete below, which asks for the name.
+    delete: () => false,
     read: ({ req }) => isAdmin(req.user) || (req.user ? { id: { in: projectIds(req.user) } } : false),
     update: ({ req }) => isAdmin(req.user) || (req.user ? { id: { in: projectIds(req.user) } } : false),
   },
   hooks: {
     beforeChange: [({ data, operation }) => (operation === 'create' ? { ...data, publicKey: newKey() } : data)],
+    beforeDelete: [
+      // Before, not after: deleting the project clears the link, and then nothing says what was in it.
+      async ({ id, req }) => {
+        for (const collection of PROJECT_COLLECTIONS) {
+          await req.payload.delete({ collection, where: { project: { equals: id } }, req })
+        }
+        const { docs: users } = await req.payload.find({
+          collection: 'users',
+          where: { 'projects.project': { equals: id } },
+          pagination: false,
+          depth: 0,
+          req,
+        })
+        for (const user of users) {
+          const projects = user.projects?.filter(({ project }) => project !== id)
+          await req.payload.update({ collection: 'users', id: user.id, data: { projects }, req })
+        }
+      },
+    ],
   },
   endpoints: [
     {
@@ -54,6 +75,26 @@ export const Projects: CollectionConfig = {
           req,
         })
         return Response.json({ publicKey })
+      },
+    },
+    {
+      path: '/:id/delete',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+        const id = Number(req.routeParams?.id)
+        const project = await req.payload.findByID({
+          collection: 'projects',
+          id,
+          overrideAccess: false,
+          user: req.user,
+          req,
+        })
+        if (!isAdmin(req.user)) throw new Forbidden(req.t)
+        const body = await req.json?.().catch(() => null)
+        if (body?.name !== project.name) throw new APIError('The name does not match.', 400, null, true)
+        await req.payload.delete({ collection: 'projects', id, req })
+        return Response.json({ deleted: true })
       },
     },
   ],
@@ -96,6 +137,23 @@ export const Projects: CollectionConfig = {
       },
     },
     {
+      name: 'deleteProject',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data.id),
+        components: { Field: '/admin/DeleteProject#DeleteProject' },
+      },
+    },
+    {
+      name: 'setup',
+      type: 'ui',
+      admin: {
+        condition: (data) => Boolean(data.id),
+        components: { Field: '/admin/ProjectSetup#ProjectSetup' },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {
@@ -104,11 +162,12 @@ export const Projects: CollectionConfig = {
             {
               name: 'allowedOrigins',
               type: 'array',
-              labels: { singular: 'Website', plural: 'Allowed websites' },
+              label: 'Allowed websites',
+              labels: { singular: 'website', plural: 'websites' },
               fields: [{ name: 'origin', type: 'text', required: true, validate: isOrigin }],
             },
             { name: 'timezone', type: 'text', required: true, defaultValue: 'UTC', validate: isTimezone },
-            { name: 'notifyEmails', type: 'array', fields: [{ name: 'email', type: 'email', required: true }] },
+            { name: 'notifyEmails', type: 'array', label: 'Send requests to', labels: { singular: 'email', plural: 'emails' }, fields: [{ name: 'email', type: 'email', required: true }] },
             { name: 'privacyText', type: 'textarea', admin: { description: 'Shown before a visitor sends their details.' } },
             { name: 'privacyUrl', type: 'text', validate: isWebAddress },
           ],
@@ -176,6 +235,7 @@ export const Projects: CollectionConfig = {
             {
               name: 'synonyms',
               type: 'array',
+              labels: { singular: 'word', plural: 'words' },
               admin: { description: 'Words that mean the same here, such as call: zoom, chat, meeting.' },
               fields: [
                 { name: 'word', type: 'text', required: true },
