@@ -21,6 +21,8 @@ export type Item = {
 }
 
 const MAX_ANSWER = 1200
+/** More than any real answer has, HTML included. Keeps a hostile page from taking long. */
+const MAX_HTML = 20_000
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
 
@@ -62,7 +64,7 @@ export function toMarkdown(html: string, base: string): string {
       default: return text
     }
   }
-  const text = inside(parseDocument(html)).replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/ {2,}/g, ' ').trim()
+  const text = inside(parseDocument(html.slice(0, MAX_HTML))).replace(/ +/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
   if (text.length <= MAX_ANSWER) return text
   // Ends with a whole sentence, or else a whole word.
   const cut = text.slice(0, MAX_ANSWER - 3)

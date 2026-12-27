@@ -143,7 +143,8 @@ email, password (Payload auth), name, role (admin, editor), projects (relationsh
 | action                           | group                 | none, or start an action                                 |
 | origin                           | select                | manual, claude, import                                   |
 | sourceUrl, sourceKey, sourceHash | text                  | unique on project and sourceKey                          |
-| edited                           | checkbox              | true once a person or Claude changes an imported entry   |
+| source                           | relationship          | the source it came from. Only that source may archive it |
+| edited                           | checkbox              | true once a person or Claude changes an imported title, answer, topic, link or status, or archives it. Adding example questions does not count|
 | deletedAt                        | date                  | archived: hidden from answers and lists. Payload's trash |
 
 #### sources
@@ -327,7 +328,7 @@ The server owns the conversation, including action progress. The widget keeps th
 
 ### Background tasks
 
-- **Import:** nightly and on demand, one at a time per project, four pages at once, 10-second limit per page. Archives only pages that are missing from a sitemap that loaded correctly, or that return 404 or 410. If more than 30% of entries would be archived, it stops and asks.
+- **Import:** nightly and on demand, one at a time per project, four pages at once, 10-second limit per page. Archives only pages that are missing from a sitemap that loaded correctly, or that return 404 or 410. Leaving a page out with a path rule counts as missing, and a question that is gone from a page that was read is archived too. Entries changed by hand are left as they are. Example questions are written once, when the entry is made, so the ones added later stay. If more than 30% of entries would be archived, it stops, changes nothing and asks. All changes are saved together, or not at all.
 - **Results:** API requests and emails each get their own job, with five tries over about an hour, then "failed" with a resend button. API requests time out after 10 seconds. A 4xx reply other than 408 or 429 is not retried.
 - No job deletes conversations or submissions (FR-LOG-04).
 

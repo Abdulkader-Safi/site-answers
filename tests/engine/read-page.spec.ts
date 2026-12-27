@@ -56,6 +56,10 @@ it('turns HTML answers into safe markdown', () => {
   expect(long.length).toBeLessThanOrEqual(1200)
   expect(long.endsWith('words.')).toBe(true)
   expect(toMarkdown('word '.repeat(400), URL_)).toMatch(/word\.\.\.$/)
+  const start = performance.now()
+  toMarkdown('<b> </b>x<i> </i>'.repeat(100_000), URL_)
+  toMarkdown(`${'<i> </i>'.repeat(100_000)}x`, URL_)
+  expect(performance.now() - start).toBeLessThan(500)
 })
 
 it('follows the path rules', () => {

@@ -4,6 +4,7 @@ import * as migration_20261227_065529_entry_fields from './20261227_065529_entry
 import * as migration_20261227_070716_conversations from './20261227_070716_conversations';
 import * as migration_20261227_072815_texts_parent_index from './20261227_072815_texts_parent_index';
 import * as migration_20261227_081103_business_in_replies from './20261227_081103_business_in_replies';
+import * as migration_20261227_083236_sources from './20261227_083236_sources';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261227_081103_business_in_replies.up,
     down: migration_20261227_081103_business_in_replies.down,
-    name: '20261227_081103_business_in_replies'
+    name: '20261227_081103_business_in_replies',
+  },
+  {
+    up: migration_20261227_083236_sources.up,
+    down: migration_20261227_083236_sources.down,
+    name: '20261227_083236_sources'
   },
 ];

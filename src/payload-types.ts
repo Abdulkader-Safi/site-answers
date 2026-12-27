@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     entries: Entry;
+    sources: Source;
     conversations: Conversation;
     messages: Message;
     users: User;
@@ -80,6 +81,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     entries: EntriesSelect<false> | EntriesSelect<true>;
+    sources: SourcesSelect<false> | SourcesSelect<true>;
     conversations: ConversationsSelect<false> | ConversationsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -257,14 +259,53 @@ export interface Entry {
    */
   topic?: string | null;
   origin: 'manual' | 'claude' | 'import';
+  source?: (number | null) | Source;
   sourceUrl?: string | null;
   sourceKey?: string | null;
   sourceHash?: string | null;
+  /**
+   * The import leaves an entry alone once someone changes its text, topic, link or status.
+   */
   edited?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Reads the pages of a website and makes an entry from each page and each published question.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources".
+ */
+export interface Source {
+  id: number;
+  project?: (number | null) | Project;
+  /**
+   * Often the address of the website with /sitemap.xml after it, such as https://example.com/sitemap.xml
+   */
+  sitemapUrl: string;
+  /**
+   * Such as /blog. Everything under it is read too. Leave empty to read the whole website.
+   */
+  includePaths?: string[] | null;
+  /**
+   * Such as /terms. Entries that came from these pages are archived at the next import.
+   */
+  excludePaths?: string[] | null;
+  enabled?: boolean | null;
+  lastRunAt?: string | null;
+  lastResult?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * What visitors asked, and which entry gave each answer.
@@ -505,6 +546,7 @@ export interface EntriesSelect<T extends boolean = true> {
   suggestions?: T;
   topic?: T;
   origin?: T;
+  source?: T;
   sourceUrl?: T;
   sourceKey?: T;
   sourceHash?: T;
@@ -513,6 +555,21 @@ export interface EntriesSelect<T extends boolean = true> {
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sources_select".
+ */
+export interface SourcesSelect<T extends boolean = true> {
+  project?: T;
+  sitemapUrl?: T;
+  includePaths?: T;
+  excludePaths?: T;
+  enabled?: T;
+  lastRunAt?: T;
+  lastResult?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

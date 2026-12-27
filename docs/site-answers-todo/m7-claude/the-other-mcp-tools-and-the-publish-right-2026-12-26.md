@@ -21,6 +21,7 @@ Everything in the section 6 table.
 - [ ] Same "project not found" for no access and no project
 - [ ] No tool returns submissions or conversations
 - [ ] Isolation tests for each tool
+- [ ] Set `edited` when Claude changes an imported title, answer, topic, link or status (the entries hook only sees people)
 
 ## Covers
 
