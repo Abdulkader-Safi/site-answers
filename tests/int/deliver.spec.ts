@@ -72,7 +72,10 @@ const deliveries = async () => (await mine.find('submissions', { trash: true }))
 const settled = (statuses: string[], tries?: number) => vi.waitFor(async () => {
   const found = await deliveries()
   expect(found.map(({ status }) => status)).toEqual(statuses)
-  if (tries) expect(Math.max(...found.map((one) => one.tries))).toBe(tries)
+  if (!tries) return
+  expect(Math.max(...found.map((one) => one.tries))).toBe(tries)
+  // They do not finish at the same time, and one that was not tried yet is "pending" too.
+  for (const one of found) if (one.status !== 'sent') expect(one.tries).toBe(tries)
 }, 5000)
 /** The clock moves on, and the timer finds what is due. */
 const later = async (minutes: number) => {
