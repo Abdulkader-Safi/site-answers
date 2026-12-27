@@ -39,7 +39,12 @@ h2 { font-size: 16px; line-height: 1.3; font-weight: 600; }
 header p { font-size: 13px; line-height: 1.4; }
 header button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; }
 header button:focus-visible { outline-color: var(--accentText); outline-offset: -3px; }
+header button:disabled { opacity: .5; cursor: default; }
 header svg { width: 20px; height: 20px; }
+header .corner { width: 24px; height: 24px; align-self: flex-start; margin: -4px -2px 0 -8px; cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+header .corner svg { width: 14px; height: 14px; }
+.left .corner { order: 1; margin: -4px 0 0 -8px; cursor: nesw-resize; }
+.left .corner svg { transform: scaleX(-1); }
 .log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column; gap: 10px; position: relative; }
 .log:focus-visible { outline-offset: -3px; }
 .bot, .visitor { max-width: 86%; padding: 10px 14px; border-radius: min(var(--radius), 18px); overflow-wrap: anywhere; }
@@ -86,6 +91,7 @@ form button { height: 42px; padding: 0 16px; font-weight: 600; background: var(-
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 480px) {
   .panel { inset: 0 !important; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; }
+  header .corner { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .panel { animation: open .16s ease-out; }

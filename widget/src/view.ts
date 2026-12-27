@@ -13,7 +13,9 @@ type BotItem = BotMessage & { from: 'bot'; rated?: boolean }
 type Item = VisitorItem | BotItem
 
 /** What is kept while the visitor moves between pages. */
-export type Saved = { open: boolean; draft: string; items: Item[] }
+export type Saved = { open: boolean; draft: string; items: Item[]; size?: Size }
+/** Width and height in pixels, when the visitor chose them. */
+type Size = [number, number]
 
 type Options = {
   parent: HTMLElement
@@ -23,13 +25,19 @@ type Options = {
   ask: (question: Question) => Promise<BotMessage[]>
   /** Tells the owner whether an answer helped. */
   rate: (messageId: string, helpful: boolean) => Promise<unknown>
+  /** The next question belongs to another conversation. */
+  renew?: () => void
 }
 
 const SIZES = { small: ['340px', '480px'], medium: ['380px', '600px'], large: ['440px', '720px'] } as const
+const SMALLEST: Size = [300, 400]
+const LARGEST: Size = [800, 900]
 const PATHS = {
   chat: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z',
   question: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17.5v.01',
   close: 'M6 6l12 12M18 6L6 18',
+  fresh: 'M12 5v14M5 12h14',
+  corner: 'M5 19V5h14',
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]) {
@@ -54,7 +62,7 @@ function icon(name: keyof typeof PATHS): SVGSVGElement {
 export const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
 
 /** Draws the chat. The script tag and the preview in the dashboard both use this. */
-export function mount(first: Config, { parent, saved, save, ask, rate }: Options) {
+export function mount(first: Config, { parent, saved, save, ask, rate, renew }: Options) {
   let config = first
   const state: Saved = saved ?? { open: false, draft: '', items: [] }
 
@@ -71,7 +79,9 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
   const subtitle = el('p')
   const names = el('div', {}, title, subtitle)
   const close = el('button', { type: 'button', ariaLabel: 'Close chat' }, icon('close'))
-  const header = el('header', {}, names, close)
+  const fresh = el('button', { type: 'button', ariaLabel: 'New chat', title: 'New chat' }, icon('fresh'))
+  const corner = el('button', { type: 'button', className: 'corner', ariaLabel: 'Resize chat. Use the arrow keys, or press to switch to the largest size.' }, icon('corner'))
+  const header = el('header', {}, corner, names, fresh, close)
   const log = el('div', { className: 'log', tabIndex: 0, role: 'log', ariaLabel: 'Conversation' })
   const input = el('textarea', { rows: 1, maxLength: 500, placeholder: 'Type a question...', ariaLabel: 'Your question', value: state.draft, enterKeyHint: 'send' })
   // No visitor sees or reaches this one. A script that fills in every field does.
@@ -105,15 +115,25 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
     launcher.ariaLabel = `${text ? `${text}. ` : ''}Open chat: ${config.title}`
   }
 
+  function measure() {
+    const [width, height] = state.size?.map((n) => `${n}px`) ?? SIZES[config.theme.size]
+    root.style.setProperty('--width', width)
+    root.style.setProperty('--height', height)
+  }
+
+  function resize(size?: Size) {
+    state.size = size?.map((n, i) => Math.round(Math.min(LARGEST[i], Math.max(SMALLEST[i], n)))) as Size | undefined
+    measure()
+    grow()
+  }
+
   function dress() {
     const { theme } = config
     root.className = `root ${theme.position}`
     for (const name of ['accent', 'accentText', 'background', 'text', 'botBubble', 'visitorBubble'] as const) {
       root.style.setProperty(`--${name}`, theme[name])
     }
-    const [width, height] = SIZES[theme.size]
-    root.style.setProperty('--width', width)
-    root.style.setProperty('--height', height)
+    measure()
     root.style.setProperty('--radius', `${Number(theme.radius) || 0}px`)
     const system = 'system-ui, sans-serif'
     root.style.setProperty('--font', theme.font === 'website' ? getComputedStyle(document.body).fontFamily || system : system)
@@ -125,7 +145,7 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
     const small = picture()
     if (small) {
       small.addEventListener('error', () => small.remove())
-      header.prepend(small)
+      corner.after(small)
     }
   }
 
@@ -229,6 +249,9 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
   let tail: HTMLElement[] = []
   function draw() {
     for (const node of tail) node.remove()
+    fresh.hidden = !state.items.length
+    // The answer on its way belongs to this chat.
+    fresh.disabled = waiting()
     if (!drawn) log.replaceChildren(el('div', { className: 'bot' }, markdown(config.greeting)))
     let question: HTMLElement | undefined
     for (const item of state.items.slice(drawn)) {
@@ -324,10 +347,52 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
   })
   launcher.addEventListener('click', () => show(true))
   close.addEventListener('click', () => show(false))
+  fresh.addEventListener('click', () => {
+    renew?.()
+    state.items = []
+    drawn = 0
+    draw()
+    keep()
+    input.focus({ preventScroll: true })
+  })
+
+  // The other corner stays where it is, so moving away from it makes the window larger.
+  const outward = () => (config.theme.position === 'left' ? 1 : -1)
+  let from: { x: number; y: number; size: Size; moved: boolean } | undefined
+  corner.addEventListener('pointerdown', (event) => {
+    if (event.button) return
+    corner.setPointerCapture(event.pointerId)
+    from = { x: event.clientX, y: event.clientY, size: [panel.offsetWidth, panel.offsetHeight], moved: false }
+  })
+  corner.addEventListener('pointermove', (event) => {
+    if (!from || !corner.hasPointerCapture(event.pointerId)) return
+    const [x, y] = [event.clientX - from.x, event.clientY - from.y]
+    // A press is never quite still.
+    if (!from.moved && Math.hypot(x, y) < 4) return
+    from.moved = true
+    resize([from.size[0] + x * outward(), from.size[1] - y])
+  })
+  // Most browsers end a drag with a click, straight after this. It is not a press.
+  corner.addEventListener('pointerup', () => {
+    keep()
+    setTimeout(() => (from = undefined))
+  })
+  corner.addEventListener('click', () => {
+    if (from?.moved) return
+    resize(String(state.size) === String(LARGEST) ? undefined : LARGEST)
+    keep()
+  })
+  corner.addEventListener('keydown', (event) => {
+    const step = { ArrowUp: [0, 24], ArrowDown: [0, -24], ArrowLeft: [-24 * outward(), 0], ArrowRight: [24 * outward(), 0] }[event.key]
+    if (!step) return
+    event.preventDefault()
+    resize([panel.offsetWidth + step[0], panel.offsetHeight + step[1]])
+    keep()
+  })
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !event.isComposing) return show(false)
     if (event.key !== 'Tab') return
-    const stops = [...panel.querySelectorAll<HTMLElement>('button, a[href], textarea, input:not(.trap), [tabindex="0"]')]
+    const stops = [...panel.querySelectorAll<HTMLElement>('button:enabled, a[href], textarea, input:not(.trap), [tabindex="0"]')].filter((node) => node.getClientRects().length)
     const [from, to] = event.shiftKey ? [stops[0], stops[stops.length - 1]] : [stops[stops.length - 1], stops[0]]
     if (shadow.activeElement !== from) return
     event.preventDefault()
@@ -356,6 +421,8 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
     },
     update: (next: Config, open?: boolean) => {
       config = next
+      // The preview shows the size that is being chosen for everyone.
+      state.size = undefined
       if (open !== undefined) show(open, false)
       dress()
       drawn = 0

@@ -24,7 +24,7 @@ export function ReplaceKey() {
 
   if (!asking) {
     return (
-      <div>
+      <div style={{ marginBottom: '12px' }}>
         <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setAsking(true)}>
           Replace key
         </Button>
@@ -32,7 +32,7 @@ export function ReplaceKey() {
     )
   }
   return (
-    <div role="group" aria-label="Replace key">
+    <div role="group" aria-label="Replace key" style={{ marginBottom: '12px' }}>
       <p style={{ margin: '12px 0' }}>The bot stops working on the website until its script tag has the new key.</p>
       <Button buttonStyle="primary" size="small" disabled={busy} onClick={replace}>
         Replace it now

@@ -1,0 +1,41 @@
+/* The brand on the admin. Dark only: payload.config.ts sets theme: 'dark'. */
+:root {
+  --font-body: var(--font-brand), system-ui, sans-serif;
+  --style-radius-s: 4px;
+  --style-radius-m: 4px;
+  --style-radius-l: 4px;
+
+  /* Payload builds every surface and border from this one scale. */
+  --color-base-0: #ffffff;
+  --color-base-50: #f4f9fb;
+  --color-base-100: #eaf3f8;
+  --color-base-150: #dcebf3;
+  --color-base-200: #cfe3ee;
+  --color-base-250: #bccfda;
+  --color-base-300: #a7bcc8;
+  --color-base-350: #95abb8;
+  --color-base-400: #849ba8;
+  --color-base-450: #728a98;
+  --color-base-500: #617986;
+  --color-base-550: #556c79;
+  --color-base-600: #4a5d69;
+  --color-base-650: #3b5262;
+  --color-base-700: #2a475a;
+  --color-base-750: #214359;
+  --color-base-800: #1b394c;
+  --color-base-850: #162e3f;
+  --color-base-900: #10222e;
+  --color-base-950: #0b1922;
+  --color-base-1000: #071118;
+
+  --color-success-500: #57a773;
+}
+
+.template-minimal {
+  background: #10222e;
+}
+
+.login__brand img {
+  height: auto;
+  max-width: 100%;
+}

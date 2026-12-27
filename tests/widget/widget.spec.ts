@@ -188,3 +188,69 @@ test('asks once whether an answer helped', async ({ page }) => {
   await expect(panel(page)).toContainText('Ada builds websites.')
   await expect(rating).toHaveCount(0)
 })
+
+test('starts a new chat, and keeps the old one apart', async ({ page }) => {
+  const tokens: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/v1/chat') && request.method() === 'POST') tokens.push(request.postDataJSON().conversationToken)
+  })
+  await open(page)
+  const fresh = panel(page).getByRole('button', { name: 'New chat' })
+  await expect(fresh).toBeHidden()
+  await ask(page, 'what services do you offer')
+  await expect(panel(page)).toContainText('Ada builds websites.')
+  await fresh.click()
+  await expect(box(page)).toBeFocused()
+  await expect(panel(page)).not.toContainText('Ada builds websites.')
+  await expect(fresh).toBeHidden()
+  await page.reload()
+  await expect(panel(page)).toBeVisible()
+  await expect(panel(page)).not.toContainText('Ada builds websites.')
+  await ask(page, 'what services do you offer')
+  await expect(panel(page)).toContainText('Ada builds websites.')
+  expect(new Set(tokens).size).toBe(2)
+})
+
+test('can be resized between two limits, and keeps its size', async ({ page }) => {
+  await page.goto('/plain.html')
+  await launcher(page).click()
+  const corner = panel(page).getByRole('button', { name: /^Resize chat/ })
+  if (page.viewportSize()!.width <= 480) return expect(corner).toBeHidden()
+  await page.setViewportSize({ width: 1200, height: 1000 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const size = async () => {
+    const { width, height } = (await panel(page).boundingBox())!
+    return [Math.round(width), Math.round(height)]
+  }
+  const drag = async (x: number, y: number) => {
+    const at = (await corner.boundingBox())!
+    await page.mouse.move(at.x + 12, at.y + 12)
+    await page.mouse.down()
+    await page.mouse.move(at.x + 12 + x, at.y + 12 + y, { steps: 4 })
+    await page.mouse.up()
+  }
+  const [width, height] = await size()
+  await drag(-60, -40)
+  expect(await size()).toEqual([width + 60, height + 40])
+  await corner.press('ArrowLeft')
+  await corner.press('ArrowDown')
+  expect(await size()).toEqual([width + 84, height + 16])
+  await page.reload()
+  await expect(panel(page)).toBeVisible()
+  expect(await size()).toEqual([width + 84, height + 16])
+  await drag(300, 400)
+  expect(await size()).toEqual([300, 400])
+  await drag(-600, -560)
+  expect(await size()).toEqual([800, 900])
+  await corner.click()
+  expect(await size()).toEqual([width, height])
+  await corner.press('Enter')
+  expect(await size()).toEqual([800, 900])
+  await page.setViewportSize({ width: 700, height: 500 })
+  expect(await size()).toEqual([660, 460])
+  // This one is on the left, so its corner is on the right.
+  await page.setViewportSize({ width: 1200, height: 1000 })
+  await open(page, `${SITE_B}/plain.html`)
+  await drag(60, -40)
+  expect(await size()).toEqual([400, 520])
+})

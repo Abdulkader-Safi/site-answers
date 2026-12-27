@@ -31,7 +31,7 @@ function start(server: string, key: string) {
   }
 
   const stored = read(place)
-  const token: string = stored?.token ?? randomId()
+  let token: string = stored?.token ?? randomId()
 
   async function call<T>(path: string, wait: number, body?: object): Promise<T> {
     const response = await fetch(server + path, {
@@ -59,7 +59,7 @@ function start(server: string, key: string) {
   call<Config>(`/v1/config?key=${encodeURIComponent(key)}`, 10_000)
     .then((config) => {
       const save = (saved: Saved) => write(place, { ...saved, token })
-      const made = mount(config, { parent: document.body, saved: stored, save, ask, rate })
+      const made = mount(config, { parent: document.body, saved: stored, save, ask, rate, renew: () => (token = randomId()) })
       chat = made
       stay(made.host)
       if (early) openWith(early)

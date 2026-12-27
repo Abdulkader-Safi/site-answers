@@ -338,7 +338,7 @@ test('closes missed questions with an entry, a new entry, or by dismissing them'
   const drawer = page.getByRole('dialog')
   // The button is there a moment before it works.
   await expect(async () => {
-    await picker.getByRole('button', { name: /add new/i }).click({ timeout: 1000 })
+    if (!(await drawer.isVisible())) await picker.getByRole('button', { name: /add new/i }).click({ timeout: 1000 })
     await expect(drawer.locator('#field-title')).toBeVisible({ timeout: 2000 })
   }).toPass()
   await drawer.locator('#field-title').fill('Submarines')
@@ -368,7 +368,9 @@ test('closes missed questions with an entry, a new entry, or by dismissing them'
   await page.screenshot({ path: 'test-results/rating.png' })
 
   await page.goto(`${BOT}/admin/collections/projects/${id}`)
-  await expect(page.getByRole('table', { name: 'Numbers per week' }).getByRole('row')).toHaveCount(2)
+  const numbers = page.getByRole('region', { name: 'Numbers per week' })
+  await expect(numbers.getByRole('term')).toHaveText(['Conversations', 'Answered', 'Did you mean', 'Missed', 'Requests sent'])
+  await expect(numbers.getByRole('definition').first()).toHaveText(/^[1-9]/)
   await page.screenshot({ path: 'test-results/numbers.png' })
 })
 

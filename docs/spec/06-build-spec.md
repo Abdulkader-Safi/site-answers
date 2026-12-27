@@ -317,14 +317,17 @@ No tool deletes, and none returns submissions, conversations or users (FR-MCP-05
 
 - **States:** closed, opening, empty, waiting, answered, choices, action step, summary, link shown, sent, failed with retry. Full screen under 480 px.
 - **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()`. The action is its number in the dashboard (FR-WIDG-06).
+- **New chat:** a button in the header, once there is a message and none is waiting. It empties the window and makes a new `conversationToken` (FR-WIDG-07).
+- **Window size:** starts as the project's size. The visitor changes it with the corner, from 300 by 400 to 800 by 900 px and never past the screen. It is kept in `sessionStorage` with the messages. No corner under 480 px (FR-WIDG-08).
 - **Pictures:** `avatarUrl` and `buttonImage` hold a web address, or an uploaded file as a data URL of up to 100,000 characters. The dashboard makes a photo small before it is saved. So there are no files to store, and a backup of the database holds everything. The widget only shows them in an `<img>`, where an SVG cannot run code.
 - **Look:** theme values become CSS variables inside the Shadow DOM. They are checked on save (hex colours, number ranges), so a setting can never inject CSS. The API address comes from the script's own `src`.
 - **Install:** `<script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>`
 
 #### Dashboard
 
+- **Dress:** the logo, icon, font and dark colours of Safi's portfolio, on the dashboard, the sign-in page and the page that connects an app. They are in `src/admin/Brand.tsx`, `src/app/(payload)/custom.scss` and `public/`.
 - **Project setup:** three steps for a new project, and the script tag to copy (FR-STATE-01).
-- **Weekly numbers:** a table on the project page for the last eight weeks, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
+- **Weekly numbers:** on the project page, this week in five tiles and the seven weeks before it in a table, from Monday in UTC: conversations with a message in that week, answered, "did you mean", missed, and requests sent. Archived items count too (FR-LOG-03).
 - **Bot look:** identity and theme fields beside a live preview that uses the real widget, with a contrast warning (FR-PROJ-04, FR-PROJ-06).
 - **Entries:** Payload list and form, filters for topic, status and origin (FR-CONT).
 - **Test page:** question box, reply, score, matched words, runners-up, include drafts, and which action would start (FR-CONT-04, FR-ACT-11).
@@ -436,7 +439,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 
 ### M8: launch on abdulkadersafi.com
 
-- **Builds:** NFR-03, NFR-04, NFR-08
+- **Builds:** NFR-03, NFR-04, NFR-08, FR-WIDG-07, FR-WIDG-08
 - **Tasks:** deploy behind Caddy, nightly backup and one tested restore, load test, README for a new install, bot named "Safi" with its look, about 20 hand-written entries, two actions, script tag on the site.
 - **Exit criteria:** Safi approves the live bot. A restore has worked. The load test meets NFR-01.
 
@@ -512,6 +515,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 ### Shoulds: build in the milestone listed, drop first if time runs short
 
 - [x] **FR-WIDG-06** The website can open the chat from its own buttons, optionally with a question or an action. Check: a "Book a call" button on the page opens the chat on the booking action.
+- [x] **FR-WIDG-07** The visitor can start a new chat. The old one stays in the dashboard. Check: ask a question and press "New chat". The window shows only the greeting, the next question starts another conversation, and both are in the dashboard.
+- [x] **FR-WIDG-08** The visitor can make the chat window larger or smaller, between a smallest and a largest size. On a phone it fills the screen. Check: drag the corner, use the arrow keys, or press the corner once. The window stops at both limits, never leaves the screen, and has the same size on the next page.
 - [x] **FR-ANS-07** A short follow-up is read with the subject of the last answer. Check: after the websites answer, "how much" returns the website price entry when one exists.
 - [x] **FR-ANS-09** The bot remembers what the visitor said in this conversation, such as their name or email, and does not ask for it twice. Check: after "hi, i'm Sam", the booking action offers "Sam" as the name to confirm.
 - [x] **FR-ACT-09** A question asked in the middle of an action is answered, and then the action continues. Check: "how much does it cost?" at the phone step gets the price answer, then the phone question again.

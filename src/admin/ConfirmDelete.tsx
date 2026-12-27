@@ -3,6 +3,8 @@ import { Button, toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import './panels.css'
+
 type Props = { id: number; name: string; contents: string }
 
 export function ConfirmDelete({ id, name, contents }: Props) {
@@ -30,8 +32,8 @@ export function ConfirmDelete({ id, name, contents }: Props) {
 
   if (!open) {
     return (
-      <div>
-        <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setOpen(true)}>
+      <div style={{ marginBottom: '12px' }}>
+        <Button buttonStyle="secondary" className="sa-danger" size="small" margin={false} onClick={() => setOpen(true)}>
           Delete project
         </Button>
       </div>
@@ -52,7 +54,7 @@ export function ConfirmDelete({ id, name, contents }: Props) {
         onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
         style={{ width: '100%', padding: '8px' }}
       />
-      <Button buttonStyle="primary" size="small" disabled={busy || typed !== name} onClick={remove}>
+      <Button buttonStyle="secondary" className="sa-danger" size="small" disabled={busy || typed !== name} onClick={remove}>
         Delete for good
       </Button>{' '}
       <Button buttonStyle="secondary" size="small" disabled={busy} onClick={() => setOpen(false)}>
