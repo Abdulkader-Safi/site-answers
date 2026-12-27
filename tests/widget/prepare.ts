@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { Client } from 'pg'
 
-import { env } from './env'
+import { BOT, env, KEY_A } from './env'
 
 // Its own database, so that it can run beside the other tests. Made new each time.
 const name = new URL(env.DATABASE_URL).pathname.slice(1)
@@ -15,3 +15,9 @@ await client.end()
 const run = (...args: string[]) => execFileSync('pnpm', args, { stdio: 'inherit', env: { ...process.env, ...env } })
 run('migrate')
 run('payload', 'run', 'tests/widget/seed.ts')
+
+// The Next.js sample, as its owner would build it.
+execFileSync('pnpm', ['exec', 'next', 'build', 'widget/samples/next'], {
+  stdio: 'inherit',
+  env: { ...process.env, NEXT_PUBLIC_BOT: BOT, NEXT_PUBLIC_KEY: KEY_A },
+})

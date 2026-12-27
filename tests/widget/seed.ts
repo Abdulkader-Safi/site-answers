@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { forProject } from '../../src/lib/forProject'
-import { ADMIN, KEY_A, KEY_B, KEY_C, SITE_A, SITE_B, SITE_C } from './env'
+import { ADMIN, KEY_A, KEY_B, KEY_C, NEXT_SITE, SITE_A, SITE_B, SITE_C } from './env'
 
 export const LONG = Array.from({ length: 14 }, (_, i) => `Paragraph ${i + 1} of a long answer that does not fit in the window at once.`).join('\n\n')
 const HOSTILE = [
@@ -24,7 +24,7 @@ const project = async (name: string, key: string, origin: string, services: stri
   await add('Show me formatting', HOSTILE, ['show me formatting'], { suggestions: [first.id, long.id] })
   await payload.update({ collection: 'projects', id, data: { suggestedEntries: [first.id, long.id] } })
 }
-await project('Ada', KEY_A, SITE_A, 'Ada builds websites.', { title: 'Ask Ada', subtitle: 'Usually right', greeting: 'Hi, this is **Ada**.' })
+await project('Ada', KEY_A, SITE_A, 'Ada builds websites.', { title: 'Ask Ada', subtitle: 'Usually right', greeting: 'Hi, this is **Ada**.', allowedOrigins: [SITE_A, NEXT_SITE].map((origin) => ({ origin })) })
 await project('Bert', KEY_B, SITE_B, 'Bert bakes bread.', {
   greeting: 'Hello from Bert.',
   theme: { accent: '#7a1f4d', accentText: '#ffffff', background: '#1b1b1f', text: '#f4f4f6', botBubble: '#2c2c33', visitorBubble: '#5a2142', radius: 0, position: 'left', size: 'small', font: 'system', icon: 'question' },

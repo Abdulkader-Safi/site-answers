@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { BOT, env, SITE_A } from './tests/widget/env'
+import { BOT, env, NEXT_SITE, SITE_A } from './tests/widget/env'
 
 export default defineConfig({
   testDir: 'tests/widget',
@@ -19,6 +19,7 @@ export default defineConfig({
   webServer: [
     // The production build, so run "pnpm build" first.
     { command: 'pnpm exec next start -p 4100', url: `${BOT}/healthz`, env, reuseExistingServer: false },
+    { command: 'pnpm exec next start widget/samples/next -p 4105', url: NEXT_SITE, reuseExistingServer: false },
     { command: 'pnpm exec tsx tests/widget/site.ts', url: `${SITE_A}/plain.html`, reuseExistingServer: false },
   ],
 })

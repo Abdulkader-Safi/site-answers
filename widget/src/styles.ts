@@ -57,6 +57,7 @@ textarea {
   flex: 1; min-width: 0; resize: none; height: 42px; min-height: 42px; max-height: 120px; padding: 9px 12px; font-size: 16px; line-height: 22px;
   border: 1px solid color-mix(in srgb, var(--text) 60%, transparent); border-radius: min(var(--radius), 12px);
 }
+li + li { margin-top: 4px; }
 textarea:focus-visible { outline-offset: 0; }
 textarea::placeholder { color: inherit; opacity: .72; }
 form button { height: 42px; padding: 0 16px; font-weight: 600; background: var(--accent); color: var(--accentText); border-radius: min(var(--radius), 12px); }
