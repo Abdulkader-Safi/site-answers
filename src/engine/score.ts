@@ -188,10 +188,12 @@ export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
 }
 
 /** An action fits when a phrase is said, or one word from every group. */
-export function scoreAction(item: IndexedAction, line: Line, index: ProjectIndex): number {
-  if (blocked(item.avoid, line)) return 0
-  if (item.phrases.some((p) => find(p, line.stems) >= 0)) return 1
-  const { hit, points } = matchGroups(item.groups, line)
-  if (points < MIN_KEYED || hit < item.groups.length) return 0
-  return GROUP_SHARE + (1 - GROUP_SHARE) * covered(line, item.all, index)
+export function scoreAction(item: IndexedAction, line: Line, index: ProjectIndex): { score: number; matched: string[] } {
+  const none = { score: 0, matched: [] }
+  if (blocked(item.avoid, line)) return none
+  const phrase = item.phrases.find((p) => find(p, line.stems) >= 0)
+  if (phrase) return { score: 1, matched: [phrase.join(' ')] }
+  const { hit, points, matched } = matchGroups(item.groups, line)
+  if (points < MIN_KEYED || hit < item.groups.length) return none
+  return { score: GROUP_SHARE + (1 - GROUP_SHARE) * covered(line, item.all, index), matched }
 }

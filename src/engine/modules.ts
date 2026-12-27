@@ -185,7 +185,7 @@ export function startAction(turn: Turn): Proposal | undefined {
   // "Can I talk to a person, not a bot" may be an entry's own question.
   if ((turn.ranked[0]?.match ?? 0) >= EXACT) return undefined
   const best = [...turn.index.actions.values()]
-    .map((item) => ({ item, score: scoreAction(item, turn.line, turn.index) }))
+    .map((item) => ({ item, ...scoreAction(item, turn.line, turn.index) }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score || (b.item.action.priority ?? 0) - (a.item.action.priority ?? 0))[0]
   return best && { ...beginAction(best.item.action, turn), score: best.score }

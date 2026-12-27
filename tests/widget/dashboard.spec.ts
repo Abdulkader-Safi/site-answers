@@ -1,7 +1,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { ADMIN, BOT, SITE_C } from './env'
-import { ask, expect, launcher, open, panel, test } from './visitor'
+import { answer, ask, expect, launcher, open, panel, test } from './visitor'
 
 // These change one project, so they run one after the other, and in one browser.
 test.describe.configure({ mode: 'serial' })
@@ -136,4 +136,72 @@ test('imports from a website, shows what happened, and asks before it archives a
   await page.getByRole('button', { name: 'Archive 1,200 entries and finish the import' }).click()
   expect(approved).toBe(1200)
   await expect(page.getByText('1 entry added, 0 changed, 1,200 archived, 1 page failed.')).toBeVisible()
+})
+
+test('shows a request, archives and restores it, and asks before it deletes one for good', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { call, id } = await owner(page.context().request)
+  await page.context().addCookies([{ name: 'payload-tenant', value: String(id), url: BOT }])
+  await call('PATCH', `/projects/${id}`, { notifyEmails: [{ email: 'owner@example.com' }] })
+
+  // The test page, before anything is sent.
+  await page.goto(`${BOT}/admin/test`)
+  await page.getByLabel(/^Ask .* a question/).fill('book a call')
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await expect(page.getByText('It starts an action')).toBeVisible()
+  await expect(page.getByText('Email the details to owner@example.com')).toBeVisible()
+  await page.screenshot({ path: 'test-results/test-page.png', fullPage: true })
+
+  await open(page, `${SITE_C}/plain.html`)
+  await ask(page, 'book a call')
+  for (const text of ['Sam', 'sam@example.com', 'Big', 'skip']) await answer(page, text)
+  await expect(panel(page).getByRole('button', { name: 'Yes, send it' })).toBeVisible()
+  await page.screenshot({ path: 'test-results/summary.png' })
+  await panel(page).getByRole('button', { name: 'Yes, send it' }).click()
+  await expect(panel(page)).toContainText('Thanks. We will write to you.')
+
+  const list = `${BOT}/admin/collections/submissions`
+  // Other tests send requests to other projects at the same time.
+  const mine = `/submissions?where[project][equals]=${id}`
+  await page.goto(list)
+  await expect(page.getByRole('cell', { name: 'New', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Book a call' }).click()
+  await expect(page.getByText('sam@example.com')).toBeVisible()
+  await expect(page.getByText('The mail server is not set up on this server.')).toBeVisible()
+  await page.screenshot({ path: 'test-results/request.png', fullPage: true })
+
+  const pick = () => page.getByRole('row').nth(1).getByRole('checkbox').check()
+  await page.goto(list)
+  await pick()
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /confirm/i }).click()
+  await expect(page.getByRole('row')).toHaveCount(0)
+  await page.goto(`${list}/trash`)
+  await pick()
+  await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /confirm/i }).click()
+  await expect.poll(async () => (await call('GET', mine)).totalDocs).toBe(1)
+  await page.goto(list)
+  await expect(page.getByRole('link', { name: 'Book a call' })).toBeVisible()
+
+  await pick()
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  const sure = page.getByRole('dialog')
+  await sure.getByRole('checkbox').check()
+  await page.screenshot({ path: 'test-results/delete.png' })
+  expect((await call('GET', mine)).totalDocs).toBe(1)
+  await sure.getByRole('button', { name: /confirm/i }).click()
+  await expect.poll(async () => (await call('GET', `${mine}&trash=true`)).totalDocs).toBe(0)
+})
+
+test('sets up an action and sends a test from its page', async ({ page }) => {
+  const { call, id } = await owner(page.context().request)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.context().addCookies([{ name: 'payload-tenant', value: String(id), url: BOT }])
+  const { docs } = await call('GET', `/actions?where[project][equals]=${id}`)
+  await page.goto(`${BOT}/admin/collections/actions/${docs[0].id}`)
+  await page.getByRole('button', { name: 'Send a test' }).click()
+  await expect(page.getByText('Email: The mail server is not set up on this server.')).toBeVisible()
+  await page.screenshot({ path: 'test-results/action.png', fullPage: true })
 })

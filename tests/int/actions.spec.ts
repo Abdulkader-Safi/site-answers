@@ -62,6 +62,21 @@ it('starts on at least eight of ten ways to ask for a meeting', async () => {
   expect(replies.filter((reply) => reply.action?.id === id).length).toBeGreaterThanOrEqual(8)
 })
 
+it('explains on the test page which action starts, and does nothing', async () => {
+  const link = { blockType: 'link', label: 'Pick a time', url: 'https://cal.com/me' }
+  const { id } = (await make({ results: [{ ...email, to: [{ email: 'me@example.com' }] }, request, link] })).body.doc
+  const test = async (text: string) => (await api('POST', `/projects/${a}/test`, { token: editor, body: { text } })).body
+  const { action, reply } = await test('can we schedule a zoom')
+  expect(reply.outcome).toBe('action')
+  expect(action).toMatchObject({
+    id, name: 'Book a meeting', matched: ['schedul', 'zoom'], asks: ['Your name', 'Email'],
+    results: ['Email the details to me@example.com', 'Send the details to example.com', 'Show the link "Pick a time"'],
+  })
+  expect(JSON.stringify(action)).not.toContain('top-secret')
+  expect((await test('i read a book')).action).toBeNull()
+  for (const collection of ['submissions', 'conversations', 'payload-jobs'] as const) expect((await payload.count({ collection })).totalDocs).toBe(0)
+})
+
 it('offers an action from an entry, on the opening screen and when nothing fits', async () => {
   const { id } = (await make()).body.doc
   const key = `action-${id}`
