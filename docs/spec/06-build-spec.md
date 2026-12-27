@@ -480,9 +480,9 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [ ] **FR-LOG-04** Conversations and submissions are kept forever by default. The owner can archive them, one or many at a time, and restore them. An admin can also delete one for good. Check: nothing is removed by a scheduled job. Archived items leave the normal lists and can be brought back. A permanent delete asks for confirmation and removes the visitor's details.
 - [ ] **FR-STATE-01** Empty states: a new project shows what to do first (import, add entry, copy script tag). Check: a project with no entries shows those three steps, and its widget offers only the contact action, if one is set.
 - [ ] **FR-STATE-02** Loading and errors in the widget: a typing indicator while waiting, and a retry button if a message fails. Check: with the network cut mid-chat, the message stays and can be sent again without being saved twice.
-- [ ] **FR-STATE-03** Confirm before destructive actions: deleting a project requires typing its name and says what goes with it. Check: the delete button is disabled until the name matches.
-- [ ] **FR-USER-01** Dashboard users sign in with email and password, and can reset the password by email. There is no public sign-up. Check: only an admin can create a user.
-- [ ] **FR-USER-02** Editors see and change only the projects assigned to them. Check: an editor who opens another project's entry by its direct address, or through the API, gets "not found".
+- [x] **FR-STATE-03** Confirm before destructive actions: deleting a project requires typing its name and says what goes with it. Check: the delete button is disabled until the name matches.
+- [x] **FR-USER-01** Dashboard users sign in with email and password, and can reset the password by email. There is no public sign-up. Check: only an admin can create a user.
+- [x] **FR-USER-02** Editors see and change only the projects assigned to them. Check: an editor who opens another project's entry by its direct address, or through the API, gets "not found".
 
 ### MVP: non-functional
 

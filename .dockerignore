@@ -1,0 +1,14 @@
+.git
+.next
+.claude
+.vscode
+.env
+.env.*
+node_modules
+docs
+tests
+scripts
+backups
+*.md
+*.tsbuildinfo
+next-env.d.ts

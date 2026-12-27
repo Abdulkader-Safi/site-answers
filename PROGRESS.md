@@ -5,7 +5,7 @@
 | Milestone | Status |
 | --- | --- |
 | M0: de-risk the answers | Done, 2026-12-27 |
-| M1: app, projects and separation | In progress |
+| M1: app, projects and separation | Done, 2026-12-27 |
 | M2 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
@@ -20,6 +20,15 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: `ASK` is now 0.80 and `ANSWER` 0.66 (0.55 when every keyword group matched). The new score works on another scale, so the old values no longer apply.
 - 2026-12-27: Safi accepted the second blind set as the held-out set, in place of writing 50 questions. M0 is closed.
 - 2026-12-27: the app moves from `site-answer/` to the repo root, as the spec says (Safi).
+- 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
+- 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
+
+## M1 checks
+
+- Two installs ran side by side on the laptop, each with its own database, users and sessions.
+- 39 tests go through the real API on Postgres 17, with two projects and an editor on one of them.
+- The steps CI runs pass on a fresh clone. CI itself has not run, because nothing is pushed.
+- Not checked yet: an install on a real server behind Caddy (M8), a real mail server (M5), and how the widget treats a paused or empty project (M3).
 
 ## M0 numbers
 
@@ -73,6 +82,9 @@ The development set gave 96% because Claude wrote both its questions and the key
 
 ## Deviations from the spec
 
+- A small `entries` collection (title, answer, questions) came in M1, not M2. Separation cannot be tested without something that belongs to a project.
+- `users.projects` is a list of rows with one project each, not a plain relationship, because the multi-tenant plugin reads that shape.
+- `projects` has no `suggestedEntries` or `contactAction` yet. They come with the entries (M2) and actions (M5).
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
 - Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
 - Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.

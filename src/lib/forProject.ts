@@ -1,0 +1,60 @@
+import type { CollectionSlug, DataFromCollectionSlug, Payload, PayloadRequest, Sort, Where } from 'payload'
+
+/** Every collection that belongs to a project. The plugin and project deletion use this list too. */
+export const PROJECT_COLLECTIONS = ['entries'] as const satisfies CollectionSlug[]
+export type ProjectCollection = (typeof PROJECT_COLLECTIONS)[number]
+
+type Doc<C extends ProjectCollection> = DataFromCollectionSlug<C>
+type Data<C extends ProjectCollection> = Omit<Doc<C>, 'id' | 'project' | 'createdAt' | 'updatedAt'>
+
+/**
+ * The only way public, import and MCP code may reach data. Everything it returns or changes
+ * belongs to this one project.
+ *
+ * The ID must come from the public key or the signed-in user, never from an ID the browser sent.
+ */
+export const forProject = (payload: Payload, projectId: number, req?: PayloadRequest) => {
+  // An empty ID would turn "equals" into no filter at all, or match nothing in a confusing way.
+  if (!Number.isSafeInteger(projectId) || projectId < 1) throw new Error('forProject needs a project ID')
+
+  const mine = (where?: Where): Where => ({ and: [{ project: { equals: projectId } }, ...(where ? [where] : [])] })
+  const one = (id: number) => mine({ id: { equals: id } })
+  // Linked documents are left as IDs, so nothing is loaded that was not asked for by project.
+  const fixed = { depth: 0, overrideAccess: true, req } as const
+
+  return {
+    find: async <C extends ProjectCollection>(
+      collection: C,
+      { where, limit = 0, sort }: { where?: Where; limit?: number; sort?: Sort } = {},
+    ) => {
+      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, pagination: false, ...fixed })
+      return docs as Doc<C>[]
+    },
+
+    /** Null when the project has no such document, even if another project does. */
+    get: async <C extends ProjectCollection>(collection: C, id: number) => {
+      const { docs } = await payload.find({ collection, where: one(id), limit: 1, pagination: false, ...fixed })
+      return (docs[0] as Doc<C> | undefined) ?? null
+    },
+
+    create: async <C extends ProjectCollection>(collection: C, data: Data<C>) =>
+      (await payload.create({ collection, data: { ...data, project: projectId } as never, ...fixed })) as Doc<C>,
+
+    update: async <C extends ProjectCollection>(collection: C, id: number, data: Partial<Data<C>>) => {
+      const { docs, errors } = await payload.update({
+        collection,
+        where: one(id),
+        data: { ...data, project: projectId } as never,
+        ...fixed,
+      })
+      if (errors.length) throw new Error(errors[0].message)
+      return (docs[0] as Doc<C> | undefined) ?? null
+    },
+
+    remove: async <C extends ProjectCollection>(collection: C, id: number) => {
+      const { docs, errors } = await payload.delete({ collection, where: one(id), ...fixed })
+      if (errors.length) throw new Error(errors[0].message)
+      return docs.length === 1
+    },
+  }
+}

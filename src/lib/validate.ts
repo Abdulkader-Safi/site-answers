@@ -1,0 +1,29 @@
+type Text = string | null | undefined
+
+/** An exact website address with nothing after it, such as https://example.com */
+export const isOrigin = (value: Text): true | string => {
+  const message = 'Use the exact address with no path, such as https://example.com'
+  if (!value || !URL.canParse(value)) return message
+  const { origin, protocol } = new URL(value)
+  return origin === value && /^https?:$/.test(protocol) ? true : message
+}
+
+export const isWebAddress = (value: Text): true | string =>
+  !value || (URL.canParse(value) && /^https?:$/.test(new URL(value).protocol))
+    ? true
+    : 'Use a full address that starts with https:// or http://'
+
+export const isColour = (value: Text): true | string =>
+  /^#[0-9a-f]{6}$/i.test(value ?? '') || 'Use a hex colour, such as #1a73e8'
+
+export const isTimezone = (value: Text): true | string => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value || 'none' })
+    return true
+  } catch {
+    return 'Use a timezone name, such as Europe/London'
+  }
+}
+
+export const isSlug = (value: Text): true | string =>
+  /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value ?? '') || 'Use small letters, numbers and hyphens'

@@ -67,17 +67,19 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    projects: Project;
+    entries: Entry;
     users: User;
     'payload-kv': PayloadKv;
-    'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    entries: EntriesSelect<false> | EntriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
@@ -117,10 +119,119 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  name: string;
+  /**
+   * A short name, such as my-site.
+   */
+  slug: string;
+  /**
+   * A paused project gives no answers, and its widget is hidden.
+   */
+  status: 'active' | 'paused';
+  publicKey?: string | null;
+  allowedOrigins?:
+    | {
+        origin: string;
+        id?: string | null;
+      }[]
+    | null;
+  timezone: string;
+  notifyEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown before a visitor sends their details.
+   */
+  privacyText?: string | null;
+  privacyUrl?: string | null;
+  botName: string;
+  title?: string | null;
+  subtitle?: string | null;
+  avatarUrl?: string | null;
+  greeting: string;
+  smallTalk: {
+    greeting: string;
+    thanks: string;
+    goodbye: string;
+    /**
+     * When a visitor asks who or what the bot is.
+     */
+    about: string;
+    /**
+     * When nothing fits the question.
+     */
+    unknown: string;
+  };
+  theme: {
+    accent: string;
+    accentText: string;
+    background: string;
+    text: string;
+    botBubble: string;
+    visitorBubble: string;
+    /**
+     * Corner size in pixels, 0 to 32.
+     */
+    radius: number;
+    font: 'website' | 'system';
+    size: 'small' | 'medium' | 'large';
+    icon: 'chat' | 'question' | 'avatar';
+    position: 'left' | 'right';
+  };
+  /**
+   * Words that mean the same here, such as call: zoom, chat, meeting.
+   */
+  synonyms?:
+    | {
+        word: string;
+        alternatives: string[];
+        id?: string | null;
+      }[]
+    | null;
+  contentVersion: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "entries".
+ */
+export interface Entry {
+  id: number;
+  project?: (number | null) | Project;
+  title: string;
+  answer: string;
+  /**
+   * Ways a visitor might ask this. Press Enter after each one. More is better.
+   */
+  questions?: string[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  name: string;
+  /**
+   * Admins see every project. Editors see only the projects listed here.
+   */
+  role: 'admin' | 'editor';
+  projects?:
+    | {
+        project: number | Project;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -160,24 +271,6 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-locked-documents".
- */
-export interface PayloadLockedDocument {
-  id: number;
-  document?: {
-    relationTo: 'users';
-    value: number | User;
-  } | null;
-  globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
@@ -212,9 +305,93 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  status?: T;
+  publicKey?: T;
+  allowedOrigins?:
+    | T
+    | {
+        origin?: T;
+        id?: T;
+      };
+  timezone?: T;
+  notifyEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  privacyText?: T;
+  privacyUrl?: T;
+  botName?: T;
+  title?: T;
+  subtitle?: T;
+  avatarUrl?: T;
+  greeting?: T;
+  smallTalk?:
+    | T
+    | {
+        greeting?: T;
+        thanks?: T;
+        goodbye?: T;
+        about?: T;
+        unknown?: T;
+      };
+  theme?:
+    | T
+    | {
+        accent?: T;
+        accentText?: T;
+        background?: T;
+        text?: T;
+        botBubble?: T;
+        visitorBubble?: T;
+        radius?: T;
+        font?: T;
+        size?: T;
+        icon?: T;
+        position?: T;
+      };
+  synonyms?:
+    | T
+    | {
+        word?: T;
+        alternatives?: T;
+        id?: T;
+      };
+  contentVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "entries_select".
+ */
+export interface EntriesSelect<T extends boolean = true> {
+  project?: T;
+  title?: T;
+  answer?: T;
+  questions?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  projects?:
+    | T
+    | {
+        project?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -240,17 +417,6 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-locked-documents_select".
- */
-export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
