@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { ADMIN, BOT, SITE_C } from './env'
 import { answer, ask, expect, launcher, open, panel, test } from './visitor'
@@ -74,6 +74,11 @@ test('shows a change at once in the preview, and on the website after it is save
   await expect(visitor.getByRole('dialog')).toHaveCSS('border-radius', '3px')
 })
 
+const pick = async (page: Page, field: string, name: string) => {
+  await page.locator(`#field-theme__${field}`).click()
+  await page.getByRole('option', { name, exact: true }).click()
+}
+
 test('puts an uploaded image and a text on the button', async ({ page, browser }) => {
   test.setTimeout(40_000)
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -81,17 +86,9 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   await page.goto(`${BOT}/admin/collections/projects/${id}`)
   await page.getByRole('button', { name: 'Look' }).click()
   const launcher = page.getByTestId('preview').locator('button.launcher')
-  const pick = async (field: string, name: string) => {
-    const option = page.getByRole('option', { name, exact: true })
-    // The form draws itself again a moment after a change, which closes an open list.
-    await expect(async () => {
-      if (!(await option.isVisible())) await page.locator(`#field-theme__${field}`).click()
-      await option.click({ timeout: 1000 })
-    }).toPass()
-  }
 
   await expect(page.locator('#field-theme__buttonText')).toHaveCount(0)
-  await pick('icon', 'My own image')
+  await pick(page, 'icon', 'My own image')
   await expect(page.getByText('there is no button image yet')).toBeVisible()
   const file = page.getByTestId('field-theme__buttonImage-file')
   await file.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not an image') })
@@ -101,9 +98,9 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onload="parent.hacked=1"><script>parent.hacked=1</script><circle cx="12" cy="12" r="10" fill="gold"/></svg>'
   await file.setInputFiles({ name: 'sun.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) })
   await expect(launcher.locator('img.inside')).toBeVisible()
-  await pick('buttonImageFit', 'Fills the whole button')
+  await pick(page, 'buttonImageFit', 'Fills the whole button')
   await expect(launcher.locator('img')).toHaveCSS('width', '56px')
-  await pick('buttonShows', 'An icon and a text')
+  await pick(page, 'buttonShows', 'An icon and a text')
   await page.locator('#field-theme__buttonText').fill('Need a hand?')
   await expect(launcher).toHaveText('Need a hand?')
   await page.locator('#field-theme__buttonText').scrollIntoViewIfNeeded()
@@ -129,7 +126,7 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   })
   await file.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') })
   await expect(launcher.locator('img')).toHaveAttribute('src', /^data:image\/webp/)
-  await pick('buttonShows', 'A text')
+  await pick(page, 'buttonShows', 'A text')
   await expect(launcher.locator('img, svg')).toHaveCount(0)
   await page.getByRole('button', { name: 'Save' }).click()
   await visitor.waitForTimeout(500)
@@ -138,6 +135,25 @@ test('puts an uploaded image and a text on the button', async ({ page, browser }
   expect((await call('GET', `/projects/${id}`)).theme.buttonImage.length).toBeLessThan(40_000)
   await call('PATCH', `/projects/${id}`, { theme: { buttonShows: 'icon', icon: 'chat', buttonImage: '', buttonImageFit: 'inside' } })
   await visitor.context().close()
+})
+
+test('shows the field for a choice made while the server still answers the one before', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const { id } = await owner(page.context().request)
+  await page.goto(`${BOT}/admin/collections/projects/${id}`)
+  await page.getByRole('button', { name: 'Look' }).click()
+  await expect(page.locator('#field-theme__buttonText')).toHaveCount(0)
+  await page.route(`**/admin/collections/projects/${id}`, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((done) => setTimeout(done, 1500))
+    await route.continue()
+  })
+  const asked = page.waitForRequest((request) => request.method() === 'POST' && request.url().includes('/admin/'))
+  await pick(page, 'icon', 'Question mark')
+  await asked
+  // Just before the slow answer comes, so that it lands before the form asks again.
+  await page.waitForTimeout(1300)
+  await pick(page, 'buttonShows', 'An icon and a text')
+  await expect(page.locator('#field-theme__buttonText')).toBeVisible({ timeout: 8000 })
 })
 
 test('follows what the owner publishes, suggests and pauses', async ({ page }) => {

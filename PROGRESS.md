@@ -36,6 +36,8 @@ Tasks are cards in `docs/site-answers-todo`.
 - 20 projects of 5,000 entries at 10 messages a second fit in 2 GB, with 95% of replies within 40 ms. NFR-01 and NFR-04 are ticked when the server shows the same.
 - The first reply of a very large project after a restart takes up to 1.7 seconds.
 - Payload does not validate a field that its condition hides. Pictures are checked in a hook for that reason.
+- `scripts/patchPayload.mjs` repairs a bug in Payload 3.97.0 (issue 18425). Remove it when a stable version has the fix.
+- A write straight to the database also moves `updatedAt`, unless it is sent as `null`.
 
 ## M7 checks
 
