@@ -12,7 +12,7 @@
 | M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
 | M6: missed questions and numbers | Done, 2026-12-27 |
 | M7: Claude access | Done, 2026-12-27, but for Claude Cowork, which needs a public address |
-| M8 | Started. Own button, backup, load test and Payload's MCP plugin are done on the laptop. The server, the content and the launch wait for Safi |
+| M8 | Started. Own button, backup, load test and Payload's MCP plugin are done on the laptop. The deployment has a checklist, `docs/deploy-checklist.md`. The server, the content and the launch wait for Safi |
 
 Tasks are cards in `docs/site-answers-todo`.
 

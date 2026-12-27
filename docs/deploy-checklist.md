@@ -33,6 +33,7 @@ For putting Site Answers on a server that has Docker, Compose and Caddy. Work fr
 - [ ] Get the code
 
   ```
+  sudo mkdir /var/www/bot.example.com && sudo chown $USER: /var/www/bot.example.com
   git clone https://github.com/Abdulkader-Safi/site-answers.git /var/www/bot.example.com
   cd /var/www/bot.example.com
   ```
