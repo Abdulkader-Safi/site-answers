@@ -50,7 +50,7 @@ It can also start an action. Use the number at the end of the action's address i
 <button onclick="SiteAnswers.open({ action: 3 })">Book a call</button>
 ```
 
-If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A project picture also needs its own address in `img-src`. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
+If the website sends a Content Security Policy, add the bot's address to `script-src` and `connect-src`. A picture from a web address also needs that address in `img-src`, and an uploaded one needs `data:` there. Browsers keep the widget for an hour, so an update of the app can take that long to reach visitors. Changes to the look and the answers show at once.
 
 ## Import a website
 

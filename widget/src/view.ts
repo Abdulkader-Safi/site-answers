@@ -86,9 +86,23 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
   const keep = () => save?.(state)
   const waiting = () => state.items.some((item) => item.from === 'visitor' && item.status === 'waiting')
 
-  function picture(): HTMLImageElement | null {
-    if (!config.avatarUrl) return null
-    return el('img', { src: config.avatarUrl, alt: '', referrerPolicy: 'no-referrer' })
+  function picture(src = config.avatarUrl): HTMLImageElement | null {
+    if (!src) return null
+    return el('img', { src, alt: '', referrerPolicy: 'no-referrer' })
+  }
+
+  function dressLauncher() {
+    const { icon: name, buttonShows, buttonText, buttonImage, buttonImageFit } = config.theme
+    const text = buttonShows === 'icon' ? '' : buttonText
+    const plain = icon(name === 'question' ? 'question' : 'chat')
+    const face = name === 'avatar' ? picture() : name === 'image' ? picture(buttonImage || null) : null
+    // A picture that does not load is replaced, so the button is never empty.
+    face?.addEventListener('error', () => face.replaceWith(plain))
+    if (name === 'image' && (text || buttonImageFit === 'inside')) face?.classList.add('inside')
+    launcher.className = text ? 'launcher wide' : 'launcher'
+    launcher.replaceChildren(...(buttonShows === 'text' && text ? [] : [face ?? plain]), ...(text ? [el('span', {}, text)] : []))
+    // Starts with the words that are seen, for people who control the page by voice.
+    launcher.ariaLabel = `${text ? `${text}. ` : ''}Open chat: ${config.title}`
   }
 
   function dress() {
@@ -106,11 +120,7 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
     title.textContent = config.title
     subtitle.textContent = config.subtitle ?? ''
     subtitle.hidden = !config.subtitle
-    launcher.ariaLabel = `Open chat: ${config.title}`
-    const face = theme.icon === 'avatar' ? picture() : null
-    launcher.replaceChildren(face ?? icon(theme.icon === 'question' ? 'question' : 'chat'))
-    // A picture that does not load is replaced, so the button is never empty.
-    face?.addEventListener('error', () => launcher.replaceChildren(icon('chat')))
+    dressLauncher()
     header.querySelector('img')?.remove()
     const small = picture()
     if (small) {
@@ -344,8 +354,9 @@ export function mount(first: Config, { parent, saved, save, ask, rate }: Options
     close: () => {
       if (state.open) show(false)
     },
-    update: (next: Config) => {
+    update: (next: Config, open?: boolean) => {
       config = next
+      if (open !== undefined) show(open, false)
       dress()
       drawn = 0
       draw()

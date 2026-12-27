@@ -18,7 +18,7 @@ Requirements say what the product must do, not how. Tech choices are in Stage 4.
   _Acceptance:_ given `binafold.com` is not allowed for project A, when A's script tag is placed there, then the widget does not open and the API refuses the browser's request.
 - **FR-PROJ-04 [Must]** Each project has its own bot: name, window title, short line under the title, picture, greeting, "I don't know" text and default notification emails.
   _Acceptance:_ the bot is "Safi" on abdulkadersafi.com and has another name on Binafold, from the same install.
-- **FR-PROJ-06 [Must]** Each project can style its chat window in the dashboard: accent colour, background and text colours, message bubble colours, border radius, font, window size, button icon and position. A live preview shows the result before saving.
+- **FR-PROJ-06 [Must]** Each project can style its chat window in the dashboard: accent colour, background and text colours, message bubble colours, border radius, font, window size and position. The button shows an icon, a text or both, and the icon can be an uploaded image or SVG. A live preview shows the result before saving.
   _Acceptance:_ changing the accent colour and the radius shows in the preview at once, and on the website at the next page load, with no change to the website. The dashboard warns when text and background are too close in contrast.
 - **FR-PROJ-05 [Must]** A project can be paused.
   _Acceptance:_ when paused, the widget disappears from the site and the API returns no answers.

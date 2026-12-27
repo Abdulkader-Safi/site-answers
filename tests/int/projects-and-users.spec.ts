@@ -57,9 +57,18 @@ describe('projects', () => {
     [{ theme: { accent: 'red; } body { display: none' } }],
     [{ theme: { radius: 33 } }],
     [{ avatarUrl: 'javascript:alert(1)' }],
+    [{ avatarUrl: 'data:text/html;base64,PHNjcmlwdD4=' }],
+    [{ theme: { buttonImage: 'data:image/svg+xml,<svg onload="alert(1)"/>' } }],
+    [{ theme: { buttonShows: 'text', buttonText: 'x'.repeat(41) } }],
     [{ slug: 'b' }],
   ])('refuse %j', async (body) => {
     expect((await api('PATCH', `/projects/${a.id}`, { token: admin, body })).status).toBe(400)
+  })
+
+  it('refuse a picture that would slow down the website', async () => {
+    const save = async (letters: number) =>
+      (await api('PATCH', `/projects/${a.id}`, { token: admin, body: { avatarUrl: `data:image/png;base64,${'A'.repeat(letters)}` } })).status
+    expect([await save(100_000), await save(1_000)]).toEqual([400, 200])
   })
 
   it('are made and deleted by admins only', async () => {

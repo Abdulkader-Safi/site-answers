@@ -1,15 +1,36 @@
 import { randomBytes } from 'node:crypto'
-import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload'
+import { APIError, Forbidden, ValidationError, type CollectionConfig, type Condition, type Field } from 'payload'
 
 import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
 import { explain } from '../lib/ask'
 import { newContentVersion } from '../lib/contentVersion'
 import { PROJECT_COLLECTIONS } from '../lib/forProject'
-import { isColour, isOrigin, isSlug, isTimezone, isWebAddress } from '../lib/validate'
+import { isColour, isOrigin, isPicture, isSlug, isTimezone, isWebAddress } from '../lib/validate'
 import { visibleProject } from '../lib/visibleProject'
 
 /** 18 random bytes are exactly 24 characters of base64url. */
 const newKey = () => `pk_${randomBytes(18).toString('base64url')}`
+
+/** Uploaded, or a web address. */
+const picture = (name: string, label: string, description: string, condition?: Condition): Field => ({
+  name,
+  type: 'text',
+  label,
+  validate: isPicture,
+  hooks: {
+    // Payload does not validate a field that its condition hides.
+    beforeValidate: [
+      ({ value, path }) => {
+        const message = isPicture(value)
+        if (message !== true) throw new ValidationError({ errors: [{ message, path: path.join('.') }] })
+        return value
+      },
+    ],
+  },
+  admin: { description, condition, components: { Field: '/admin/PictureField#PictureField' } },
+})
+
+const ownImage: Condition = (_, theme) => theme?.icon === 'image' && theme.buttonShows !== 'text'
 
 const colour = (name: string, defaultValue: string): Field => ({
   name,
@@ -235,7 +256,7 @@ export const Projects: CollectionConfig = {
                     { name: 'botName', type: 'text', required: true, defaultValue: 'Assistant' },
                     { name: 'title', type: 'text' },
                     { name: 'subtitle', type: 'text' },
-                    { name: 'avatarUrl', type: 'text', label: 'Picture address', validate: isWebAddress, admin: { description: 'The web address of a square picture. It shows at the top of the chat, and on the button when its icon is the picture.' } },
+                    picture('avatarUrl', 'Picture', 'Of the bot. It shows at the top of the chat, and on the button when its icon is the picture.'),
                     { name: 'greeting', type: 'textarea', required: true, defaultValue: 'Hi, how can I help?' },
                     {
                       name: 'suggestedEntries',
@@ -273,7 +294,52 @@ export const Projects: CollectionConfig = {
                           ],
                         },
                         { name: 'size', type: 'select', required: true, defaultValue: 'medium', options: ['small', 'medium', 'large'] },
-                        { name: 'icon', type: 'select', required: true, defaultValue: 'chat', options: [{ label: 'chat', value: 'chat' }, { label: 'question', value: 'question' }, { label: 'picture', value: 'avatar' }] },
+                        {
+                          name: 'buttonShows',
+                          type: 'select',
+                          required: true,
+                          defaultValue: 'icon',
+                          label: 'Button shows',
+                          options: [
+                            { label: 'An icon', value: 'icon' },
+                            { label: 'An icon and a text', value: 'both' },
+                            { label: 'A text', value: 'text' },
+                          ],
+                        },
+                        {
+                          name: 'buttonText',
+                          type: 'text',
+                          required: true,
+                          defaultValue: 'Ask a question',
+                          maxLength: 40,
+                          admin: { condition: (_, theme) => theme?.buttonShows !== 'icon' },
+                        },
+                        {
+                          name: 'icon',
+                          type: 'select',
+                          required: true,
+                          defaultValue: 'chat',
+                          options: [
+                            { label: 'Speech bubble', value: 'chat' },
+                            { label: 'Question mark', value: 'question' },
+                            { label: "The bot's picture", value: 'avatar' },
+                            { label: 'My own image', value: 'image' },
+                          ],
+                          admin: { condition: (_, theme) => theme?.buttonShows !== 'text' },
+                        },
+                        picture('buttonImage', 'Button image', 'An SVG or another image. It keeps its own colours.', ownImage),
+                        {
+                          name: 'buttonImageFit',
+                          type: 'select',
+                          required: true,
+                          defaultValue: 'inside',
+                          label: 'Size of the image',
+                          options: [
+                            { label: 'As an icon, inside the button', value: 'inside' },
+                            { label: 'Fills the whole button', value: 'fill' },
+                          ],
+                          admin: { condition: (data, theme, more) => ownImage(data, theme, more) && theme?.buttonShows === 'icon' },
+                        },
                         { name: 'position', type: 'select', required: true, defaultValue: 'right', options: ['left', 'right'] },
                       ],
                     },

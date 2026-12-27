@@ -59,7 +59,7 @@ Payload default IDs, `createdAt` and `updatedAt` on every table, times in UTC. E
 | status                                        | select                  | active, paused                                                                                                                                                                             |
 | timezone                                      | text                    | IANA name                                                                                                                                                                                  |
 | botName, title, subtitle, avatarUrl, greeting | text                    | the bot's identity. "Safi" on abdulkadersafi.com                                                                                                                                           |
-| theme                                         | group                   | accent, accentText, background, text, botBubble, visitorBubble (hex colours), radius (0 to 32 px), font (website's own, system), size (small, medium, large), icon, position (left, right) |
+| theme                                         | group                   | accent, accentText, background, text, botBubble, visitorBubble (hex colours), radius (0 to 32 px), font (website's own, system), size (small, medium, large), position (left, right), buttonShows (icon, both, text), buttonText (up to 40 characters), icon (chat, question, avatar, image), buttonImage, buttonImageFit (inside, fill) |
 | suggestedEntries                              | relationship, up to 4   | opening screen                                                                                                                                                                             |
 | smallTalk                                     | group                   | greeting, thanks, goodbye, about the bot, unknown. `{business}` in a set reply becomes the project name |
 | messages                                      | group                   | the other set sentences: did you mean, check your details, cancelled, answer needed, and the hints for a wrong email, phone or choice                                                      |
@@ -259,6 +259,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 
 - **States:** closed, opening, empty, waiting, answered, choices, action step, summary, link shown, sent, failed with retry. Full screen under 480 px.
 - **Page API:** `window.SiteAnswers.open({ question?, action? })` and `close()`. The action is its number in the dashboard (FR-WIDG-06).
+- **Pictures:** `avatarUrl` and `buttonImage` hold a web address, or an uploaded file as a data URL of up to 100,000 characters. The dashboard makes a photo small before it is saved. So there are no files to store, and a backup of the database holds everything. The widget only shows them in an `<img>`, where an SVG cannot run code.
 - **Look:** theme values become CSS variables inside the Shadow DOM. They are checked on save (hex colours, number ranges), so a setting can never inject CSS. The API address comes from the script's own `src`.
 - **Install:** `<script async src="https://bot.example.com/widget.js" data-project="pk_..."></script>`
 
