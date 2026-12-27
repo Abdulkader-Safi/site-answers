@@ -560,7 +560,7 @@ export interface MissedQuestion {
   text: string;
   answeredBy?: (number | null) | Entry;
   /**
-   * Choose an entry, or make one with the plus button. When you save, the question is added to its examples and this row is closed.
+   * Choose an entry, or make one with the plus button: publish it and close its window. Then save here. The question is added to the entry's examples and this row is closed.
    */
   resolvedEntry?: (number | null) | Entry;
   /**

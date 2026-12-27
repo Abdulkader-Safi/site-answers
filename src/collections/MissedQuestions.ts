@@ -69,7 +69,7 @@ export const MissedQuestions: CollectionConfig = {
       label: 'Entry that answers this',
       // The hook above looks for it in this project.
       validate: () => true as const,
-      admin: { description: 'Choose an entry, or make one with the plus button. When you save, the question is added to its examples and this row is closed.' },
+      admin: { description: "Choose an entry, or make one with the plus button: publish it and close its window. Then save here. The question is added to the entry's examples and this row is closed." },
     },
     {
       name: 'status',
