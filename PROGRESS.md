@@ -4,7 +4,7 @@
 
 | Milestone | Status |
 | --- | --- |
-| M0: de-risk the answers | Built, but fails on the first blind questions. Waiting for Safi on the next step |
+| M0: de-risk the answers | Passes a fresh blind set after round one. Waiting for Safi to accept that set or write their own |
 | M1 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
@@ -15,19 +15,42 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-26: commits happen after each task, not only after each milestone as section 13 says (Safi).
 - 2026-12-26: the repo will be public (Safi). Stage 1 says private until Safi decides. No session links in commits, pull requests or files.
 - 2026-12-26: the session link was removed from the first commit and `main` was force-pushed (Safi).
-- `ASK` 0.45 and `ANSWER` 0.60 stay at the spec's starting values. A sweep on the development set showed little difference.
+- 2026-12-27: Safi approved round one with the suggested questions as they were.
+- 2026-12-27: `ASK` is now 0.80 and `ANSWER` 0.66 (0.55 when every keyword group matched). The new score works on another scale, so the old values no longer apply.
 
 ## M0 numbers
 
-Development set, 27 hand-written entries beside 1,180 FAQs. Claude wrote the entries and the questions, so these are not proof. The held-out set is.
+### Second blind test, 2026-12-27, after round one
 
-| Measure | Result | Target |
-| --- | --- | --- |
-| In scope, right first or in the choices | 96% of 140 | at least 75% |
-| Confident answers that were wrong | 2% of 132 | at most 10% |
-| Off-topic refused | 98% of 45 | at least 90% |
-| Misspelt, same entry | 18 of 20 | at least 17 |
-| Time per reply, 3,000 entries (laptop) | 0.3 ms | under 50 ms |
+A new agent wrote the questions from the website alone, and another matched them to entries from titles, questions and answers. Neither saw the keywords, the engine or the first set. Engine and content were frozen at `63b6f6b`, and the test was run once. The set is `tests/questions/abdulkadersafi.blind-2.json`. Never tune on it.
+
+| Measure | Main wording | All wordings | Target |
+| --- | --- | --- | --- |
+| In scope, right first or in the choices | 89% of 63 | 86% of 93 | at least 75% |
+| Confident answers that were wrong | 5% of 40 | 8% of 53 | at most 10% |
+| Off-topic refused | 27 of 30 | 27 of 30 | at least 90% |
+
+Checks on that result:
+
+- The engine and content from before round one find 40% on the same 93 wordings, with 31% of confident answers wrong. So this set is a little easier than the first (33%), and most of the gain is real.
+- With only the best label accepted for each question, 83% are found.
+- Two more questions are answered on the site but have no entry. Counting them as misses gives 84% found and 5 of 54 confident answers wrong (9%).
+- About a third of the wordings are found through "Did you mean" and not answered at once. For questions of 12 words or more it is over half.
+- Weakest: projects, 67% of 9.
+- Claude wrote these questions and also the stored wordings. Real visitors may word things differently, so expect less. The margins on wrong answers and off-topic are thin.
+
+Time per reply with 3,000 entries is 5 to 13 ms for 95% of questions on the laptop, against a target of 50 ms.
+
+### Practice questions, after round one
+
+Not proof, because they were used for tuning.
+
+| Set | Found | Confident wrong | Off-topic refused |
+| --- | --- | --- | --- |
+| Development (138 in scope, 45 off-topic) | 95% | 3% | 91% |
+| Suggested (127 in scope, 25 off-topic) | 72% | 16% | 72% |
+
+The suggested set still misses the targets. Its off-topic lines share more words with the site ("how do i cancel my netflix").
 
 ### First blind test, 2026-12-27
 
@@ -47,11 +70,14 @@ The development set gave 96% because Claude wrote both its questions and the key
 
 - The app is in `site-answer/`, where the Payload template was generated. Section 4 puts `src/` at the repo root. The engine goes in `site-answer/src/engine` for now. To settle at the start of M1.
 - `answer()` also takes `choiceId` and `command`, which section 6 lists for `/v1/chat` but not for the engine.
-- Two scoring rules were added to section 6: a small bonus when a line is worded like an example question, and less credit for one common word on its own ("time").
+- Section 3 of the engine's design (stages 5 and 6) was rewritten for the new scoring in round one.
+- Entries hold far more example questions than the four to eight the spec suggested: about 30 for main ones, 6 for imported ones. The import (M4) has to keep them, and new FAQs need them drafted.
 - The engine needs set sentences the `projects` table has no field for: "did you mean", the summary, cancelled, and the field errors. Add them to stage 5 before M2, because of FR-ANS-05.
 - The template accepted pnpm 9 to 11. It now accepts 12 as well.
 
 ## Open questions for Safi
 
-1. The 50 questions in `tests/questions/safi-questions.md`. The file is still the empty template. M1 cannot start until M0 passes on them.
+1. The spec says M0 closes on 50 questions Safi writes, and `tests/questions/safi-questions.md` is still the empty template. Accept the second blind set in their place, or write them?
 2. Keep the app in `site-answer/`, or move it to the repo root as the spec says?
+3. The wording of the 43 main entries has not been reviewed by Safi.
+4. Should actions get example questions, as entries have? Today they start only on trigger words and phrases. Not in the spec, so not built.

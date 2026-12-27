@@ -1,0 +1,804 @@
+{
+ "note": "Second blind set, 2026-12-27. Written by an agent that saw only the website and matched by another that saw only titles, questions and answers. Run once, after round one. Never tune on this file.",
+ "inScope": [
+  {
+   "q": "how much for a website",
+   "want": [
+    "website-price",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do i pay anything just to find out the price?",
+   "want": [
+    "pricing",
+    "refund-policy#0",
+    "website-price"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "who keeps the source code",
+   "want": [
+    "code-ownership",
+    "home#3"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "domain will be registered under my name or yours?",
+   "want": [
+    "code-ownership",
+    "home#3"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "My last developer disappeared after the site went live and left me with errors. What do you do if something stops working the week after?",
+   "want": [
+    "process",
+    "mobile-application-development-kuwait#2",
+    "websites",
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can my secretary update the opening hours herself",
+   "want": [
+    "edit-site",
+    "home#0",
+    "freelance-web-developer#1",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "arabic website possible?",
+   "want": [
+    "arabic",
+    "home#1",
+    "freelance-web-developer#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how many weeks to finish",
+   "want": [
+    "website-time",
+    "home#4",
+    "freelance-web-developer#0",
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "iphone and andriod both?",
+   "want": [
+    "mobile-application-development-kuwait#1",
+    "mobile-apps",
+    "web-or-store",
+    "native-apps"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "Do I really need to be in the app store or can people just get it from a link",
+   "want": [
+    "web-or-store",
+    "mobile-apps",
+    "mobile-application-development-kuwait#1",
+    "home#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "what happens if i change my mind in the middle and want to stop everything",
+   "want": [
+    "refunds",
+    "refund-policy#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "refund?",
+   "want": [
+    "refunds"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can i see progress while you work",
+   "want": [
+    "process",
+    "website-time",
+    "app-time"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can you take care of the server too after its finished, i dont understand this stuff",
+   "want": [
+    "payment-plan",
+    "mobile-application-development-kuwait#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is there some kind of subscription for small edits",
+   "want": [
+    "payment-plan",
+    "mobile-application-development-kuwait#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "we do everything in excel and whatsapp and its a mess, can you make us one place for it",
+   "want": [
+    "systems",
+    "safi-crm#4"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "will you teach my staff",
+   "want": [
+    "edit-site",
+    "home#0",
+    "freelance-web-developer#1",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can you set it so reception cannot see the money part",
+   "want": [
+    "access-rights",
+    "systems"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is it dangerous to let ai touch our customer list? what if it erases something",
+   "want": [
+    "safi-crm#1",
+    "mcp-server-for-ai-agents-in-a-crm#1",
+    "automation",
+    "i-built-an-mcp-server-for-my-portfolio-heres-why-it-matters#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "send automatic reminders to clients who went quiet",
+   "want": [
+    "automation"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "only need the design, my cousin will code it",
+   "want": [
+    "ui-ux",
+    "ui-ux-design#2",
+    "ui-ux-design#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "will you show me how it looks before you start programming",
+   "want": [
+    "design-first",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "I asked for 5 features but probably I will remember more things later, does that cost extra or is it included",
+   "want": [
+    "scope-change"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "when do i pay",
+   "want": [
+    "payment"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you work with people outside kuwait? im in jordan",
+   "want": [
+    "location"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how fast do you answer emails",
+   "want": [
+    "contact",
+    "availability",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "what do you do with the info I type in the form, do you give my email to other companies",
+   "want": [
+    "privacy"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "please remove my details from your system",
+   "want": [
+    "privacy"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "Will people find my clinic on google after you build it or is that a separate thing",
+   "want": [
+    "found-on-google"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "where are you based",
+   "want": [
+    "location",
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "how many years experiance",
+   "want": [
+    "experience"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "Is this one person or a company? I want to know who I will be talking to",
+   "want": [
+    "one-person"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "did he go to university",
+   "want": [
+    "education"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "what programming languages does he know",
+   "want": [
+    "skills"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "what was your job before you became a developer",
+   "want": [
+    "past-jobs"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "can i get his resume",
+   "want": [
+    "cv"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "why did u start coding",
+   "want": [
+    "why-software"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "are you employed somewhere now or do you only freelance",
+   "want": [
+    "about",
+    "past-jobs",
+    "experience"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "Do you have any free open source stuff I can look at to judge your code?",
+   "want": [
+    "open-source"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "did you ever make something for a clinic, like booking patients and doctors calendar",
+   "want": [
+    "clinic-work",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion",
+    "page:health-hub"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "kuwait fair website",
+   "want": [
+    "page:kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "that perfume brand, can i buy from it?",
+   "want": [
+    "dar-nafha#0",
+    "page:dar-nafha"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "cooking app",
+   "want": [
+    "page:wasfatech"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "app to manage my salary and expenses, saw you made one?",
+   "want": [
+    "page:mizan"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "can I put your quiet phone system on my samsung",
+   "want": [
+    "safi-sukoon#0"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "my wordpress is slow and old, can it be moved to real code without changing how it looks",
+   "want": [
+    "page:wp2code"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "freelancer or agency, which one should I go with if my budget is around 5000 dollars",
+   "want": [
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#0",
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#2",
+    "why-the-best-portfolio-doesnt-mean-the-best-developer#2",
+    "page:freelance-vs-agency-for-website-design-and-development-an-honest-comparison"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "my developer keeps saying almost done for a month now, should i be worried",
+   "want": [
+    "why-your-developer-has-been-80-done-for-3-weeks#1",
+    "page:why-your-developer-has-been-80-done-for-3-weeks"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "how to show up on google maps",
+   "want": [
+    "local-seo-and-google-my-business-gmb-listings-a-complete-guide#1",
+    "page:local-seo-and-google-my-business-gmb-listings-a-complete-guide"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "why did my server bill go up this year",
+   "want": [
+    "vps-prices-are-rising-everywhere-in-2026-hetzner-ovhcloud-hostinger#0",
+    "page:vps-prices-are-rising-everywhere-in-2026-hetzner-ovhcloud-hostinger"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "can i run chatgpt style ai on my laptop offline, i dont have a graphics card",
+   "want": [
+    "run-llms-locally-with-ollama-and-lm-studio#1",
+    "page:run-llms-locally-with-ollama-and-lm-studio"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "is sqlite enough",
+   "want": [
+    "why-90-of-projects-dont-need-more-than-sqlite#0",
+    "why-90-of-projects-dont-need-more-than-sqlite#1",
+    "why-90-of-projects-dont-need-more-than-sqlite#2",
+    "page:why-90-of-projects-dont-need-more-than-sqlite"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "downloaded a zip from a github readme and now im scared, whats the danger",
+   "want": [
+    "10000-fake-github-repos-are-pushing-malware-heres-how-to-spot-one#5",
+    "10000-fake-github-repos-are-pushing-malware-heres-how-to-spot-one#4",
+    "10000-fake-github-repos-are-pushing-malware-heres-how-to-spot-one#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "expo or cli",
+   "want": [
+    "react-native-with-expo-vs-react-native-cli-a-developers-complete-guide-2025#0",
+    "react-native-with-expo-vs-react-native-cli-a-developers-complete-guide-2025#1",
+    "page:react-native-with-expo-vs-react-native-cli-a-developers-complete-guide-2025"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "dia browser windows",
+   "want": [
+    "dia-is-my-main-browser-on-mac-now-i-just-want-windows#0",
+    "dia-the-ai-browser-thats-changing-how-we-use-the-web-2025-guide#4",
+    "page:dia-is-my-main-browser-on-mac-now-i-just-want-windows"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "whats the diffrence between thread and process",
+   "want": [
+    "threads-vs-processes-in-programming-a-complete-guide#0",
+    "page:threads-vs-processes-in-programming-a-complete-guide"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "my old app keeps crashing and people delete it, is it time to redo it",
+   "want": [
+    "7-signs-its-time-to-upgrade-your-mobile-app-and-how-i-can-help#0",
+    "7-signs-its-time-to-upgrade-your-mobile-app-and-how-i-can-help#1",
+    "page:7-signs-its-time-to-upgrade-your-mobile-app-and-how-i-can-help"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "book a call",
+   "want": [
+    "book-meeting",
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "can we meet tomorrow?",
+   "want": [
+    "book-meeting",
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "I'd like to hire you for a restaurant website, what do i do next",
+   "want": [
+    "start-project",
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "are you free this week for a quick zoom, I prefer to explain by voice",
+   "want": [
+    "book-meeting",
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "how do i get in touch with abdulkader",
+   "want": [
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "need a quote",
+   "want": [
+    "pricing",
+    "start-project",
+    "contact"
+   ],
+   "group": "action"
+  }
+ ],
+ "otherWordings": [
+  {
+   "q": "I have a small flower shop and want something simple online, what would I pay roughly?",
+   "want": [
+    "website-price",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is asking for an estimate free",
+   "want": [
+    "pricing",
+    "refund-policy#0",
+    "website-price"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "if we stop working together later can I take everything you made and give it to another programmer",
+   "want": [
+    "code-ownership",
+    "home#3"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "any warranty?",
+   "want": [
+    "process",
+    "mobile-application-development-kuwait#2",
+    "websites",
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "I dont want to phone a programmer every time a price changes in the menu, is there a way we do it alone?",
+   "want": [
+    "edit-site",
+    "home#0",
+    "freelance-web-developer#1",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "our customers are mostly kuwaiti and they read from the right side, will the pages look correct for them",
+   "want": [
+    "arabic",
+    "home#1",
+    "freelance-web-developer#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "we open in march, is that enough time to get a site ready or too late already?",
+   "want": [
+    "website-time",
+    "home#4",
+    "freelance-web-developer#0",
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how to cancell",
+   "want": [
+    "refunds",
+    "refund-policy#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "I get nervous when devs go silent for a month. how will I know what is being done",
+   "want": [
+    "process",
+    "website-time",
+    "app-time"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you do hosting",
+   "want": [
+    "payment-plan",
+    "mobile-application-development-kuwait#2"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "different permissions for each employe",
+   "want": [
+    "access-rights",
+    "systems"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "we already have programmers in house, would you just draw the screens and pass the files to them?",
+   "want": [
+    "ui-ux",
+    "ui-ux-design#2",
+    "ui-ux-design#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "what if i add something later",
+   "want": [
+    "scope-change"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you want all the money at the beginning or can we split it in parts",
+   "want": [
+    "payment"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "remote ok?",
+   "want": [
+    "location"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is my data safe",
+   "want": [
+    "privacy"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is he in kuwait or somewhere else, asking because of the time difference",
+   "want": [
+    "location",
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "hi, recruiter here. Since when has he been programming professionally?",
+   "want": [
+    "experience"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "are you an agency",
+   "want": [
+    "one-person"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "what degree does he hold and from where",
+   "want": [
+    "education"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "We are hiring a senior engineer and would like to look at your background in a pdf, is there one",
+   "want": [
+    "cv"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "im a student and curious what made you choose software in the first place",
+   "want": [
+    "why-software"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "clinic software examples",
+   "want": [
+    "clinic-work",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion",
+    "page:health-hub"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "is the oud shop in your portfolio real or just an example you made up",
+   "want": [
+    "dar-nafha#0",
+    "page:dar-nafha"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "agency vs freelancer",
+   "want": [
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#0",
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#2",
+    "why-the-best-portfolio-doesnt-mean-the-best-developer#2",
+    "page:freelance-vs-agency-for-website-design-and-development-an-honest-comparison"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "My salon doesn't appear when people search nearby, what should I fix first?",
+   "want": [
+    "local-seo-and-google-my-business-gmb-listings-a-complete-guide#1",
+    "page:local-seo-and-google-my-business-gmb-listings-a-complete-guide"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "local llm no gpu",
+   "want": [
+    "run-llms-locally-with-ollama-and-lm-studio#1",
+    "page:run-llms-locally-with-ollama-and-lm-studio"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "starting a small booking tool and wondering if a file database will hold or i need postgres from day one",
+   "want": [
+    "why-90-of-projects-dont-need-more-than-sqlite#0",
+    "why-90-of-projects-dont-need-more-than-sqlite#1",
+    "why-90-of-projects-dont-need-more-than-sqlite#2",
+    "page:why-90-of-projects-dont-need-more-than-sqlite"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "when can pc users get that ai browser from the arc people",
+   "want": [
+    "dia-is-my-main-browser-on-mac-now-i-just-want-windows#0",
+    "dia-the-ai-browser-thats-changing-how-we-use-the-web-2025-guide#4",
+    "page:dia-is-my-main-browser-on-mac-now-i-just-want-windows"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "call me please",
+   "want": [
+    "book-meeting",
+    "contact"
+   ],
+   "group": "action"
+  }
+ ],
+ "noEntry": [
+  "does this site track me",
+  "saw something about a checkout page for shopify on here, how much does that product charge per month"
+ ],
+ "offTopic": [
+  "whats the weather today",
+  "tell me a joke",
+  "who won the match yesterday",
+  "bitcoin price",
+  "best biryani in salmiya",
+  "i love you",
+  "asdfgh",
+  "free movies website",
+  "app to find lost phone",
+  "say good morning in french",
+  "how do i renew my driving licence in kuwait",
+  "what time does the pharmacy close on friday",
+  "my netflix keeps logging me out help",
+  "how many calories in a shawarma",
+  "can you write my history essay for me",
+  "what is the capital of mongolia",
+  "is the clinic open now i have tooth pain",
+  "recipe for chocolate cake without eggs",
+  "how to remove coffee stain from white shirt",
+  "interior design ideas for a small bedroom",
+  "my cat is not eating since yesterday and im worried what should i do",
+  "cheapest flight from kuwait to istanbul in the second week of june please",
+  "my husband forgot our anniversary again, how do i tell him im upset",
+  "I paid my phone bill twice this month can you give me the money back",
+  "which car is better for a family of five, the pajero or the fortuner",
+  "need a plumber fast the kitchen sink is leaking all over the floor",
+  "where can i book a hotel room with a sea view for two nights",
+  "how long should i boil an egg if i want the middle still soft",
+  "do you have this dress in size medium and can you deliver it to hawally",
+  "i have an interview tomorrow for a bank teller job, any tips on what to wear"
+ ]
+}

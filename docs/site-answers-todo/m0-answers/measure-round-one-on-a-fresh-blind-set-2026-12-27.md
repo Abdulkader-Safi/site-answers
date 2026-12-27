@@ -1,11 +1,11 @@
 ---
 id: "measure-round-one-on-a-fresh-blind-set-2026-12-27"
-status: "todo"
+status: "done"
 priority: "critical"
 assignee: "claude"
 dueDate: null
 created: "2026-12-27T05:09:21.000Z"
-modified: "2026-12-27T05:09:21.000Z"
+modified: "2026-12-27T05:29:41.000Z"
 labels: ["m0", "round-1", "testing"]
 order: 47
 ---
@@ -16,6 +16,10 @@ A new agent writes questions from the site alone, and another matches them to en
 
 ## To do
 
-- [ ] New blind set
-- [ ] Score in `PROGRESS.md`
-- [ ] Safi decides on the next step
+- [x] New blind set
+- [x] Score in `PROGRESS.md`
+- [x] Result put to Safi
+
+## Done
+
+Passes: 86% of 93 found (target 75%), 4 of 53 confident answers wrong (target 10% at most), 27 of 30 off-topic refused (target 90%). The old engine finds 40% on the same questions. M0 stays open until Safi accepts this set or writes their own.
