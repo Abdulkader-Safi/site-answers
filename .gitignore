@@ -1,5 +1,6 @@
 node_modules/
 .next/
+out/
 dist/
 coverage/
 test-results/
@@ -9,5 +10,10 @@ playwright-report/
 !.env.example
 .DS_Store
 *.log
+*.pem
+*.tsbuildinfo
+next-env.d.ts
 __pycache__/
 backups/
+/media
+.vercel

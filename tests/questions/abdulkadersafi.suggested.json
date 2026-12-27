@@ -1,0 +1,1089 @@
+{
+ "note": "Written by an agent that saw only the website, and used as a blind test once on 2026-12-27. Development questions since then.",
+ "inScope": [
+  {
+   "q": "hi i have a small flower shop and i want something simple online, maybe 5 pages, roughly what would that cost me",
+   "want": [
+    "website-price",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do i have to pay you just to find out the price",
+   "want": [
+    "pricing",
+    "website-price"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "if i write to you today when will i hear something back",
+   "want": [
+    "contact",
+    "availability",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "will the bill get bigger halfway through like it did with my last guy",
+   "want": [
+    "pricing",
+    "website-price",
+    "scope-change"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "the last company kept our .com in their own name and we lost it. whose name will it be in with you",
+   "want": [
+    "code-ownership"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "when do i get all the files and the source",
+   "want": [
+    "code-ownership"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "what if something stops working a week after we go live",
+   "want": [
+    "websites",
+    "process",
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can you keep looking after it every month so i dont have to think about it",
+   "want": [
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you add your own profit on top of the server costs",
+   "want": [
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "my secretary is not technical at all, can she change the prices on the page herself or do we have to call you each time",
+   "want": [
+    "edit-site",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "will somebody sit with us and show us how to use it",
+   "want": [
+    "edit-site",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "last time i paid and saw nothing for 2 months. how do i know youre actually working",
+   "want": [
+    "process",
+    "website-time"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do i get to see how it will look before you start building it",
+   "want": [
+    "websites",
+    "design-first"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "most of our customers read right to left, is that a problem for you",
+   "want": [
+    "arabic"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "im in canada, does that matter",
+   "want": [
+    "location"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "everything we do is in excel and whatsapp groups and its a mess, orders get lost, nobody knows who called which customer, is there something you can do about that",
+   "want": [
+    "systems"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "i dont want the sales guys seeing what everyone is paid, can you hide things from some people",
+   "want": [
+    "systems",
+    "access-rights"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "somebody keeps changing our numbers and nobody admits it. can your thing show who did it",
+   "want": [
+    "systems",
+    "access-rights"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "i want my customers to find us in the iphone store and on samsung too, can you do both",
+   "want": [
+    "mobile-apps",
+    "native-apps"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can it make peoples phones buzz when there is a new offer",
+   "want": [
+    "pwa-push-notifications-reminders-rust#1",
+    "push"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "we already have our own programmers, we only need someone to draw the screens",
+   "want": [
+    "ui-ux"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "my girl spends 3 hours a day copying orders from one program into another, any way to stop that",
+   "want": [
+    "automation"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "im scared to let a robot touch my customer list, what if it erases everything",
+   "want": [
+    "automation",
+    "mcp-server-for-ai-agents-in-a-crm#1"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "if i change my mind in the middle can i get my money back",
+   "want": [
+    "refunds"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "we open the restaurant soon, how many weeks do you need to get the site ready",
+   "want": [
+    "website-time",
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "where are you guys actually located",
+   "want": [
+    "location",
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "is he kuwaiti or from somewhere else",
+   "want": [
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "how long has he been doing this, i dont want a beginner",
+   "want": [
+    "experience"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "does he have a normal job or is this all he does",
+   "want": [
+    "about",
+    "experience",
+    "past-jobs"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "my nephew says ask which programming languages the guy knows",
+   "want": [
+    "skills"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "in the crm you made can the ai finish a sale without asking anyone",
+   "want": [
+    "crm-project",
+    "mcp-server-for-ai-agents-in-a-crm#1"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "do you have something that tells me whats wrong with my current site",
+   "want": [
+    "building-safi-studio-scanner#0"
+   ],
+   "group": "projects"
+  },
+  {
+   "q": "is it smarter to go with one person or a big company for my site",
+   "want": [
+    "why-the-best-portfolio-doesnt-mean-the-best-developer#2",
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#2"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "why shouldnt i just make it myself on wix for cheap",
+   "want": [
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#3",
+    "how-to-choose-the-right-web-development-partner-for-your-business#3"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "my programmer says almost finished since a month, is he lying to me",
+   "want": [
+    "why-your-developer-has-been-80-done-for-3-weeks#1",
+    "why-your-developer-has-been-80-done-for-3-weeks#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "why did my server bill go up this year",
+   "want": [
+    "vps-prices-are-rising-everywhere-in-2026-hetzner-ovhcloud-hostinger#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "my cafe doesnt show up on the map when people nearby search, what should i do",
+   "want": [
+    "local-seo-and-google-my-business-gmb-listings-a-complete-guide#1"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "what else can i use instead of n8n, i dont want to run a server",
+   "want": [
+    "7-best-n8n-alternatives-in-2026-honest-no-affiliates#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "can i let claude write drafts straight into my wordpress",
+   "want": [
+    "connect-claude-to-wordpress-in-5-minutes-with-application-passwords#1"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "my google numbers crashed but i still rank in the same spot, how is that possible",
+   "want": [
+    "my-blog-kept-its-google-positions-but-lost-97-of-impressions#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "can i run one of those chatgpt things on my own laptop without a fancy graphics card",
+   "want": [
+    "run-llms-locally-with-ollama-and-lm-studio#1"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "our it guy keeps saying we have debt in the code, what does he mean",
+   "want": [
+    "what-is-technical-debt-a-complete-guide-for-businesses-developers#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "someone broke into my server and used it for mining, how do i lock it down next time",
+   "want": [
+    "self-hosted-security-checklist#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "how can i tell if a github download is a virus",
+   "want": [
+    "10000-fake-github-repos-are-pushing-malware-heres-how-to-spot-one#2"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "if i drop cpanel for coolify what happens to my mailboxes",
+   "want": [
+    "can-coolify-replace-cpanel-yes-for-your-apps-no-for-two-jobs-it-quietly-did#1"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "our app is from 2018 and people complain it freezes, is it time to redo it",
+   "want": [
+    "7-signs-its-time-to-upgrade-your-mobile-app-and-how-i-can-help#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "can we talk on the phone tomorrow",
+   "want": [
+    "book-meeting"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "ok im convinced, what do i do now to get going",
+   "want": [
+    "start-project"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "i want to hire you",
+   "want": [
+    "start-project",
+    "availability"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "need a site for my barber shop asap who do i speak to",
+   "want": [
+    "start-project",
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "id like to sit down with someone and explain my idea, when are you free",
+   "want": [
+    "book-meeting"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "please send me an offer for an online ordering system",
+   "want": [
+    "start-project"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "my partner and me have a delivery business and we been thinking about an app for the drivers for a long time and now we finally have the budget so can you take this on",
+   "want": [
+    "start-project"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "whats your email i want to send you some documents",
+   "want": [
+    "contact"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "what if im in the middle of it and i think of something extra i want",
+   "want": [
+    "scope-change"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "can it warn me before my workers ids and papers run out",
+   "want": [
+    "hr-system"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "i have an idea but not much money yet, can i try something small first before i pay for the whole thing",
+   "want": [
+    "start-small"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "will people actually find us when they search or do we need to pay someone else for that",
+   "want": [
+    "found-on-google"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "if i fill in that form what happens to my details, are you going to sell them or spam me",
+   "want": [
+    "privacy"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "what do you do with my email adress",
+   "want": [
+    "privacy"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "what did he do before computers",
+   "want": [
+    "past-jobs"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "did he go to uni for this or teach himself",
+   "want": [
+    "education"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "what did he study",
+   "want": [
+    "education"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "wat degree he has",
+   "want": [
+    "education"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "is there a resume i can show my boss",
+   "want": [
+    "cv"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "why did he get into this line of work",
+   "want": [
+    "why-software"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "is it one guy doing everything or is there a team behind him",
+   "want": [
+    "one-person"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "will i be talking to the person who does the work",
+   "want": [
+    "one-person"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "i saw a clinic on your page, noor something, can i see a doctor there",
+   "want": [
+    "noor-clinic-admin#0",
+    "noor-clinic-admin#1",
+    "noor-clinic-admin#2",
+    "noor-clinic-admin#3",
+    "noor-clinic-admin#4",
+    "noor-clinic-companion#0",
+    "noor-clinic-companion#1",
+    "noor-clinic-companion#2",
+    "noor-clinic-companion#3",
+    "noor-clinic-companion#4",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "is noor clinic a real place",
+   "want": [
+    "noor-clinic-admin#0",
+    "noor-clinic-admin#1",
+    "noor-clinic-admin#2",
+    "noor-clinic-admin#3",
+    "noor-clinic-admin#4",
+    "noor-clinic-companion#0",
+    "noor-clinic-companion#1",
+    "noor-clinic-companion#2",
+    "noor-clinic-companion#3",
+    "noor-clinic-companion#4",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "the cooking app, if i put my grandmas recipe in it will strangers see it",
+   "want": [
+    "page:wasfatech",
+    "wasfatech#0",
+    "wasfatech#1",
+    "wasfatech#2",
+    "wasfatech#3"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "did you ever make something for tracking my spending",
+   "want": [
+    "mizan#0",
+    "mizan#1",
+    "mizan#2",
+    "mizan#3",
+    "page:mizan"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "any money or budget app u made",
+   "want": [
+    "mizan#0",
+    "mizan#1",
+    "mizan#2",
+    "mizan#3",
+    "page:mizan"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "how do i get that quiet phone thing on my samsung",
+   "want": [
+    "page:safi-sukoon",
+    "safi-sukoon#0",
+    "safi-sukoon#1",
+    "safi-sukoon#2",
+    "safi-sukoon#3"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "have you built anything for people who go to the gym",
+   "want": [
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#0",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#1",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#2",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#3",
+    "page:a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people",
+    "page:training-board",
+    "training-board#0",
+    "training-board#1",
+    "training-board#2",
+    "training-board#3"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "workout app?",
+   "want": [
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#0",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#1",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#2",
+    "a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people#3",
+    "page:a-training-board-on-payload-and-the-scoreboard-that-added-up-two-people",
+    "page:training-board",
+    "training-board#0",
+    "training-board#1",
+    "training-board#2",
+    "training-board#3"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "where can i buy the perfume with the refill bottle",
+   "want": [
+    "dar-nafha#0",
+    "dar-nafha#1",
+    "dar-nafha#2",
+    "page:dar-nafha"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "is dar nafha perfume for sale",
+   "want": [
+    "dar-nafha#0",
+    "dar-nafha#1",
+    "dar-nafha#2",
+    "page:dar-nafha"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "how long did it take you to do the one for the exhibition people",
+   "want": [
+    "kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence#0",
+    "kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence#1",
+    "kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence#2",
+    "kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence#3",
+    "page:kif-a-modern-dark-aesthetic-rebrand-of-kuwait-international-fairs-web-presence"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "i have thousands of pictures all called IMG something, you have a tool for that right",
+   "want": [
+    "page:rename-images-with-ai",
+    "rename-images-with-ai#0",
+    "rename-images-with-ai#1",
+    "rename-images-with-ai#2"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "app that gives photos proper names",
+   "want": [
+    "page:rename-images-with-ai",
+    "rename-images-with-ai#0",
+    "rename-images-with-ai#1",
+    "rename-images-with-ai#2"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "why cant i find your share button extension in the chrome store",
+   "want": [
+    "building-share-this-a-one-click-share-and-copy-as-markdown-extension#0",
+    "building-share-this-a-one-click-share-and-copy-as-markdown-extension#1",
+    "page:building-share-this-a-one-click-share-and-copy-as-markdown-extension",
+    "page:share-this",
+    "share-this#0",
+    "share-this#1",
+    "share-this#2"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "show me something medical you designed, we run a small practice",
+   "want": [
+    "clinic-work",
+    "health-hub#0",
+    "health-hub#1",
+    "health-hub#2",
+    "health-hub#3",
+    "page:health-hub",
+    "noor-clinic-admin#0",
+    "noor-clinic-admin#1",
+    "noor-clinic-admin#2",
+    "noor-clinic-admin#3",
+    "noor-clinic-admin#4",
+    "noor-clinic-companion#0",
+    "noor-clinic-companion#1",
+    "noor-clinic-companion#2",
+    "noor-clinic-companion#3",
+    "noor-clinic-companion#4",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "any work for doctors",
+   "want": [
+    "clinic-work",
+    "health-hub#0",
+    "health-hub#1",
+    "health-hub#2",
+    "health-hub#3",
+    "page:health-hub",
+    "noor-clinic-admin#0",
+    "noor-clinic-admin#1",
+    "noor-clinic-admin#2",
+    "noor-clinic-admin#3",
+    "noor-clinic-admin#4",
+    "noor-clinic-companion#0",
+    "noor-clinic-companion#1",
+    "noor-clinic-companion#2",
+    "noor-clinic-companion#3",
+    "noor-clinic-companion#4",
+    "page:noor-clinic-admin",
+    "page:noor-clinic-companion"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "whats the difference between an app you open in the browser and one from the store",
+   "want": [
+    "web-or-store",
+    "native-apps"
+   ],
+   "group": "was missing"
+  },
+  {
+   "q": "do i even need a real app or is a web one enough",
+   "want": [
+    "web-or-store",
+    "native-apps"
+   ],
+   "group": "was missing"
+  }
+ ],
+ "otherWordings": [
+  {
+   "q": "ballpark for a small 5 page site?",
+   "want": [
+    "website-price",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how mach for simple websit",
+   "want": [
+    "website-price",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how fast do u answer",
+   "want": [
+    "contact",
+    "availability",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "reply time?",
+   "want": [
+    "contact",
+    "availability",
+    "pricing"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "is the price final or can it go up",
+   "want": [
+    "pricing",
+    "website-price",
+    "scope-change"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "who controls the domain, me or you",
+   "want": [
+    "code-ownership"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do i get to keep everything after i paid",
+   "want": [
+    "code-ownership"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you do maintenence",
+   "want": [
+    "payment-plan"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can we update it ourself",
+   "want": [
+    "edit-site",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "i want to change text and photos by my own is possible?",
+   "want": [
+    "edit-site",
+    "websites"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can u make it in arabic",
+   "want": [
+    "arabic"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "arabic ok?",
+   "want": [
+    "arabic"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "do you take clients from other countries",
+   "want": [
+    "location"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "u work with ppl outside kuwait?",
+   "want": [
+    "location"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can i limit what each employee sees",
+   "want": [
+    "systems",
+    "access-rights"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can u put my app on apple store and google play",
+   "want": [
+    "mobile-apps",
+    "native-apps"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "iphone + android?",
+   "want": [
+    "mobile-apps",
+    "native-apps",
+    "web-or-store"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "does it send notificatons",
+   "want": [
+    "pwa-push-notifications-reminders-rust#1",
+    "push"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "only design no coding possible?",
+   "want": [
+    "ui-ux"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "can you connect two programs so we dont type everything twice",
+   "want": [
+    "automation"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "refund?",
+   "want": [
+    "refunds"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how do i stop the project if im not happy",
+   "want": [
+    "refunds"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "how long it take",
+   "want": [
+    "website-time",
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "when would it be finished",
+   "want": [
+    "website-time",
+    "how-to-choose-the-right-web-development-partner-for-your-business#0"
+   ],
+   "group": "services"
+  },
+  {
+   "q": "which country r u in",
+   "want": [
+    "location",
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "wher is your ofice",
+   "want": [
+    "location",
+    "about"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "who does he work for now",
+   "want": [
+    "about",
+    "experience"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "what can he code in",
+   "want": [
+    "skills"
+   ],
+   "group": "safi"
+  },
+  {
+   "q": "one guy vs a company, whats better",
+   "want": [
+    "why-the-best-portfolio-doesnt-mean-the-best-developer#2",
+    "freelance-vs-agency-for-website-design-and-development-an-honest-comparison#2"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "dev keeps saying nearly done",
+   "want": [
+    "why-your-developer-has-been-80-done-for-3-weeks#1",
+    "why-your-developer-has-been-80-done-for-3-weeks#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "hosting got so expensive why",
+   "want": [
+    "vps-prices-are-rising-everywhere-in-2026-hetzner-ovhcloud-hostinger#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "n8n replacment?",
+   "want": [
+    "7-best-n8n-alternatives-in-2026-honest-no-affiliates#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "ai offline on my pc no gpu",
+   "want": [
+    "run-llms-locally-with-ollama-and-lm-studio#1"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "how to secure a vps",
+   "want": [
+    "self-hosted-security-checklist#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "how do i know my app is too old",
+   "want": [
+    "7-signs-its-time-to-upgrade-your-mobile-app-and-how-i-can-help#0"
+   ],
+   "group": "blog"
+  },
+  {
+   "q": "call me",
+   "want": [
+    "book-meeting"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "can i get a quick call w him",
+   "want": [
+    "book-meeting"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "are u available for work",
+   "want": [
+    "start-project",
+    "availability"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "want to give you a job",
+   "want": [
+    "start-project",
+    "availability"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "i need a quote",
+   "want": [
+    "start-project",
+    "pricing"
+   ],
+   "group": "action"
+  },
+  {
+   "q": "email?",
+   "want": [
+    "contact"
+   ],
+   "group": "action"
+  }
+ ],
+ "offTopic": [
+  "how long do i boil eggs so the middle stays soft",
+  "is it gonna rain tomorrow",
+  "who won the match last night",
+  "tell me a joke",
+  "cheap flights to beirut in january",
+  "what documents do i need for a kuwait work visa",
+  "my talabat order is late where is it",
+  "which phone is best under 200 dollars",
+  "my screen is cracked how much to repair it",
+  "how do i move my whatsapp chats to a new phone",
+  "someone hacked my facebook page how do i get it back",
+  "what app can i use to watch movies for free",
+  "how do i cancel my netflix",
+  "my wifi keeps dropping what should i do",
+  "what time does the ooredoo shop close today",
+  "when is the next expo at the kuwait fair and how much are tickets",
+  "best website to buy cheap shoes online",
+  "how do i open a company in kuwait and what does the licence cost",
+  "the printer in our office wont connect to my laptop",
+  "how much should i pay a plumber to fix a leak",
+  "good learning apps for my 5 year old",
+  "is noon cheaper than amazon for a tv",
+  "my phone storage is full what can i delete",
+  "how much does an uber driver make in a month",
+  "can i take antibiotics with panadol"
+ ]
+}
