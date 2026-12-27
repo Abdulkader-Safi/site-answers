@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
-import { BOT, KEY_A, KEY_B, NOT_ALLOWED, SITE_A, SITE_B } from './env'
+import { BOT, KEY_A, KEY_B, KEY_C, NOT_ALLOWED, SITE_A, SITE_B, SITE_C } from './env'
 
-/** Serves the sample pages as three separate websites, each with the tag of a project. */
+/** Serves the sample pages as separate websites, each with the tag of a project. */
 const samples = path.resolve('widget/samples')
 const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript' }
 
-for (const [site, key] of [[SITE_A, KEY_A], [SITE_B, KEY_B], [NOT_ALLOWED, KEY_A]]) {
+for (const [site, key] of [[SITE_A, KEY_A], [SITE_B, KEY_B], [NOT_ALLOWED, KEY_A], [SITE_C, KEY_C]]) {
   createServer((request, response) => {
     const file = path.join(samples, path.normalize(new URL(request.url ?? '/', site).pathname))
     try {

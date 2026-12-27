@@ -155,12 +155,6 @@ export interface Project {
    */
   privacyText?: string | null;
   privacyUrl?: string | null;
-  botName: string;
-  title?: string | null;
-  subtitle?: string | null;
-  avatarUrl?: string | null;
-  greeting: string;
-  suggestedEntries?: (number | Entry)[] | null;
   smallTalk: {
     greeting: string;
     thanks: string;
@@ -189,6 +183,12 @@ export interface Project {
     invalidPhone: string;
     invalidChoice: string;
   };
+  botName: string;
+  title?: string | null;
+  subtitle?: string | null;
+  avatarUrl?: string | null;
+  greeting: string;
+  suggestedEntries?: (number | Entry)[] | null;
   theme: {
     accent: string;
     accentText: string;
@@ -431,12 +431,6 @@ export interface ProjectsSelect<T extends boolean = true> {
       };
   privacyText?: T;
   privacyUrl?: T;
-  botName?: T;
-  title?: T;
-  subtitle?: T;
-  avatarUrl?: T;
-  greeting?: T;
-  suggestedEntries?: T;
   smallTalk?:
     | T
     | {
@@ -457,6 +451,12 @@ export interface ProjectsSelect<T extends boolean = true> {
         invalidPhone?: T;
         invalidChoice?: T;
       };
+  botName?: T;
+  title?: T;
+  subtitle?: T;
+  avatarUrl?: T;
+  greeting?: T;
+  suggestedEntries?: T;
   theme?:
     | T
     | {

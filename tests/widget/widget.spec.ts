@@ -63,6 +63,7 @@ test('stays the same from page to page', async ({ page }) => {
   await expect(panel(page)).toContainText('Ada builds websites.')
   await expect(box(page)).toHaveValue('not sent yet')
   await expect(box(page)).not.toBeFocused()
+  expect((await box(page).boundingBox())!.height).toBeGreaterThanOrEqual(42)
   await panel(page).getByRole('button', { name: 'Close chat' }).click()
   await expect(launcher(page)).toBeFocused()
   await page.reload()

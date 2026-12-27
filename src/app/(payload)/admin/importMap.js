@@ -1,6 +1,7 @@
 import { ReplaceKey as ReplaceKey_3d79f2c9f1d77fc45e86baa5001c961a } from '../../../admin/ReplaceKey'
 import { DeleteProject as DeleteProject_d7a0b825ea6e684d2d494712ff851365 } from '../../../admin/DeleteProject'
 import { ProjectSetup as ProjectSetup_4364a5ea4284d55062c101a2b42e2fd9 } from '../../../admin/ProjectSetup'
+import { LookPreview as LookPreview_f094742509d85c62bf07a5dd06fa9cc3 } from '../../../admin/LookPreview'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { Clashes as Clashes_82e37ec6c2804a9986844c487e066070 } from '../../../admin/Clashes'
@@ -18,6 +19,7 @@ export const importMap = {
   "/admin/ReplaceKey#ReplaceKey": ReplaceKey_3d79f2c9f1d77fc45e86baa5001c961a,
   "/admin/DeleteProject#DeleteProject": DeleteProject_d7a0b825ea6e684d2d494712ff851365,
   "/admin/ProjectSetup#ProjectSetup": ProjectSetup_4364a5ea4284d55062c101a2b42e2fd9,
+  "/admin/LookPreview#LookPreview": LookPreview_f094742509d85c62bf07a5dd06fa9cc3,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,
   "/admin/Clashes#Clashes": Clashes_82e37ec6c2804a9986844c487e066070,

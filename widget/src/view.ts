@@ -251,9 +251,9 @@ export function mount(first: Config, { parent, saved, save, ask }: Options) {
   for (const type of ['keydown', 'keyup', 'keypress'] as const) root.addEventListener(type, (event) => event.stopPropagation())
 
   dress()
-  show(state.open, false)
+  // On the page first, because the size of the question box is measured.
   parent.append(host)
-  if (state.open) draw()
+  show(state.open, false)
   // No answer yet when the visitor left the last page. Some browsers then cancel the request, which looks like a
   // failure. Sending it again is safe, because the server answers the same message only once.
   const last = state.items.at(-1)

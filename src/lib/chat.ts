@@ -70,7 +70,7 @@ const publicMessage = (message: Message) => ({
   id: String(message.id),
   text: message.text ?? '',
   outcome: message.outcome as Outcome,
-  ...(message.extras as ReturnType<typeof extrasOf>),
+  ...(message.extras as Partial<ReturnType<typeof extrasOf>>),
 })
 
 export type BotMessage = ReturnType<typeof publicMessage>

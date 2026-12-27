@@ -54,7 +54,7 @@ a:hover { text-decoration-thickness: 2px; }
 .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text); opacity: .55; }
 form { display: flex; align-items: flex-end; gap: 8px; padding: 12px; border-top: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
 textarea {
-  flex: 1; min-width: 0; resize: none; height: 42px; max-height: 120px; padding: 9px 12px; font-size: 16px; line-height: 22px;
+  flex: 1; min-width: 0; resize: none; height: 42px; min-height: 42px; max-height: 120px; padding: 9px 12px; font-size: 16px; line-height: 22px;
   border: 1px solid color-mix(in srgb, var(--text) 60%, transparent); border-radius: min(var(--radius), 12px);
 }
 textarea:focus-visible { outline-offset: 0; }
