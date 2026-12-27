@@ -29,7 +29,7 @@ const STOP = new Set(
 )
 
 export function stem(word: string): string {
-  const w = IRREGULAR[word] ?? word
+  const w = Object.hasOwn(IRREGULAR, word) ? IRREGULAR[word] : word
   if (w.length <= 3 || /\d/.test(w)) return w
   let s = w
   if (/(ies|ied)$/.test(s) && s.length > 4) s = s.slice(0, -3) + 'y'

@@ -204,7 +204,7 @@ answer(input: { text: string; state: State; index: ProjectIndex }): Reply
 
 No database, network or clock access inside. The same input always gives the same reply.
 
-1. **Understand.** Lowercase, unify quotes, expand contractions and chat spelling ("u", "wat", "pls"), split words, stem, apply the project's synonyms. A word the project has never used is corrected only if exactly one known word is one letter away, as PyBot does.
+1. **Understand.** Lowercase, unify quotes, expand contractions and chat spelling ("u", "wat", "pls"), split words, stem, apply the project's synonyms. A word the project has never used is corrected only if one known word, one letter away, is clearly the one meant: used at least twice as often as any other.
 2. **Propose.** Each module returns a candidate or nothing:
    - `actionInProgress`: checks the answer to the current field, or handles cancel and back
    - `startAction`: the message fits an action's triggers, scored like an entry with keyword groups
@@ -213,14 +213,15 @@ No database, network or clock access inside. The same input always gives the sam
    - `followUp`: no subject of its own, so read it with the last entry's topic
    - `unknown`: always proposes the fallback
 3. **Score entries.**
-   - With keyword groups: phrase 3, word 2, at least 4, any avoid word blocks.
-   - Otherwise: words shared with the example questions and title, rare words counting more, title words counting half, multiplied by how much of the visitor's question was covered.
-   - Both are brought to a 0 to 1 scale, then priority is added as a small bonus.
+   - Every word and every pair of neighbouring words in the line has a weight. Rare ones weigh more, small words half, pairs less.
+   - `match` decides the order. It mixes how much of the line the whole entry covers with how close the nearest example question is. A small bonus is added for matched keyword groups and one for priority.
+   - `score` is how sure the engine is that the site can answer at all, 0 to 1. It comes from the match, how many words were matched and how much of the line the project has seen before. The numbers were fitted on practice questions in M0.
+   - An avoid word blocks an entry. A line that is an example question word for word always gets its entry.
 4. **Arbiter.** Action in progress first, then start an action, then small talk when the whole message is small talk, then entries, follow-up and unknown.
-   - Score at or above `ANSWER`, and clearly ahead of second place: answer.
-   - Between `ASK` and `ANSWER`, or a near tie: "Did you mean" with up to three titles.
+   - `score` at or above `ASK`, `match` at or above `ANSWER`, and clearly ahead of second place: answer.
+   - `score` at or above `ASK` but no clear winner: "Did you mean" with up to three titles.
    - Below `ASK`: unknown.
-   - Starting values `ASK` 0.45 and `ANSWER` 0.60, to be tuned on the development questions in M0, never on the held-out ones.
+   - After round one of M0: `ASK` 0.80 and `ANSWER` 0.66, or 0.55 when every keyword group matched. Never tune them on held-out questions.
 
 The index for each project is built in memory and rebuilt when `contentVersion` changes.
 
@@ -261,7 +262,7 @@ No tool returns submissions or conversations (FR-MCP-05).
 `skills/site-answers-content/SKILL.md`, usable in Claude Code and Claude Cowork. It covers:
 
 1. Always confirm the project first, and never write to two projects in one step.
-2. A good entry: one question per entry, the answer in the first sentence, under 80 words, one link, four to eight example questions in visitors' words, two keyword groups (subject and what is asked).
+2. A good entry: one question per entry, the answer in the first sentence, under 80 words, one link, example questions in visitors' words (more is better: M0 used about 30 for main entries and 6 for imported ones), two keyword groups (subject and what is asked).
 3. Facts come from the website, the user or an existing entry. Never invent prices, clients or dates.
 4. Search before creating, and prefer adding questions to an existing entry.
 5. Test each draft with `test_question`, using wording not in the entry.

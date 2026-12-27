@@ -78,6 +78,17 @@ describe('answering', () => {
     expect(reply).toMatchObject({ outcome: 'unknown', text: 'UNKNOWN', offerAction: { id: 'book' } })
     expect(reply.suggestions?.[0].id).toBe('websites')
   })
+  it('answers an example question word for word, even with an avoid word or an action trigger in it', () => {
+    const own = entry('refund', ['Can I cancel a call or book a meeting again'], { avoid: ['cancel'] })
+    const with2 = buildIndex({ entries: [...entries, own], actions: [{ ...book, avoid: [] }], settings })
+    expect(answer({ text: 'can i cancel a call or book a meeting again?', state: {}, index: with2 }).sourceId).toBe('entry:refund')
+  })
+  it('tells "how much" from "how long"', () => {
+    const two = [entry('cost', ['How much is an app']), entry('time', ['How long is an app'])]
+    const small = buildIndex({ entries: two, settings })
+    expect(answer({ text: 'how long for an app', state: {}, index: small }).sourceId).toBe('entry:time')
+    expect(answer({ text: 'how much for an app', state: {}, index: small }).sourceId).toBe('entry:cost')
+  })
   it('respects avoid words', () => expect(ask('how much is a website domain').sourceId).not.toBe('entry:website-price'))
   it('reads a short follow-up with the last subject', () => {
     expect(chat('do you build websites', 'how much').sourceId).toBe('entry:website-price')

@@ -1,5 +1,5 @@
 import type { ProjectIndex, Line } from './project-index'
-import { rankEntries, scoreAction, type Scored } from './score'
+import { EXACT, rankEntries, scoreAction, type Scored } from './score'
 import type { Action, ActionReply, ActionState, Choice, Command, Entry, Field, Messages, Reply, SmallTalk, State } from './types'
 import { stem, words } from './understand'
 
@@ -144,12 +144,14 @@ export function actionInProgress(turn: Turn): Proposal | undefined {
 
 function aside(turn: Turn, action: Action, progress: ActionState): Proposal | undefined {
   const best = rankEntries(turn.line, turn.index)[0]
-  if (!best || best.score < ANSWER) return undefined
+  if (!confident(best)) return undefined
   const { action: again } = actionReply(action, progress, turn)
   return { ...answerWith(best.item.entry, best.score, turn), suggestions: undefined, offerAction: undefined, action: again }
 }
 
 export function startAction(turn: Turn): Proposal | undefined {
+  // "Can I talk to a person, not a bot" may be an entry's own question.
+  if ((rankEntries(turn.line, turn.index)[0]?.match ?? 0) >= EXACT) return undefined
   const best = [...turn.index.actions.values()]
     .map((item) => ({ item, score: scoreAction(item, turn.line, turn.index) }))
     .filter(({ score }) => score > 0)
@@ -185,16 +187,21 @@ export function smallTalk(turn: Turn): Proposal | undefined {
 
 // Entries
 
-export const ASK = 0.45
-export const ANSWER = 0.6
-/** How far ahead of second place an answer has to be. */
+/** How sure the engine has to be before it says anything. */
+export const ASK = 0.8
+/** How well an entry has to match to be the answer, and how far ahead of second place. */
+export const ANSWER = 0.66
 const CLEAR = 0.05
+/** Enough of a match when every keyword group was matched too. */
+const KEYED_ANSWER = 0.55
+
+const confident = (r: Scored | undefined): r is Scored => !!r && r.score >= ASK && r.match >= (r.keyed ? KEYED_ANSWER : ANSWER)
 
 export function entries(turn: Turn, ranked: Scored[] = rankEntries(turn.line, turn.index)): Proposal | undefined {
   const near = ranked.filter((r) => r.score >= ASK).slice(0, 3)
   const [first, second] = near
   if (!first) return undefined
-  if (first.score >= ANSWER && (!second || first.score - second.score >= CLEAR)) {
+  if (confident(first) && (!second || first.match - second.match >= CLEAR)) {
     return answerWith(first.item.entry, first.score, turn)
   }
   return {
@@ -219,7 +226,7 @@ export function followUp(turn: Turn): Proposal | undefined {
     (r) => r.item !== last && r.matched.some((m) => !subject.includes(m) && m.split(' ').some((w) => own.includes(w))),
   )
   const best = asked[0]
-  return best && best.score >= ANSWER ? answerWith(best.item.entry, best.score, turn) : undefined
+  return confident(best) ? answerWith(best.item.entry, best.score, turn) : undefined
 }
 
 export function unknown(turn: Turn): Proposal {

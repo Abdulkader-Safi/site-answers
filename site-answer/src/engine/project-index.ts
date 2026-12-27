@@ -1,3 +1,4 @@
+import { weight } from './score'
 import type { Action, Entry, Settings } from './types'
 import { isStop, oneEdit, stem, words } from './understand'
 
@@ -8,10 +9,12 @@ type Keyed = { groups: Key[][]; avoid: Key[]; phrases: Key[] }
 
 export type IndexedEntry = Keyed & {
   entry: Entry
-  /** Content stems of each example question. */
+  /** Every stem and word pair of each example question. */
   questions: Set<string>[]
-  /** Every stem of each example question, small words included. */
-  wording: Set<string>[]
+  /** Length of each example question as a vector of weights. */
+  lengths: number[]
+  /** How many example questions hold each stem or pair. */
+  counts: Map<string, number>
   title: Set<string>
   /** Every content stem the entry mentions outside its answer. */
   all: Set<string>
@@ -23,10 +26,8 @@ export type ProjectIndex = {
   entries: Map<string, IndexedEntry>
   actions: Map<string, IndexedAction>
   settings: Settings
-  /** Content stem to the entries that mention it. */
+  /** Stem or word pair to the entries that mention it. */
   mentions: Map<string, IndexedEntry[]>
-  /** Entries with keyword groups, by each first-group stem. */
-  keyed: IndexedEntry[]
   /** Known words by first letter, for reading slips. */
   vocabulary: Map<string, Set<string>>
   known: Set<string>
@@ -51,18 +52,28 @@ function applySynonyms(stems: string[], synonyms: ProjectIndex['synonyms']): str
   return out
 }
 
+/** The stems of a line and each pair of neighbours. Pairs keep "how much" apart from "how long". */
+export const parts = (stems: string[]): Set<string> =>
+  new Set([...stems, ...stems.slice(1).map((w, i) => `${stems[i]} ${w}`)])
+
 function read(raw: string[], synonyms: ProjectIndex['synonyms']): Line {
   const stops = new Set(raw.filter(isStop).map(stem))
   const stems = applySynonyms(raw.map(stem), synonyms)
   return { stems, content: [...new Set(stems.filter((s) => !stops.has(s) && !isStop(s)))] }
 }
 
-/** Reads a visitor's line, correcting a word only when one known word is a single letter away. */
+/** A known word has to be used this many times more than the next one to be the reading of a slip. */
+const CLEARLY = 2
+
+/** Reads a visitor's line, correcting a word only when one known word is clearly the one meant, a letter away. */
 export function readLine(text: string, index: ProjectIndex): Line {
   const raw = words(text).map((word) => {
     if (word.length < 4 || isStop(word) || index.known.has(word) || index.known.has(stem(word))) return word
     const close = [...(index.vocabulary.get(word[0]) ?? [])].filter((known) => oneEdit(word, known))
-    return new Set(close.map(stem)).size === 1 ? close[0] : word
+    const used = (stemmed: string) => index.mentions.get(stemmed)?.length ?? 1
+    const [first, second] = [...new Set(close.map(stem))].sort((a, b) => used(b) - used(a))
+    if (!first || (second && used(first) < CLEARLY * used(second))) return word
+    return close.find((known) => stem(known) === first) ?? word
   })
   return read(raw, index.synonyms)
 }
@@ -97,13 +108,14 @@ export function buildIndex(input: { entries: Entry[]; actions?: Action[]; settin
   for (const entry of input.entries) {
     const groups = (entry.keyGroups ?? []).map(keys)
     const lines = entry.questions.map(learn)
-    const questions = lines.map((l) => new Set(l.content))
-    const wording = lines.map((l) => new Set(l.stems))
+    const questions = lines.map((l) => parts(l.stems))
+    const counts = new Map<string, number>()
+    for (const q of questions) for (const w of q) counts.set(w, (counts.get(w) ?? 0) + 1)
     const title = new Set(learn(entry.title).content)
-    const all = new Set([...title, ...questions.flatMap((q) => [...q]), ...keyWords(groups)])
-    const item = { entry, groups, avoid: keys(entry.avoid), phrases: [], questions, wording, title, all }
+    const all = new Set([...title, ...lines.flatMap((l) => l.content), ...keyWords(groups)])
+    const item = { entry, groups, avoid: keys(entry.avoid), phrases: [], questions, lengths: [], counts, title, all }
     entries.set(entry.id, item)
-    for (const word of all) {
+    for (const word of new Set([...all, ...counts.keys()])) {
       const list = mentions.get(word)
       if (list) list.push(item)
       else mentions.set(word, [item])
@@ -120,8 +132,9 @@ export function buildIndex(input: { entries: Entry[]; actions?: Action[]; settin
     })
   }
 
-  return {
-    entries, actions, settings: input.settings, mentions, vocabulary, known, synonyms,
-    keyed: [...entries.values()].filter((e) => e.groups.length > 0),
+  const index = { entries, actions, settings: input.settings, mentions, vocabulary, known, synonyms }
+  for (const item of entries.values()) {
+    item.lengths = item.questions.map((q) => Math.sqrt([...q].reduce((sum, w) => sum + weight(w, index) ** 2, 0)))
   }
+  return index
 }

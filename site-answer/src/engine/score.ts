@@ -1,27 +1,65 @@
-import type { IndexedAction, IndexedEntry, Key, Line, ProjectIndex } from './project-index'
+import { parts, type IndexedAction, type IndexedEntry, type Key, type Line, type ProjectIndex } from './project-index'
+import { isStop } from './understand'
 
 /** PyBot's weights: two signals are needed, so one passing word never answers a line. */
 const PHRASE = 3
 const WORD = 2
 const MIN_KEYED = 4
 
-/** Share of a keyed score that comes from the groups. The rest is how much of the line was covered. */
+/** Share of an action's score that comes from its groups. The rest is how much of the line was covered. */
 const GROUP_SHARE = 0.55
-const PRIORITY_BONUS = 0.03
-/** Added in full when the line is an example question word for word. It separates entries that otherwise tie. */
-const WORDING_BONUS = 0.15
+const PRIORITY_BONUS = 0.02
+/** Added when an entry's keyword groups match the line, in full when every group does. */
+const KEY_BONUS = 0.2
+
+/** Small words ("how", "my") count this much, and word pairs this much. */
+const SMALL = 0.5
+const PAIR = 0.3
+/** Below 1, common words lose less against rare ones. */
+const RARITY = 0.8
+/** A word that is only in the title. */
+const TITLE = 0.4
+/** Entries a project needs before a word it never used is a sign of an off-topic line. */
+const ENOUGH = 200
+/** From this many example questions, a word in only one of them counts half. */
+const MANY = 6
+/** Share of the match that comes from the whole entry. The rest is its closest example question. */
+const ENTRY_SHARE = 0.6
 /** A line of small words only ("what do you do") has to be this close to an example question. */
 const SAME_WORDING = 0.75
 
-/** A single shared word counts in full from this share of the highest possible weight. */
-const COMMON = 0.8
+/**
+ * How sure the engine is that the site can answer at all, fitted on practice questions:
+ * how well the entry matches, how many of its words were said, and how much of the line the site knows.
+ * `keyed` is added when every keyword group of the entry was matched.
+ */
+const SURE = { match: 6.5, words: 2.3, known: 5.8, keyed: 1, base: -9.8 }
 
-export type Scored = { item: IndexedEntry; score: number; matched: string[] }
+/** Added to the match of a line that is an example question word for word. */
+export const EXACT = 2
 
-/** How much a word says. Rare words count more, and a word the project never used counts most. */
+export type Scored = {
+  item: IndexedEntry
+  /** How well the entry fits. It decides the order. */
+  match: number
+  /** How sure the engine is, 0 to 1. */
+  score: number
+  /** Every keyword group was matched. */
+  keyed: boolean
+  matched: string[]
+}
+
+/** How much an unknown word means: little until a project has enough entries to have met most words. */
+const trust = (index: ProjectIndex): number => Math.min(1, index.entries.size / ENOUGH)
+
+/** How much a word or pair says. Rare ones count more, and in a large project a word it never used counts most. */
 export function weight(word: string, index: ProjectIndex): number {
+  const pair = word.includes(' ')
+  const used = index.mentions.get(word)?.length
+  if (!used && pair) return 0
   const n = index.entries.size
-  return Math.log(1 + n / (index.mentions.get(word)?.length || 1))
+  const rare = !used ? trust(index) : (Math.log(1 + n / used) / Math.log(1 + n)) ** RARITY
+  return rare * (pair ? PAIR : isStop(word) ? SMALL : 1)
 }
 
 const total = (list: Iterable<string>, index: ProjectIndex): number => {
@@ -64,63 +102,57 @@ const covered = (line: Line, all: Set<string>, index: ProjectIndex): number => {
   return whole ? total(line.content.filter((w) => all.has(w)), index) / whole : 1
 }
 
-function keyedScore(item: IndexedEntry, line: Line, index: ProjectIndex): { score: number; matched: string[] } {
-  const { hit, points, matched } = matchGroups(item.groups, line)
-  if (points < MIN_KEYED) return { score: 0, matched: [] }
-  const score = GROUP_SHARE * (hit / item.groups.length) + (1 - GROUP_SHARE) * covered(line, item.all, index)
-  return { score, matched }
-}
-
-/** Words shared with the example questions and title, by how much of the line they cover. */
-function wordScore(item: IndexedEntry, line: Line, index: ProjectIndex): { score: number; matched: string[] } {
-  const whole = total(line.content, index)
-  let best = { score: 0, matched: [] as string[] }
-  for (const question of item.questions.length ? item.questions : [new Set<string>()]) {
-    const hits = line.content.filter((w) => question.has(w))
-    const titleHits = line.content.filter((w) => !question.has(w) && item.title.has(w))
-    const count = hits.length + titleHits.length
-    if (!count || count < Math.min(2, line.content.length)) continue
-    const share = question.size ? total(hits, index) / total(question, index) : 0
-    // One shared word is thin evidence, so more of the entry's own question has to be in it.
-    // A common word on its own ("time") says less again.
-    const alone = Math.min(1, weight([...hits, ...titleHits][0], index) / (COMMON * Math.log(1 + index.entries.size)))
-    const fit = count > 1 ? 0.75 + 0.25 * share : (0.4 + 0.6 * share) * alone
-    const score = ((total(hits, index) + 0.5 * total(titleHits, index)) / whole) * fit
-    if (score > best.score) best = { score, matched: [...hits, ...titleHits] }
-  }
-  return best
-}
-
-/** How alike the line and the closest example question are, small words included. 0 to 1. */
-function likeness(item: IndexedEntry, line: Line): number {
-  const said = new Set(line.stems)
-  let best = 0
-  for (const question of item.wording) {
-    let shared = 0
-    for (const w of said) if (question.has(w)) shared++
-    best = Math.max(best, shared / (said.size + question.size - shared || 1))
-  }
-  return best
-}
-
 /** Entries that fit the line, best first. */
 export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
-  const pool = new Set(index.keyed)
-  for (const word of line.content) for (const item of index.mentions.get(word) ?? []) pool.add(item)
+  const said = [...parts(line.stems)].map((word) => ({ word, w: weight(word, index) })).filter(({ w }) => w > 0)
+  const whole = said.reduce((sum, { w }) => sum + w, 0)
+  if (!whole) return []
+  const length = Math.sqrt(said.reduce((sum, { w }) => sum + w * w, 0))
+  const strange = total(line.content.filter((w) => !index.mentions.has(w)), index)
+  const known = strange ? 1 - strange / total(line.content, index) : 1
+
+  const pool = new Set<IndexedEntry>()
+  for (const { word } of said) {
+    if (line.content.length && (isStop(word) || word.includes(' '))) continue
+    for (const item of index.mentions.get(word) ?? []) pool.add(item)
+  }
+
   const scored: Scored[] = []
   for (const item of pool) {
-    if (blocked(item.avoid, line)) continue
-    const byKey = keyedScore(item, line, index)
-    const byWord = line.content.length ? wordScore(item, line, index) : { score: 0, matched: [] }
-    let best = byKey.score >= byWord.score ? byKey : byWord
-    const alike = line.stems.length && (best.score > 0 || !line.content.length) ? likeness(item, line) : 0
-    // An example question typed word for word is always a full match.
-    if (alike === 1 || (!line.content.length && alike >= SAME_WORDING)) best = { score: Math.max(best.score, alike), matched: line.stems }
-    if (best.score <= 0) continue
-    const score = best.score * (1 + WORDING_BONUS * alike) + PRIORITY_BONUS * (item.entry.priority ?? 0)
-    scored.push({ item, ...best, score })
+    // One mention says more in an entry with few example questions than in one with many.
+    const few = Math.min(1, item.questions.length / MANY)
+    let entry = 0
+    for (const { word, w } of said) {
+      const n = item.counts.get(word) ?? 0
+      entry += w * Math.max(n && n / (n + few), item.title.has(word) ? TITLE : 0)
+    }
+    // The closest example question, as a cosine.
+    let closest = 0
+    item.questions.forEach((question, q) => {
+      let shared = 0
+      for (const { word, w } of said) if (question.has(word)) shared += w * w
+      closest = Math.max(closest, shared / (length * item.lengths[q] || 1))
+    })
+    const { hit, points, matched: keys } = matchGroups(item.groups, line)
+    const share = points >= MIN_KEYED ? hit / item.groups.length : 0
+    const keyed = share === 1
+    const match =
+      ENTRY_SHARE * (entry / whole) + (1 - ENTRY_SHARE) * closest +
+      KEY_BONUS * share + PRIORITY_BONUS * (item.entry.priority ?? 0)
+    const words = line.content.filter((w) => item.all.has(w))
+    const matched = [...new Set([...words, ...keys])]
+    // An example question typed word for word is always the answer.
+    if (closest > 0.9999) scored.push({ item, match: EXACT + match, score: 1, keyed, matched: line.stems })
+    else if (blocked(item.avoid, line)) continue
+    else if (!line.content.length) {
+      if (closest >= SAME_WORDING) scored.push({ item, match: 1 + match, score: closest, keyed, matched: line.stems })
+    } else if (words.length) {
+      const z = SURE.match * match + SURE.words * Math.log(1 + words.length) + SURE.known * known +
+        (keyed ? SURE.keyed : 0) + SURE.base
+      scored.push({ item, match, keyed, score: 1 / (1 + Math.exp(-z)), matched })
+    }
   }
-  return scored.sort((a, b) => b.score - a.score || (a.item.entry.id < b.item.entry.id ? -1 : 1))
+  return scored.sort((a, b) => b.match - a.match || (a.item.entry.id < b.item.entry.id ? -1 : 1))
 }
 
 /** An action fits when a phrase is said, or one word from every group. */
