@@ -86,6 +86,17 @@ describe('an editor of project A', () => {
       sources: (await payload.db.create({ collection: 'sources', data: { project: b, sitemapUrl: 'https://example.com/sitemap.xml' } })).id as number,
       entries: entryB,
     } satisfies Record<(typeof PROJECT_COLLECTIONS)[number], number>
+    // Every endpoint for one document, also one that is added later.
+    const targets: Record<string, number> = { ...ids, projects: b }
+    const own = payload.config.collections.flatMap(({ slug, endpoints }) =>
+      (slug in targets ? endpoints || [] : []).filter(({ path }) => path.startsWith('/:id/')).map(({ method, path }) => ({ slug, method, path })))
+    expect(own.length).toBeGreaterThanOrEqual(10)
+    for (const { slug, method, path } of own) {
+      const at = (id: number) => api(method.toUpperCase(), `/${slug}${path.replace(':id', String(id))}`, { token: editor, body: method === 'get' ? undefined : { text: 'price', name: 'B' } })
+      const theirs = await at(targets[slug])
+      expect([403, 404], `${method} /${slug}${path} gave ${theirs.status}`).toContain(theirs.status)
+      expect(theirs).toEqual(await at(999999))
+    }
     for (const [slug, id] of Object.entries(ids)) {
       expect((await api('GET', `/${slug}/${id}`, { token: admin })).status, slug).toBe(200)
       for (const method of ['GET', 'PATCH', 'DELETE']) {
@@ -95,6 +106,17 @@ describe('an editor of project A', () => {
       expect((await api('GET', `/${slug}`, { token: editor })).body.docs.map((d: { id: number }) => d.id), slug).not.toContain(id)
       if (slug !== 'entries') await payload.db.deleteMany({ collection: slug as 'messages', where: { id: { equals: id } } })
     }
+  })
+
+  it('gets no earlier version of an entry of B', async () => {
+    const all = await api('GET', '/entries/versions?limit=100', { token: admin })
+    const theirs = all.body.docs.find(({ parent }: { parent: { id: number } | number }) => (typeof parent === 'object' ? parent.id : parent) === entryB)
+    expect(theirs.version.answer).toBe('B costs 99.')
+    const mine = await api('GET', '/entries/versions?limit=100', { token: editor })
+    expect(mine.body.docs).toHaveLength(1)
+    expect(JSON.stringify(mine.body)).not.toContain('B costs')
+    for (const method of ['GET', 'POST']) expect([403, 404], method).toContain((await api(method, `/entries/versions/${theirs.id}`, { token: editor })).status)
+    expect(await answerOfB()).toBe('B costs 99.')
   })
 
   it('gets the same reply for an entry of B as for one that never existed', async () => {
@@ -118,6 +140,30 @@ describe('an editor of project A', () => {
     expect((await api('PATCH', `/entries/${entryA}`, { token: editor, body: { project: b } })).status).toBe(400)
     expect((await api('POST', '/entries', { token: editor, body: { ...body, project: undefined } })).status).toBe(400)
     expect(await forProject(payload, b).find('entries')).toHaveLength(1)
+  })
+
+  it('sees in each list only what was made in A', async () => {
+    const lastAskedAt = new Date().toISOString()
+    for (const [project, name] of [[a, 'of A'], [b, 'of B']] as const) {
+      const mine = forProject(payload, project)
+      const conversation = (await mine.create('conversations', { visitorToken: name, startedOn: name, lastMessageAt: lastAskedAt })).id
+      await mine.create('messages', { conversation, clientMessageId: name, role: 'visitor', text: name })
+      await mine.create('submissions', { actionName: name, fieldLabels: [], data: {} })
+      await mine.create('missed-questions', { text: name, normalized: name, reason: 'unknown', lastAskedAt })
+      await mine.create('actions', { name, successText: 'x', results: [{ blockType: 'link', label: 'x', url: 'https://example.com' }] })
+      await payload.db.create({ collection: 'sources', data: { project, sitemapUrl: `https://example.com/${name.replace(' ', '-')}.xml` } })
+    }
+    for (const slug of PROJECT_COLLECTIONS) {
+      const list = async (token: string, project: number) => (await api('GET', `/${slug}?depth=0&limit=100&where[project][equals]=${project}`, { token })).body.docs as { project: number }[]
+      for (const project of [a, b]) {
+        const docs = await list(admin, project)
+        expect(docs.length, slug).toBeGreaterThan(0)
+        expect(docs.every((doc) => doc.project === project), slug).toBe(true)
+      }
+      expect((await list(editor, a)).length, slug).toBeGreaterThan(0)
+      expect(await list(editor, b), slug).toEqual([])
+    }
+    for (const slug of PROJECT_COLLECTIONS) if (slug !== 'entries') await payload.db.deleteMany({ collection: slug, where: {} })
   })
 
   it('can work in A, and loses it as soon as it is taken away', async () => {

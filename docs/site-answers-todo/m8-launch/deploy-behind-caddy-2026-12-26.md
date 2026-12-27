@@ -12,14 +12,14 @@ order: 37
 
 # Deploy behind Caddy
 
-Install from the README on the VPS.
+Install on the VPS with `docs/deploy-checklist.md`.
 
 > [!warning]
 > Needs the domain and SMTP account from Safi, and a go-ahead before anything goes live.
 
 ## To do
 
-- [ ] README for a new install
+- [x] README for a new install
 - [ ] Deployed and reachable
 
 ## Covers

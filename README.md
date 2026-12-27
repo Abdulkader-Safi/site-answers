@@ -6,7 +6,7 @@ Status, 2026-12-27: the answers, the projects, the chat widget, the website impo
 
 ## Install on a server
 
-You need Docker with Compose, and Caddy for the web address.
+You need Docker with Compose, and Caddy for the web address. For a real launch, follow `docs/deploy-checklist.md`. In short:
 
 1. Get the code: `git clone <this repository> my-bot && cd my-bot`
 2. Copy the settings: `cp .env.example .env`
@@ -16,7 +16,7 @@ You need Docker with Compose, and Caddy for the web address.
 
    ```
    bot.example.com {
-     reverse_proxy 127.0.0.1:3000
+     reverse_proxy 127.0.0.1:3040
    }
    ```
 
@@ -136,7 +136,7 @@ pnpm seed
 pnpm dev
 ```
 
-Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm seed` adds two demo projects and prints the sign-ins it made. `pnpm seed:website` adds abdulkadersafi.com as a project with its real content and about 150 test questions.
+Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` and `PUBLIC_URL=http://localhost:3000` in `.env` first. `pnpm seed` adds two demo projects and prints the sign-ins it made. `pnpm seed:website` adds abdulkadersafi.com as a project with its real content and about 150 test questions.
 
 - `pnpm test` runs everything. The database tests empty their own database, whose name must end in `_test`.
 - `pnpm build && pnpm test:widget` tries the widget in Chrome, Firefox and Safari, on four sample websites. The first time, run `pnpm exec playwright install`. It makes its own database, `site_answers_widget_test`.
