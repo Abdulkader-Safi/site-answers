@@ -9,15 +9,13 @@ type Keyed = { groups: Key[][]; avoid: Key[]; phrases: Key[] }
 
 export type IndexedEntry = Keyed & {
   entry: Entry
-  /** Every stem and word pair of each example question. */
-  questions: Set<string>[]
+  /** The numbers of every stem and word pair in each example question. */
+  questions: number[][]
   /** Length of each example question as a vector of weights. */
   lengths: number[]
-  /** How many example questions hold each stem or pair. */
-  counts: Map<string, number>
-  title: Set<string>
-  /** Every content stem the entry mentions outside its answer. */
-  all: Set<string>
+  title: string[]
+  /** The number of every content stem the entry mentions outside its answer. */
+  all: number[]
 }
 
 export type IndexedAction = Keyed & { action: Action; all: Set<string> }
@@ -28,6 +26,8 @@ export type ProjectIndex = {
   settings: Settings
   /** Stem or word pair to the entries that mention it. */
   mentions: Map<string, IndexedEntry[]>
+  /** A number for each stem and pair. Entries keep these, because a copy of each word took many times the memory. */
+  numbers: Map<string, number>
   /** Known words by first letter, for reading slips. */
   vocabulary: Map<string, Set<string>>
   known: Set<string>
@@ -105,22 +105,33 @@ export function buildIndex(input: { entries: Entry[]; actions?: Action[]; settin
 
   const entries = new Map<string, IndexedEntry>()
   const mentions = new Map<string, IndexedEntry[]>()
+  const numbers = new Map<string, number>()
+  const numberOf = (word: string) => {
+    const number = numbers.get(word) ?? numbers.size
+    if (number === numbers.size) numbers.set(word, number)
+    return number
+  }
   for (const entry of input.entries) {
     const groups = (entry.keyGroups ?? []).map(keys)
     const lines = entry.questions.map(learn)
     const questions = lines.map((l) => parts(l.stems))
-    const counts = new Map<string, number>()
-    for (const q of questions) for (const w of q) counts.set(w, (counts.get(w) ?? 0) + 1)
-    const title = new Set(learn(entry.title).content)
+    const title = learn(entry.title).content
     const all = new Set([...title, ...lines.flatMap((l) => l.content), ...keyWords(groups)])
-    const item = { entry, groups, avoid: keys(entry.avoid), phrases: [], questions, lengths: [], counts, title, all }
+    const item = {
+      entry, groups, avoid: keys(entry.avoid), phrases: [], lengths: [], title,
+      questions: questions.map((question) => Array.from(question, numberOf)),
+      all: Array.from(all, numberOf),
+    }
     entries.set(entry.id, item)
-    for (const word of new Set([...all, ...counts.keys()])) {
+    for (const word of new Set([...all, ...questions.flatMap((question) => [...question])])) {
       const list = mentions.get(word)
       if (list) list.push(item)
       else mentions.set(word, [item])
     }
   }
+
+  // A list that grew keeps room for more. A copy does not.
+  for (const [word, list] of mentions) mentions.set(word, list.slice())
 
   const actions = new Map<string, IndexedAction>()
   for (const action of input.actions ?? []) {
@@ -132,9 +143,10 @@ export function buildIndex(input: { entries: Entry[]; actions?: Action[]; settin
     })
   }
 
-  const index = { entries, actions, settings: input.settings, mentions, vocabulary, known, synonyms }
+  const index = { entries, actions, settings: input.settings, mentions, numbers, vocabulary, known, synonyms }
+  const weights = Array.from(numbers.keys(), (word) => weight(word, index) ** 2)
   for (const item of entries.values()) {
-    item.lengths = item.questions.map((q) => Math.sqrt([...q].reduce((sum, w) => sum + weight(w, index) ** 2, 0)))
+    item.lengths = item.questions.map((q) => Math.sqrt(q.reduce((sum, number) => sum + weights[number], 0)))
   }
   return index
 }

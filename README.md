@@ -132,7 +132,7 @@ Set `DATABASE_URL=postgres://dev:dev@127.0.0.1:54339/dev` in `.env` first. `pnpm
 
 - `pnpm test` runs everything. The database tests empty their own database, whose name must end in `_test`.
 - `pnpm build && pnpm test:widget` tries the widget in Chrome, Firefox and Safari, on four sample websites. The first time, run `pnpm exec playwright install`. It makes its own database, `site_answers_widget_test`.
-- `tests/load.ts` sends 10 messages a second to projects with 3,000 entries. The file says how to run it.
+- `tests/load.ts` sends 10 messages a second to projects with 3,000 entries. The file says how to run it. `tests/memory.ts` shows how much memory a large project takes.
 - `pnpm report` shows how well the engine answers the question sets.
 - After changing a collection: `pnpm generate:types`, then `pnpm payload migrate:create <name>`, and commit both.
 

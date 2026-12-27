@@ -251,7 +251,7 @@ export function entries(turn: Turn): Proposal | undefined {
 export function followUp(turn: Turn): Proposal | undefined {
   const last = turn.state.lastEntry ? turn.index.entries.get(turn.state.lastEntry) : undefined
   if (!last || turn.line.content.length > 1 || turn.line.stems.length > 5) return undefined
-  const subject = last.groups[0]?.[0] ?? [...last.title].slice(0, 1)
+  const subject = last.groups[0]?.[0] ?? last.title.slice(0, 1)
   const own = turn.line.stems
   const line = {
     stems: [...own, ...subject],

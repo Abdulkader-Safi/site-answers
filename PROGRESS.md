@@ -12,7 +12,7 @@
 | M5: actions | Built, 2026-12-27. Not tried yet with a real contact form, mail account or calendar |
 | M6: missed questions and numbers | Done, 2026-12-27 |
 | M7: Claude access | Done, 2026-12-27, but for Claude Cowork, which needs a public address |
-| M8 | Not started |
+| M8 | Started. Own button, backup and load test are done on the laptop. The server, the content and the launch wait for Safi |
 
 Tasks are cards in `docs/site-answers-todo`.
 
@@ -29,6 +29,13 @@ Tasks are cards in `docs/site-answers-todo`.
 - 2026-12-27: edit locks are off. Payload lets every signed-in user read and remove the locks of all projects. Two people editing one item will not be warned.
 - 2026-12-27: a project is deleted only through its own page, where the name is typed. The usual delete route is closed.
 - 2026-12-27: the bot's other set sentences are project settings, `messages` on `projects` (Safi). Stages 5 and 6 are updated.
+
+## M8 checks
+
+- A backup was restored in a test install, and all entries came back as they were. Old backups are not removed yet: that deletes files, so Safi has to say yes.
+- 20 projects of 5,000 entries at 10 messages a second fit in 2 GB, with 95% of replies within 40 ms. NFR-01 and NFR-04 are ticked when the server shows the same.
+- The first reply of a very large project after a restart takes up to 1.7 seconds.
+- Payload does not validate a field that its condition hides. Pictures are checked in a hook for that reason.
 
 ## M7 checks
 

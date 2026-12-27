@@ -102,19 +102,23 @@ const covered = (line: Line, all: Set<string>, index: ProjectIndex): number => {
   return whole ? total(line.content.filter((w) => all.has(w)), index) / whole : 1
 }
 
-type Weighed = { word: string; w: number }[]
+type Weighed = { word: string; w: number; number: number | undefined }[]
 
 const weigh = (line: Line, index: ProjectIndex): Weighed =>
-  [...parts(line.stems)].map((word) => ({ word, w: weight(word, index) })).filter(({ w }) => w > 0)
+  [...parts(line.stems)].map((word) => ({ word, w: weight(word, index), number: index.numbers.get(word) })).filter(({ w }) => w > 0)
 
 const lengthOf = (said: Weighed): number => Math.sqrt(said.reduce((sum, { w }) => sum + w * w, 0))
 
-/** The example question of an entry that is closest to a line, as a cosine. */
-function closestQuestion(said: Weighed, length: number, item: IndexedEntry): { value: number; at: number } {
+/** The example question of an entry that is closest to a line, as a cosine. Counts how many of them hold each word. */
+function closestQuestion(said: Weighed, length: number, item: IndexedEntry, counts?: number[]): { value: number; at: number } {
   let best = { value: 0, at: -1 }
   item.questions.forEach((question, at) => {
     let shared = 0
-    for (const { word, w } of said) if (question.has(word)) shared += w * w
+    said.forEach(({ number, w }, n) => {
+      if (number === undefined || !question.includes(number)) return
+      shared += w * w
+      if (counts) counts[n]++
+    })
     const value = shared / (length * item.lengths[at] || 1)
     if (value > best.value) best = { value, at }
   })
@@ -155,23 +159,25 @@ export function rankEntries(line: Line, index: ProjectIndex): Scored[] {
     for (const item of index.mentions.get(word) ?? []) pool.add(item)
   }
 
+  const content = line.content.map((word) => ({ word, number: index.numbers.get(word) }))
   const scored: Scored[] = []
   for (const item of pool) {
     // One mention says more in an entry with few example questions than in one with many.
     const few = Math.min(1, item.questions.length / MANY)
+    const counts = said.map(() => 0)
+    const closest = closestQuestion(said, length, item, counts).value
     let entry = 0
-    for (const { word, w } of said) {
-      const n = item.counts.get(word) ?? 0
-      entry += w * Math.max(n && n / (n + few), item.title.has(word) ? TITLE : 0)
-    }
-    const closest = closestQuestion(said, length, item).value
+    said.forEach(({ word, w }, at) => {
+      const n = counts[at]
+      entry += w * Math.max(n && n / (n + few), item.title.includes(word) ? TITLE : 0)
+    })
     const { hit, points, matched: keys } = matchGroups(item.groups, line)
     const share = points >= MIN_KEYED ? hit / item.groups.length : 0
     const keyed = share === 1
     const match =
       ENTRY_SHARE * (entry / whole) + (1 - ENTRY_SHARE) * closest +
       KEY_BONUS * share + PRIORITY_BONUS * (item.entry.priority ?? 0)
-    const words = line.content.filter((w) => item.all.has(w))
+    const words = content.filter(({ number }) => number !== undefined && item.all.includes(number)).map(({ word }) => word)
     const matched = [...new Set([...words, ...keys])]
     // An example question typed word for word is always the answer.
     if (closest > 0.9999) scored.push({ item, match: EXACT + match, score: 1, keyed, matched: line.stems })
