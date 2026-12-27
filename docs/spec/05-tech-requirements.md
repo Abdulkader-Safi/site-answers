@@ -123,7 +123,7 @@ Example: "Book a meeting" has the groups "book, schedule, arrange" and "meeting,
 
 ### submissions
 
-action, fieldLabels (a list, because the order counts) and data (JSON, copied so later edits do not break old requests), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
+action, fieldLabels (a list, because the order counts) and data (JSON, copied so later edits do not break old requests), searchText (the same details as text, for the search box), pageUrl, conversation, status (new, replied, closed), deliveries (array: kind, status of pending, sent or failed, tries, last error without personal data), deletedAt (archived, Payload's trash).
 
 ### conversations
 

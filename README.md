@@ -102,6 +102,14 @@ Open one and choose the entry that answers it, or make a new one with the plus b
 
 The project page shows numbers for each of the last eight weeks: conversations, answered, "did you mean", missed and requests sent.
 
+## When someone asks you to delete their details
+
+1. Search for their email address, phone number or name under Requests, and again under Conversations. Look under Trash in both lists too.
+2. Delete what you find for good. Only an admin can. A request takes the name and email that its conversation remembers with it, but not what was typed in the chat, so delete the conversation as well.
+3. The backups still hold the details, until you remove those files. What a request sent by email or to another system has to be deleted there.
+
+Missed questions hide email addresses and phone numbers, but not names.
+
 ## Let Claude write the entries
 
 Claude Code and Claude Cowork can write entries and test them, go through missed questions, and start imports. They write drafts. They never see requests or conversations.

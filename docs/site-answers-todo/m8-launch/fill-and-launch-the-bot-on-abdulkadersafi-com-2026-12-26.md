@@ -19,7 +19,7 @@ Named "Safi", with its look, about 20 hand-written entries and two actions.
 - [ ] Entries reviewed by Safi
 - [ ] Example questions drafted in M0 (`tests/questions/abdulkadersafi.import.json`) added to the imported entries. They raise the suggested set from 58% to 74% found
 - [ ] Script tag on the site
-- [ ] Personal details can be found and deleted on request
+- [x] Personal details can be found and deleted on request
 - [ ] Safi approves the live bot
 - [ ] Commit naming M8
 

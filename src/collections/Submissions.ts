@@ -13,7 +13,8 @@ export const Submissions: CollectionConfig = {
   admin: {
     useAsTitle: 'actionName',
     defaultColumns: ['actionName', 'status', 'createdAt'],
-    description: 'What visitors sent through an action.',
+    description: 'What visitors sent through an action. Search by name, email or phone number to find a person.',
+    listSearchableFields: ['actionName', 'searchText'],
   },
   defaultSort: '-createdAt',
   lockDocuments: false,
@@ -34,6 +35,7 @@ export const Submissions: CollectionConfig = {
         return { ...originalDoc, deliveries: now?.deliveries, status: data?.status ?? originalDoc.status, deletedAt: data && 'deletedAt' in data ? data.deletedAt : originalDoc.deletedAt }
       },
     ],
+    beforeChange: [({ data }) => (data.data ? { ...data, searchText: Object.values(data.data).join(' ') } : data)],
     beforeDelete: [
       // The conversation remembers the name and email. Deleting for good takes those too.
       async ({ id, req }) => {
@@ -79,6 +81,8 @@ export const Submissions: CollectionConfig = {
     // Copies, so that a later change of the action does not break an old request.
     { name: 'fieldLabels', type: 'json', required: true, admin: { hidden: true } },
     { name: 'data', type: 'json', required: true, admin: { hidden: true } },
+    // The details once more, because Payload cannot search in JSON.
+    { name: 'searchText', type: 'textarea', admin: { hidden: true } },
     {
       name: 'deliveries',
       type: 'array',

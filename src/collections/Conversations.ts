@@ -8,7 +8,8 @@ export const Conversations: CollectionConfig = {
   admin: {
     useAsTitle: 'startedOn',
     defaultColumns: ['startedOn', 'lastMessageAt', 'createdAt'],
-    description: 'What visitors asked, and which entry gave each answer.',
+    description: 'What visitors asked, and which entry gave each answer. Search for words from the chat.',
+    listSearchableFields: ['startedOn', 'messages.text'],
   },
   defaultSort: '-lastMessageAt',
   lockDocuments: false,
@@ -35,6 +36,8 @@ export const Conversations: CollectionConfig = {
       type: 'ui',
       admin: { components: { Field: '/admin/Transcript#Transcript' } },
     },
+    // Only for the search box.
+    { name: 'messages', type: 'join', collection: 'messages', on: 'conversation', defaultLimit: 1, admin: { hidden: true } },
     { name: 'startedOn', type: 'text', label: 'Started on', admin: { readOnly: true, position: 'sidebar' } },
     {
       name: 'lastMessageAt',

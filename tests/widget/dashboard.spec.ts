@@ -371,3 +371,15 @@ test('closes missed questions with an entry, a new entry, or by dismissing them'
   await expect(page.getByRole('table', { name: 'Numbers per week' }).getByRole('row')).toHaveCount(2)
   await page.screenshot({ path: 'test-results/numbers.png' })
 })
+
+test('finds a conversation by what was written in it', async ({ page }) => {
+  await open(page, `${SITE_C}/plain.html`)
+  await ask(page, 'my name is Zelda, write to zelda@example.net')
+  await owner(page.context().request)
+  await page.goto(`${BOT}/admin/collections/conversations`)
+  await page.getByPlaceholder(/^Search by/).fill('zelda@example.net')
+  await expect(page).toHaveURL(/search=zelda/)
+  await expect(page.locator('.collection-list tbody tr')).toHaveCount(1)
+  await page.locator('.collection-list tbody tr a').first().click()
+  await expect(page.getByRole('list', { name: 'Messages' })).toContainText('write to zelda@example.net')
+})

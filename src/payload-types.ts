@@ -87,7 +87,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    conversations: {
+      messages: 'messages';
+    };
+  };
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     entries: EntriesSelect<false> | EntriesSelect<true>;
@@ -495,7 +499,7 @@ export interface Source {
   createdAt: string;
 }
 /**
- * What visitors sent through an action.
+ * What visitors sent through an action. Search by name, email or phone number to find a person.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
@@ -526,6 +530,7 @@ export interface Submission {
     | number
     | boolean
     | null;
+  searchText?: string | null;
   deliveries?:
     | {
         kind: 'email' | 'api';
@@ -541,7 +546,7 @@ export interface Submission {
   deletedAt?: string | null;
 }
 /**
- * What visitors asked, and which entry gave each answer.
+ * What visitors asked, and which entry gave each answer. Search for words from the chat.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "conversations".
@@ -549,6 +554,11 @@ export interface Submission {
 export interface Conversation {
   id: number;
   project?: (number | null) | Project;
+  messages?: {
+    docs?: (number | Message)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   startedOn?: string | null;
   lastMessageAt: string;
   visitorToken: string;
@@ -564,6 +574,34 @@ export interface Conversation {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "messages".
+ */
+export interface Message {
+  id: number;
+  project?: (number | null) | Project;
+  conversation: number | Conversation;
+  clientMessageId: string;
+  role: 'visitor' | 'bot';
+  text?: string | null;
+  outcome?: ('answered' | 'choices' | 'unknown' | 'action' | 'smalltalk') | null;
+  source?: string | null;
+  entry?: (number | null) | Entry;
+  score?: number | null;
+  helpful?: ('yes' | 'no') | null;
+  extras?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * What visitors asked without getting a good answer. Open ones first, the most asked at the top.
@@ -591,34 +629,6 @@ export interface MissedQuestion {
   count: number;
   lastAskedAt: string;
   normalized: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "messages".
- */
-export interface Message {
-  id: number;
-  project?: (number | null) | Project;
-  conversation: number | Conversation;
-  clientMessageId: string;
-  role: 'visitor' | 'bot';
-  text?: string | null;
-  outcome?: ('answered' | 'choices' | 'unknown' | 'action' | 'smalltalk') | null;
-  source?: string | null;
-  entry?: (number | null) | Entry;
-  score?: number | null;
-  helpful?: ('yes' | 'no') | null;
-  extras?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1140,6 +1150,7 @@ export interface SubmissionsSelect<T extends boolean = true> {
   pageUrl?: T;
   fieldLabels?: T;
   data?: T;
+  searchText?: T;
   deliveries?:
     | T
     | {
@@ -1177,6 +1188,7 @@ export interface MissedQuestionsSelect<T extends boolean = true> {
  */
 export interface ConversationsSelect<T extends boolean = true> {
   project?: T;
+  messages?: T;
   startedOn?: T;
   lastMessageAt?: T;
   visitorToken?: T;
