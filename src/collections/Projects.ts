@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { APIError, Forbidden, type CollectionConfig, type Field } from 'payload'
 
 import { adminOnly, isAdmin, nobody, projectIds } from '../lib/access'
+import { newContentVersion } from '../lib/contentVersion'
 import { PROJECT_COLLECTIONS } from '../lib/forProject'
 import { isColour, isOrigin, isSlug, isTimezone, isWebAddress } from '../lib/validate'
 
@@ -39,6 +40,7 @@ export const Projects: CollectionConfig = {
   },
   hooks: {
     beforeChange: [({ data, operation }) => (operation === 'create' ? { ...data, publicKey: newKey() } : data)],
+    afterChange: [({ doc, req }) => newContentVersion(doc.id, req)],
     beforeDelete: [
       // Before, not after: deleting the project clears the link, and then nothing says what was in it.
       async ({ id, req }) => {

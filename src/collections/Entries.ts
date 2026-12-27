@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
+import { idOf, newContentVersion } from '../lib/contentVersion'
 import { previousVersion } from '../lib/previousVersion'
 import { isWebAddress } from '../lib/validate'
 
@@ -30,6 +31,14 @@ export const Entries: CollectionConfig = {
         return { ...data, ...kept, origin: kept.origin ?? 'manual', edited: kept.edited ?? false }
       },
     ],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        // Both projects, when an entry moves from one to another.
+        const projects = [doc.project, previousDoc?.project].filter(Boolean).map(idOf)
+        for (const project of new Set(projects)) await newContentVersion(project, req)
+      },
+    ],
+    afterDelete: [({ doc, req }) => newContentVersion(idOf(doc.project), req)],
   },
   endpoints: [
     {
