@@ -383,3 +383,16 @@ test('finds a conversation by what was written in it', async ({ page }) => {
   await page.locator('.collection-list tbody tr a').first().click()
   await expect(page.getByRole('list', { name: 'Messages' })).toContainText('write to zelda@example.net')
 })
+
+test('shows what to do first in a new project', async ({ page }) => {
+  const { call } = await owner(page.context().request)
+  const { doc } = await call('POST', '/projects', { name: 'Brand new', slug: `new-${Date.now()}` })
+  const steps = page.getByRole('region', { name: 'First steps' }).getByRole('listitem')
+  await page.goto(`${BOT}/admin/collections/projects/${doc.id}`)
+  await expect(steps).toHaveText([/^Import your pages/, /^Add an entry/, /^Copy the script tag/])
+  await expect(page.getByText(`data-project="${doc.publicKey}"`)).toBeVisible()
+  await call('POST', '/entries', { project: doc.id, title: 'One', answer: 'One.' })
+  await page.reload()
+  await expect(page.getByText(`data-project="${doc.publicKey}"`)).toBeVisible()
+  await expect(steps).toHaveCount(0)
+})

@@ -98,6 +98,21 @@ it('offers an action from an entry, on the opening screen and when nothing fits'
   expect((await api('PATCH', `/entries/${entry.id}`, { token: editor, body: { action: ofB.id, _status: 'published' } })).status).toBe(400)
 })
 
+it('offers only the contact action in a project without entries', async () => {
+  const start = async () => {
+    const project = await payload.findByID({ collection: 'projects', id: a, depth: 0 })
+    return widgetConfig(project, await projectIndex(payload, a)).suggestions
+  }
+  expect(await start()).toEqual([])
+  const id = (await make()).body.doc.id
+  // Not every action: only the one that is chosen as the contact action.
+  expect(await start()).toEqual([])
+  await payload.update({ collection: 'projects', id: a, data: { contactAction: id } })
+  const contact = [{ id: `action-${id}`, label: book.name }]
+  expect(await start()).toEqual(contact)
+  expect(await ask(payload, a, { text: 'do you sell bread', state: {} })).toMatchObject({ outcome: 'unknown', offerAction: contact[0] })
+})
+
 it('refuses an action that could not work', async () => {
   const field = book.fields[0]
   for (const [body, reason] of [

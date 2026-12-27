@@ -452,7 +452,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 
 ### MVP: Musts
 
-- [ ] **FR-PROJ-01** An admin can create several projects in one running app, each with its own entries, actions, settings, conversations and submissions. Check: given projects A and B exist, when an entry is added to A, then it appears only in A's lists.
+- [x] **FR-PROJ-01** An admin can create several projects in one running app, each with its own entries, actions, settings, conversations and submissions. Check: given projects A and B exist, when an entry is added to A, then it appears only in A's lists.
 - [x] **FR-PROJ-02** The bot answers only from the project that the widget on the page belongs to. Check: given both projects have a different answer to "what services do you offer", when it is asked on each site, then each returns its own answer. An automated test runs this for every read path, including suggestions.
 - [x] **FR-PROJ-03** Each project has a list of allowed website addresses, and the widget works only on those. Check: given `binafold.com` is not allowed for project A, when A's script tag is placed there, then the widget does not open and the API refuses the browser's request.
 - [x] **FR-PROJ-04** Each project has its own bot: name, window title, short line under the title, picture, greeting, "I don't know" text and default notification emails. Check: the bot is "Safi" on abdulkadersafi.com and has another name on Binafold, from the same install.
@@ -491,7 +491,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-LOG-01** The dashboard lists submissions per project with status new, replied or closed. Check: a new request appears at the top as "new".
 - [x] **FR-LOG-02** Conversations can be read per project, showing which entry gave each answer. Check: each bot message links to its entry.
 - [x] **FR-LOG-04** Conversations and submissions are kept forever by default. The owner can archive them, one or many at a time, and restore them. An admin can also delete one for good. Check: nothing is removed by a scheduled job. Archived items leave the normal lists and can be brought back. A permanent delete asks for confirmation and removes the visitor's details.
-- [ ] **FR-STATE-01** Empty states: a new project shows what to do first (import, add entry, copy script tag). Check: a project with no entries shows those three steps, and its widget offers only the contact action, if one is set.
+- [x] **FR-STATE-01** Empty states: a new project shows what to do first (import, add entry, copy script tag). Check: a project with no entries shows those three steps, and its widget offers only the contact action, if one is set.
 - [x] **FR-STATE-02** Loading and errors in the widget: a typing indicator while waiting, and a retry button if a message fails. Check: with the network cut mid-chat, the message stays and can be sent again without being saved twice.
 - [x] **FR-STATE-03** Confirm before destructive actions: deleting a project requires typing its name and says what goes with it. Check: the delete button is disabled until the name matches.
 - [x] **FR-USER-01** Dashboard users sign in with email and password, and can reset the password by email. There is no public sign-up. Check: only an admin can create a user.
@@ -500,7 +500,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 ### MVP: non-functional
 
 - [ ] **NFR-01** Performance: a reply takes under 300 ms at the 95th percentile on the VPS, not counting network, for a project with 3,000 entries. The widget script is under 30 KB gzipped and does not block page loading.
-- [ ] **NFR-02** Isolation: no request can return another project's data. Automated tests cover each endpoint and MCP tool with two projects.
+- [x] **NFR-02** Isolation: no request can return another project's data. Automated tests cover each endpoint and MCP tool with two projects.
 - [ ] **NFR-03** Privacy: conversations carry no name or contact detail unless the visitor typed one or sent a request. IP addresses are not stored. Data is kept until archived or deleted by hand, and a person's details can be deleted if they ask. Visitor details go only where the project's actions send them.
 - [ ] **NFR-04** Scale: 20 projects, 5,000 entries each, 10 messages a second in total, on a VPS with 2 GB of memory free for this app.
 - [x] **NFR-05** Abuse: limits per visitor and per project on messages and submissions, a 500-character message limit, and a hidden-field check on submissions.
