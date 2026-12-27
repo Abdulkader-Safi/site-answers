@@ -7,7 +7,8 @@
 | M0: de-risk the answers | Done, 2026-12-27 |
 | M1: app, projects and separation | Done, 2026-12-27 |
 | M2: entries and the test page | Done, 2026-12-27 |
-| M3 to M8 | Not started |
+| M3: widget and chat | In progress |
+| M4 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
 

@@ -1,12 +1,17 @@
 import type { CollectionSlug, DataFromCollectionSlug, Payload, PayloadRequest, Sort, Where } from 'payload'
 
 /** Every collection that belongs to a project. The plugin and project deletion use this list too. */
-export const PROJECT_COLLECTIONS = ['entries'] as const satisfies CollectionSlug[]
+export const PROJECT_COLLECTIONS = ['messages', 'conversations', 'entries'] as const satisfies CollectionSlug[]
 export type ProjectCollection = (typeof PROJECT_COLLECTIONS)[number]
 
 type Doc<C extends ProjectCollection> = DataFromCollectionSlug<C>
 /** What a new document needs. The other fields have defaults. */
-type Data<C extends ProjectCollection> = Pick<Doc<C>, 'title' | 'answer'> & Partial<Omit<Doc<C>, 'id' | 'project'>>
+type Needed = {
+  entries: 'title' | 'answer'
+  conversations: 'visitorToken' | 'lastMessageAt'
+  messages: 'conversation' | 'clientMessageId' | 'role'
+}
+type Data<C extends ProjectCollection> = Pick<Doc<C>, Needed[C] & keyof Doc<C>> & Partial<Omit<Doc<C>, 'id' | 'project'>>
 
 /**
  * The only way public, import and MCP code may reach data. Everything it returns or changes
@@ -21,14 +26,15 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
   const mine = (where?: Where): Where => ({ and: [{ project: { equals: projectId } }, ...(where ? [where] : [])] })
   const one = (id: number) => mine({ id: { equals: id } })
   // Linked documents are left as IDs, so nothing is loaded that was not asked for by project.
-  const fixed = { depth: 0, overrideAccess: true, req } as const
+  // Hidden fields are included, because this is for the server's own use. Never send a document on as it is.
+  const fixed = { depth: 0, overrideAccess: true, showHiddenFields: true, req } as const
 
   return {
     find: async <C extends ProjectCollection>(
       collection: C,
-      { where, limit = 0, sort, draft }: { where?: Where; limit?: number; sort?: Sort; draft?: boolean } = {},
+      { where, limit = 0, sort, draft, trash }: { where?: Where; limit?: number; sort?: Sort; draft?: boolean; trash?: boolean } = {},
     ) => {
-      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, draft, pagination: false, ...fixed })
+      const { docs } = await payload.find({ collection, where: mine(where), limit, sort, draft, trash, pagination: false, ...fixed })
       return docs as Doc<C>[]
     },
 
@@ -46,6 +52,8 @@ export const forProject = (payload: Payload, projectId: number, req?: PayloadReq
         collection,
         where: one(id),
         data: { ...data, project: projectId } as never,
+        // Archived items too, or they could not be brought back.
+        trash: true,
         ...fixed,
       })
       if (errors.length) throw new Error(errors[0].message)

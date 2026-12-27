@@ -180,7 +180,7 @@ action, fieldLabels and data (JSON, copied so later edits do not break old reque
 
 #### conversations
 
-visitorToken (SHA-256 hash), startedOn (page URL), lastMessageAt, archivedAt, state (JSON: last entry, remembered name and email, action, step, answers so far).
+visitorToken (SHA-256 hash of the project and the token, unique), startedOn (page URL without its query), lastMessageAt, deletedAt (archived, Payload's trash), state (JSON: last entry, remembered name and email, action, step, answers so far).
 
 #### messages
 
@@ -236,10 +236,10 @@ The project is found from the public key, never from a project ID sent by the br
 
 - **`GET /widget.js`** : the widget file, cached for one hour.
 - **`GET /v1/config?key=`** : bot identity, theme, suggestions. 403 for a wrong origin, 404 for an unknown key or paused project. (FR-PROJ-03, FR-PROJ-04, FR-PROJ-05, FR-PROJ-06)
-- **`POST /v1/chat`** `{ key, conversationToken?, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
+- **`POST /v1/chat`** `{ key, conversationToken, clientMessageId, text | choiceId | command, pageUrl }` -> `{ conversationToken, messages[] }` : `command` is one of start action, cancel, back, confirm. Sending the same `clientMessageId` again returns the first reply. (FR-ANS, FR-ACT, FR-STATE-02)
 - **`POST /v1/feedback`** `{ key, conversationToken, messageId, helpful }` (FR-MISS-03)
 
-`conversationToken` is random, stored in the visitor's `sessionStorage`, and only its hash is in the database.
+`conversationToken` is random. The widget makes it, so that a first message can be sent again safely when its reply was lost. It is stored in the visitor's `sessionStorage`, and only its hash is in the database.
 
 #### MCP tools, called by Claude
 

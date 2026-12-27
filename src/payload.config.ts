@@ -4,7 +4,9 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
 import { buildConfig } from 'payload'
 
+import { Conversations } from './collections/Conversations'
 import { Entries } from './collections/Entries'
+import { Messages } from './collections/Messages'
 import { Projects } from './collections/Projects'
 import { Users } from './collections/Users'
 import { isAdmin } from './lib/access'
@@ -30,7 +32,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: ' - Site Answers' },
   },
-  collections: [Projects, Entries, Users].map(sentenceLabels),
+  collections: [Projects, Entries, Conversations, Messages, Users].map(sentenceLabels),
   email: email(),
   // Also the only address the session cookie is accepted from.
   serverURL: process.env.PUBLIC_URL || '',
