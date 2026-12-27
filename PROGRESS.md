@@ -4,7 +4,7 @@
 
 | Milestone | Status |
 | --- | --- |
-| M0: de-risk the answers | Engine, entries and report built. Not passed: waiting for Safi's 50 questions |
+| M0: de-risk the answers | Built, but fails on the first blind questions. Waiting for Safi on the next step |
 | M1 to M8 | Not started |
 
 Tasks are cards in `docs/site-answers-todo`.
@@ -28,6 +28,20 @@ Development set, 27 hand-written entries beside 1,180 FAQs. Claude wrote the ent
 | Off-topic refused | 98% of 45 | at least 90% |
 | Misspelt, same entry | 18 of 20 | at least 17 |
 | Time per reply, 3,000 entries (laptop) | 0.3 ms | under 50 ms |
+
+### First blind test, 2026-12-27
+
+Safi had no questions in mind and asked for about 100 suggested from the website. One agent wrote them from the site alone, and a second matched them to entries. Neither saw the keywords or the engine. Safi has not reviewed them. Run once, with nothing tuned on them.
+
+| Measure | Main wording | All wordings | Target |
+| --- | --- | --- | --- |
+| In scope, right first or in the choices | 22% of 54 | 33% of 95 | at least 75% |
+| Confident answers that were wrong | 52% of 23 | 33% of 42 | at most 10% |
+| Off-topic refused | 20 of 25 | 20 of 25 | at least 90% |
+
+Another 21 questions (32 wordings) have an answer on the site but no entry. The bot refused 21 of those wordings and answered 11 confidently, which the table does not count. No blog question was found, out of 21 wordings.
+
+The development set gave 96% because Claude wrote both its questions and the keywords.
 
 ## Deviations from the spec
 
