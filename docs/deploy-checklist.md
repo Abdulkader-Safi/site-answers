@@ -131,7 +131,7 @@ Have the next step ready before this one: until the first account exists, anyone
 - [ ] Claude Code: `claude mcp add --transport http site-answers https://bot.example.com/mcp`, then `claude mcp login site-answers`
 - [ ] Claude Cowork: add `https://bot.example.com/mcp` as a connector
 - [ ] Copy the skill in `skills/site-answers-content`
-- [ ] Ask for the list of projects. Leave "May publish" off, unless you want it
+- [ ] Ask for the list of projects. Leave "May publish" and "Full access" off, unless you want them. With full access Claude can read what visitors sent
 
 ## 10. The first week
 
