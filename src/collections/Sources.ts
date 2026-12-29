@@ -4,6 +4,7 @@ import { isImporting, startImport } from '../jobs/queue'
 import { idOf } from '../lib/contentVersion'
 import { isHttps } from '../lib/validate'
 import { websiteHosts } from '../lib/websiteHosts'
+import { oneAtATime } from '../mcp/rules'
 
 /** The source in the address, if this user may see it. Throws "sign in first" or "not found" otherwise. */
 const visibleSource = async (req: PayloadRequest) => {
@@ -25,6 +26,7 @@ export const Sources: CollectionConfig = {
   },
   lockDocuments: false,
   hooks: {
+    beforeOperation: [oneAtATime],
     beforeValidate: [
       // The result is the server's own. The project stays, because the entries that came from here stay in it.
       ({ data, originalDoc, req }) =>

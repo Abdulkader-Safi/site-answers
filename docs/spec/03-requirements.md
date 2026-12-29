@@ -143,8 +143,10 @@ An action is something the bot does when a visitor wants more than an answer: bo
   _Acceptance:_ without that permission, publishing is refused.
 - **FR-MCP-04 [Must]** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries.
   _Acceptance:_ in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
-- **FR-MCP-05 [Must]** Visitor names, emails, phone numbers and form submissions are not available over MCP.
+- **FR-MCP-05 [Must]** Visitor names, emails, phone numbers and form submissions are not available over MCP, unless the connection has full access.
   _Acceptance:_ no tool returns submissions, and missed questions have emails and phone numbers masked.
+- **FR-MCP-06 [Must]** A connection with full access can also read and change project settings, actions and sources, read conversations and requests, set the status of a request, test an action, send a failed request again and read the numbers per week. It is off at first. Logins, connections and secret header values stay closed, and nothing is deleted for good.
+  _Acceptance:_ without full access the tools are not listed. With it, an editor of one project still reaches nothing of another.
 
 ### Conversations and submissions
 
@@ -198,7 +200,7 @@ Visitors have no accounts.
 - **Conversation and message** : what was said and which entry answered. Kept until someone archives or deletes it.
 - **Missed question** : grouped text and count, with emails and phone numbers masked. Kept until resolved.
 - **User** : dashboard login, role, assigned projects.
-- **MCP connection** : a token tied to a user, and whether it may publish.
+- **MCP connection** : a token tied to a user, whether it may publish, and whether it has full access.
 
 ## Integrations
 
@@ -242,7 +244,7 @@ None. Needed from Safi at setup, not before: the address that receives requests,
 1. **Booking : RESOLVED.** Not fixed in code. Each action's result is chosen in the CMS: API, email, calendar link, or a mix (Safi, 2026-12-26).
 2. **Language : RESOLVED.** English only.
 3. **Imported entries : RESOLVED.** Live at once. Anything Claude writes starts as a draft.
-4. **Claude publishing : RESOLVED.** Off, switched on per connection.
+4. **Claude publishing : RESOLVED.** Off, switched on per connection. Full access works the same way (Safi, 2026-12-29).
 5. **Keeping data : RESOLVED.** Forever, until Safi archives it.
 6. **Saved copy : RESOLVED.** Details are always saved in the dashboard, wherever an action sends them.
 7. **Look : RESOLVED.** Bot name, title, colours, radius and more are set per project in the CMS.

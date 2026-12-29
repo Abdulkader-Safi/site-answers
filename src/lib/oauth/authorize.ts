@@ -34,11 +34,11 @@ export function returnTo({ redirectUri, state }: AuthorizeRequest, answer: { cod
 }
 
 /** Saves a code that works for one minute, and gives the address that hands it to the app. */
-export async function grant(payload: Payload, request: AuthorizeRequest, user: number, canPublish: boolean) {
+export async function grant(payload: Payload, request: AuthorizeRequest, user: number, rights: { canPublish: boolean; fullAccess: boolean }) {
   const { client, redirectUri, codeChallenge } = request
   const code = secret()
   const expiresAt = new Date(Date.now() + 60_000).toISOString()
-  await payload.create({ collection: 'oauth-codes', data: { codeHash: hash(code), client: client.id, user, canPublish, redirectUri, codeChallenge, expiresAt } })
+  await payload.create({ collection: 'oauth-codes', data: { codeHash: hash(code), client: client.id, user, ...rights, redirectUri, codeChallenge, expiresAt } })
   await payload.update({ collection: 'oauth-clients', id: client.id, data: { lastUsedAt: new Date().toISOString() } })
   return returnTo(request, { code })
 }

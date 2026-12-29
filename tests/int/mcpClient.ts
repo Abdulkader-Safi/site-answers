@@ -14,20 +14,20 @@ export const post = async (handler: (request: Request) => Promise<Response>, bod
 }
 
 /** An app that has come back from the connect page with a code. */
-export async function withCode(user: number, canPublish = false) {
+export async function withCode(user: number, canPublish = false, fullAccess = false) {
   const { client } = await registerClient(payload, { client_name: 'Test app', redirect_uris: [REDIRECT] })
   const verifier = secret()
   const query = new URLSearchParams({
     client_id: client!.clientId, redirect_uri: REDIRECT, response_type: 'code', code_challenge_method: 'S256', state: 'a&b',
     code_challenge: createHash('sha256').update(verifier).digest('base64url'),
   })
-  const back = new URL(await grant(payload, (await checkRequest(payload, query, new Headers()))!, user, canPublish))
+  const back = new URL(await grant(payload, (await checkRequest(payload, query, new Headers()))!, user, { canPublish, fullAccess }))
   const client_id = client!.clientId
   return { back, client_id, form: { grant_type: 'authorization_code', client_id, code: back.searchParams.get('code')!, code_verifier: verifier, redirect_uri: REDIRECT } }
 }
 
-export async function tokensFor(user: number, canPublish = false) {
-  const { form, client_id } = await withCode(user, canPublish)
+export async function tokensFor(user: number, canPublish = false, fullAccess = false) {
+  const { form, client_id } = await withCode(user, canPublish, fullAccess)
   return { client_id, ...(await post(TOKEN, form)).body } as { client_id: string; access_token: string; refresh_token: string }
 }
 

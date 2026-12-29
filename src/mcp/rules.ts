@@ -6,6 +6,12 @@ import type { Entry } from '../payload-types'
 
 const refuse = (message: string, status = 400) => new APIError(message, status, null, true)
 
+/** Claude's tools can change all that fits a search. One wrong search would then change everything. */
+export const oneAtATime: CollectionBeforeOperationHook = ({ args, operation, overrideAccess, req }) => {
+  if (req.payloadAPI === 'MCP' && !overrideAccess && operation === 'update' && !('id' in args && args.id)) throw refuse('Change one at a time, by its id.')
+  return args
+}
+
 export const entryLock = (id: number) => `entry:${id}`
 
 /** What visitors see now, and the newest version. */

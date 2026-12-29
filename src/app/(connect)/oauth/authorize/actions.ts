@@ -17,5 +17,5 @@ export async function answer(form: FormData) {
   // The page says what is wrong, or asks to sign in.
   if (!request || !user) redirect(page)
   if (form.get('answer') !== 'connect') redirect(returnTo(request, { error: 'access_denied' }))
-  redirect(await grant(payload, request, user.id, form.get('canPublish') === 'on'))
+  redirect(await grant(payload, request, user.id, { canPublish: form.get('canPublish') === 'on', fullAccess: form.get('fullAccess') === 'on' }))
 }

@@ -1,10 +1,18 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { resend, submissionLock } from '../jobs/deliver'
 import { isAdmin } from '../lib/access'
 import { idOf } from '../lib/contentVersion'
 import { forProject } from '../lib/forProject'
 import { lock } from '../lib/transaction'
+import { oneAtATime } from '../mcp/rules'
+
+/** Sends what failed once more, if this user may see the request. Says how many. */
+export async function sendAgain(req: PayloadRequest, id: number) {
+  if (!req.user) throw new APIError('Sign in first.', 401, null, true)
+  const { project } = await req.payload.findByID({ collection: 'submissions', id, depth: 0, trash: true, overrideAccess: false, user: req.user, req })
+  return resend(req.payload, idOf(project!), id)
+}
 
 /** A request that a visitor sent. Saved before anything is delivered, and kept until someone deletes it. */
 export const Submissions: CollectionConfig = {
@@ -25,6 +33,7 @@ export const Submissions: CollectionConfig = {
     delete: ({ req, data }) => isAdmin(req.user) || Boolean(req.user && data?.deletedAt),
   },
   hooks: {
+    beforeOperation: [oneAtATime],
     beforeValidate: [
       // From the dashboard only the status changes, and the archive.
       async ({ data, originalDoc, req }) => {
@@ -50,13 +59,7 @@ export const Submissions: CollectionConfig = {
     {
       path: '/:id/resend',
       method: 'post',
-      handler: async (req) => {
-        if (!req.user) throw new APIError('Sign in first.', 401, null, true)
-        const { id, project } = await req.payload.findByID({
-          collection: 'submissions', id: Number(req.routeParams?.id), depth: 0, trash: true, overrideAccess: false, user: req.user, req,
-        })
-        return Response.json({ sending: await resend(req.payload, idOf(project!), id) })
-      },
+      handler: async (req) => Response.json({ sending: await sendAgain(req, Number(req.routeParams?.id)) }),
     },
   ],
   fields: [

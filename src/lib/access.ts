@@ -11,8 +11,8 @@ export const nobody: FieldAccess = () => false
 export const projectIds = (user: PayloadRequest['user']): number[] =>
   (user?.projects ?? []).map(({ project }) => (typeof project === 'object' ? project.id : project))
 
-/** Claude's tools fill in, and search, what a document points to. This keeps a field out of both. */
-export const notClaude: FieldAccess = ({ req }) => req.payloadAPI !== 'MCP'
+/** Claude's tools fill in, and search, what a document points to. This keeps a field out of both, unless the connection has full access. */
+export const notClaude: FieldAccess = ({ req }) => req.payloadAPI !== 'MCP' || req.context.fullAccess === true
 
 /** The same for all fields of a collection. Its documents then come out as an id, and can still be linked to. */
 export const hideFromClaude = (fields: Field[]): Field[] =>

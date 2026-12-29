@@ -682,6 +682,10 @@ export interface Connection {
    */
   canPublish?: boolean | null;
   /**
+   * It can also read requests and conversations of visitors, and change actions, sources and project settings. Those changes are live at once.
+   */
+  fullAccess?: boolean | null;
+  /**
    * To the hour.
    */
   lastUsedAt?: string | null;
@@ -721,6 +725,7 @@ export interface OauthCode {
   client: number | OauthClient;
   user: number | User;
   canPublish?: boolean | null;
+  fullAccess?: boolean | null;
   redirectUri: string;
   codeChallenge: string;
   expiresAt: string;
@@ -1255,6 +1260,7 @@ export interface ConnectionsSelect<T extends boolean = true> {
   app?: T;
   user?: T;
   canPublish?: T;
+  fullAccess?: T;
   lastUsedAt?: T;
   client?: T;
   updatedAt?: T;
@@ -1282,6 +1288,7 @@ export interface OauthCodesSelect<T extends boolean = true> {
   client?: T;
   user?: T;
   canPublish?: T;
+  fullAccess?: T;
   redirectUri?: T;
   codeChallenge?: T;
   expiresAt?: T;

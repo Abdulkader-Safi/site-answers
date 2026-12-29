@@ -31,7 +31,7 @@ export default async function ConnectPage({ searchParams }: Props) {
       <h1>Connect {request.client.name} to Site Answers?</h1>
       <p>
         You are signed in as {user.email}. The app will be able to read and write the entries of your projects, read missed questions and
-        start imports. It cannot see requests or conversations of visitors.
+        start imports. It cannot see requests or conversations of visitors, unless you give it full access.
       </p>
       {onThisComputer(request.redirectUri) && (
         <p className="note">This goes to a program on your own computer. Go on only if you just started it yourself.</p>
@@ -41,6 +41,13 @@ export default async function ConnectPage({ searchParams }: Props) {
         <label>
           <input type="checkbox" name="canPublish" />
           <span>Let it publish too. Without this it writes drafts, and you publish them.</span>
+        </label>
+        <label>
+          <input type="checkbox" name="fullAccess" />
+          <span>
+            Give it full access. It can then read requests and conversations, with the names and emails in them, and change actions, sources
+            and project settings. Those changes are live at once.
+          </span>
         </label>
         <div className="buttons">
           <button className="main" name="answer" value="connect">

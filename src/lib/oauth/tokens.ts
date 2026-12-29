@@ -52,7 +52,7 @@ async function exchangeCode(payload: Payload, form: URLSearchParams) {
       return refused
     }
     if (past(code.expiresAt)) return refused
-    const data = { app: client.name, user: idOf(code.user), client: client.id, canPublish: code.canPublish }
+    const data = { app: client.name, user: idOf(code.user), client: client.id, canPublish: code.canPublish, fullAccess: code.fullAccess }
     const { id } = await payload.create({ collection: 'connections', data, req })
     await payload.update({ collection: 'oauth-codes', id: code.id, data: { connection: id }, req })
     return issue(req, id)
@@ -104,7 +104,7 @@ export type Caller = { user: User & { collection: 'users' }; connection: Connect
 
 /**
  * Who is asking, or null when the token is no good. Read again for every call, so taking a project
- * or the publish right away counts from the next one.
+ * or a right away counts from the next one.
  */
 export async function callerOf(payload: Payload, given: string): Promise<Caller | null> {
   const token = await findToken(payload, given, 'access')
