@@ -1,11 +1,21 @@
+import { Button, Pill } from '@payloadcms/ui'
 import type { UIFieldServerComponent } from 'payload'
+import type { ComponentProps } from 'react'
 
 import { idOf } from '../lib/contentVersion'
+import type { Submission as Request } from '../payload-types'
+import { LocalTime } from './MessageText'
+import { Panel } from './Panel'
 import { SendAgain } from './SendAgain'
 
-const STATUS = { pending: 'Waiting to be sent', sent: 'Sent', failed: 'Failed' }
+const STATUS: Record<NonNullable<Request['deliveries']>[number]['status'], [string, ComponentProps<typeof Pill>['pillStyle']]> = {
+  pending: ['Waiting to be sent', 'warning'],
+  sent: ['Sent', 'success'],
+  failed: ['Failed', 'error'],
+}
 
-const cell = { padding: '6px 24px 6px 0', textAlign: 'left', verticalAlign: 'top' } as const
+/** A visitor typed it, so only a plain address becomes a link. */
+const isEmail = (value: string) => /^[^\s@<>?&]+@[^\s@<>?&]+\.[^\s@<>?&]+$/.test(value)
 
 /** What the visitor sent, and where it went. */
 export const Submission: UIFieldServerComponent = async ({ id, req }) => {
@@ -17,31 +27,55 @@ export const Submission: UIFieldServerComponent = async ({ id, req }) => {
   const labels = found.fieldLabels as { name: string; label: string }[]
   const data = found.data as Record<string, string>
   return (
-    <section aria-labelledby="request" style={{ maxWidth: '640px' }}>
-      <h3 id="request">{found.actionName}</h3>
-      <table>
-        <tbody>
+    <>
+      <Panel title="What the visitor sent">
+        <dl className="sa-details">
           {labels.map(({ name, label }) => (
-            <tr key={name}>
-              <th scope="row" style={cell}>
-                {label}
-              </th>
-              <td style={{ ...cell, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{data[name] || '-'}</td>
-            </tr>
+            <div key={name}>
+              <dt>{label}</dt>
+              <dd>{isEmail(data[name] ?? '') ? <a href={`mailto:${encodeURIComponent(data[name])}`}>{data[name]}</a> : data[name] || '-'}</dd>
+            </div>
           ))}
-        </tbody>
-      </table>
-      <p>
-        Sent {found.createdAt.slice(0, 16).replace('T', ' ')} UTC{found.pageUrl ? ` from ${found.pageUrl}` : ''}.{' '}
-        {found.conversation && <a href={`/admin/collections/conversations/${idOf(found.conversation)}`}>Read the conversation</a>}
-      </p>
-      {found.deliveries?.map(({ id: key, kind, status, tries, lastError }) => (
-        <p key={key}>
-          {kind === 'email' ? 'Email' : 'API'}: <strong>{STATUS[status]}</strong>
-          {tries > 0 && `, ${tries} ${tries === 1 ? 'try' : 'tries'}`}. {lastError}
-        </p>
-      ))}
-      {found.deliveries?.some(({ status }) => status === 'failed') && <SendAgain id={found.id} />}
-    </section>
+        </dl>
+      </Panel>
+      {Boolean(found.deliveries?.length) && (
+        <Panel title="Where it was sent">
+          <ul className="sa-deliveries">
+            {found.deliveries!.map(({ id: key, kind, status, tries, lastError }) => (
+              <li key={key}>
+                <strong>{kind === 'email' ? 'Email' : 'API'}</strong>
+                <Pill size="small" pillStyle={STATUS[status][1]}>
+                  {STATUS[status][0]}
+                </Pill>
+                {tries > 0 && <span className="sa-quiet">{`${tries} ${tries === 1 ? 'try' : 'tries'}`}</span>}
+                {lastError && <p>{lastError}</p>}
+              </li>
+            ))}
+          </ul>
+          {found.deliveries!.some(({ status }) => status === 'failed') && <SendAgain id={found.id} />}
+        </Panel>
+      )}
+      <Panel title="Where it came from">
+        <dl className="sa-details">
+          <div>
+            <dt>Sent</dt>
+            <dd>
+              <LocalTime at={found.createdAt} show="both" />
+            </dd>
+          </div>
+          {found.pageUrl && (
+            <div>
+              <dt>Page</dt>
+              <dd>{found.pageUrl}</dd>
+            </div>
+          )}
+        </dl>
+        {found.conversation && (
+          <Button el="link" to={`/admin/collections/conversations/${idOf(found.conversation)}`} buttonStyle="secondary" size="small" margin={false}>
+            Read the conversation
+          </Button>
+        )}
+      </Panel>
+    </>
   )
 }
