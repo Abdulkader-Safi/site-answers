@@ -25,6 +25,16 @@
 .sa-panel .table { margin-bottom: 0; }
 .sa-panel .table :is(th, td) { min-width: 100px; }
 
+.sa-details { margin: 0; display: grid; gap: 14px; }
+.sa-details + .btn { margin-top: 16px; }
+.sa-details dt { color: var(--theme-elevation-600); font-size: 13px; }
+.sa-details dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.sa-deliveries { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.sa-deliveries li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sa-deliveries p { flex-basis: 100%; margin: 0; }
+.sa-deliveries + .btn { margin: 16px 0 0; }
+.sa-quiet { color: var(--theme-elevation-600); font-size: 13px; }
+
 /* Payload's own "error" button has no colour in this version. */
 .btn.sa-danger:not(.btn--disabled) {
   --color: var(--theme-error-600); --btn-border: 1px solid var(--theme-error-500);

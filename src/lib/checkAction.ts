@@ -73,6 +73,17 @@ export function keepApiResults(data: Partial<Action>, original: Partial<Action> 
   })
 }
 
+/** Claude may not send a saved secret to a new address, where someone else could read it. */
+export function keepSecretsHome(data: Partial<Action>, original: Partial<Action> | undefined) {
+  const saved = (original?.secrets ?? {}) as Secrets
+  const homes = new Set(apiResults(original).flatMap(({ url, headers }) => (headers ?? []).map(({ id }) => `${id} ${url}`)))
+  for (const { url, headers } of apiResults(data)) {
+    for (const { id, value } of headers ?? []) {
+      if (id && saved[id] && !value && !homes.has(`${id} ${url}`)) throw refuse('This address goes with a saved secret. Ask the user to change it in the dashboard.')
+    }
+  }
+}
+
 /** Moves secret header values out of the form, encrypted. A value that is left empty stays as it was. */
 export function hideSecrets(data: Partial<Action>, original: Partial<Action> | undefined): Secrets {
   const before = (original?.secrets ?? {}) as Secrets

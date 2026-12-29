@@ -11,9 +11,9 @@ export const Connections: CollectionConfig = {
   labels: { singular: 'Claude connection', plural: 'Claude connections' },
   admin: {
     useAsTitle: 'app',
-    defaultColumns: ['app', 'user', 'canPublish', 'lastUsedAt'],
+    defaultColumns: ['app', 'user', 'canPublish', 'fullAccess', 'lastUsedAt'],
     // A function, so that the address stays out of the generated types.
-    description: () => `Apps that can write entries for you. To connect one, give it this address: ${mcpUrl()}. Delete a connection to sign the app out.`,
+    description: () => `Apps that can work here for you. To connect one, give it this address: ${mcpUrl()}. Delete a connection to sign the app out.`,
   },
   lockDocuments: false,
   access: { create: () => false, read: own, update: own, delete: own },
@@ -28,6 +28,7 @@ export const Connections: CollectionConfig = {
     { name: 'app', type: 'text', required: true, access: { update: nobody } },
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true, access: { update: nobody } },
     { name: 'canPublish', type: 'checkbox', defaultValue: false, label: 'May publish', admin: { description: 'Without this it writes drafts, and you publish them.' } },
+    { name: 'fullAccess', type: 'checkbox', defaultValue: false, label: 'Full access', admin: { description: 'It can also read requests and conversations of visitors, and change actions, sources and project settings. Those changes are live at once.' } },
     { name: 'lastUsedAt', type: 'date', label: 'Last used', access: { update: nobody }, admin: { readOnly: true, description: 'To the hour.', date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'client', type: 'relationship', relationTo: 'oauth-clients', required: true, access: { read: nobody, update: nobody }, admin: { hidden: true } },
   ],
@@ -60,6 +61,7 @@ export const OAuthCodes: CollectionConfig = {
     { name: 'client', type: 'relationship', relationTo: 'oauth-clients', required: true },
     { name: 'user', type: 'relationship', relationTo: 'users', required: true },
     { name: 'canPublish', type: 'checkbox', defaultValue: false },
+    { name: 'fullAccess', type: 'checkbox', defaultValue: false },
     { name: 'redirectUri', type: 'text', required: true },
     { name: 'codeChallenge', type: 'text', required: true },
     { name: 'expiresAt', type: 'date', required: true },

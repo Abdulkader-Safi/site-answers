@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../lib/access'
+import { oneAtATime } from '../mcp/rules'
 
 /** What a visitor asked and what the bot said. Kept until someone archives or deletes it. */
 export const Conversations: CollectionConfig = {
@@ -21,6 +22,7 @@ export const Conversations: CollectionConfig = {
   },
   indexes: [{ fields: ['project', 'visitorToken'], unique: true }],
   hooks: {
+    beforeOperation: [oneAtATime],
     beforeValidate: [
       // From the dashboard a conversation can be archived and restored, and nothing else.
       ({ data, originalDoc, req }) =>

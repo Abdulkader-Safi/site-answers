@@ -36,7 +36,7 @@ Claude Code and Claude Cowork connect over MCP. They need clear tools, small res
 | --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Admin           | Every project                             | Everything: create projects, users, actions, sources and keys                               |
 | Editor          | Only assigned projects                    | Edit and publish entries, run imports, read missed questions, conversations and submissions |
-| Claude over MCP | The projects of the user who connected it | Read and draft entries. Publish only when the connection was allowed to                     |
+| Claude over MCP | The projects of the user who connected it | Read and draft entries. Publish, or work on everything else, only when the connection was allowed to |
 | Visitor         | Nothing but the widget                    | Ask questions, submit a form                                                                |
 
 ## Jobs to be done

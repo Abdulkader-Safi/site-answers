@@ -13,6 +13,7 @@ import * as migration_20261227_101523_connections from './20261227_101523_connec
 import * as migration_20261227_105418_button from './20261227_105418_button';
 import * as migration_20261227_115526_payload_mcp from './20261227_115526_payload_mcp';
 import * as migration_20261227_122400_search_requests from './20261227_122400_search_requests';
+import * as migration_20261229_183543_full_access from './20261229_183543_full_access';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261227_122400_search_requests.up,
     down: migration_20261227_122400_search_requests.down,
-    name: '20261227_122400_search_requests'
+    name: '20261227_122400_search_requests',
+  },
+  {
+    up: migration_20261229_183543_full_access.up,
+    down: migration_20261229_183543_full_access.down,
+    name: '20261229_183543_full_access'
   },
 ];

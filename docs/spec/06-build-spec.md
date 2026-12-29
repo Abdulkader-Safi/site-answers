@@ -193,9 +193,9 @@ text (masked), normalized, count, lastAskedAt, reason (unknown, not helpful), st
 
 #### connections, oauth-clients, oauth-codes, oauth-tokens
 
-Based on Almanac's collections. A connection is one app that one user signed in to: user, app name, `canPublish`, lastUsedAt. Codes and tokens are stored hashed, and only the server can read them. Removing a connection in the dashboard signs the app out at once. A code works for one minute, an access token for an hour, a refresh token for 30 days and once. A refresh token used again later ends the connection.
+Based on Almanac's collections. A connection is one app that one user signed in to: user, app name, `canPublish`, `fullAccess`, lastUsedAt. Codes and tokens are stored hashed, and only the server can read them. Removing a connection in the dashboard signs the app out at once. A code works for one minute, an access token for an hour, a refresh token for 30 days and once. A refresh token used again later ends the connection.
 
-The connect page uses the dashboard session, so there is no second place to type a password. It names the app and where it goes back to, and asks whether it may publish. That is off at first, and can be changed later on the connection.
+The connect page uses the dashboard session, so there is no second place to type a password. It names the app and where it goes back to, and asks whether it may publish and whether it gets full access. Both are off at first, and can be changed later on the connection.
 
 ## 6. Engine and API / command surface
 
@@ -259,11 +259,22 @@ The tools come from Payload's MCP plugin and follow the same access rules as the
 | `testQuestion`                                 | Ours. Reply, score and runners-up, with or without drafts                               |
 | `runImport`                                    | Ours. Starts an import                                                                  |
 
-No tool deletes, and none returns submissions, conversations or users (FR-MCP-05). The plugin's own API keys are off.
+With full access on the connection (FR-MCP-06) there are more. Without it they are not listed:
+
+| Tool                                                | Does                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| `createProject`, `updateProjects`                   | Project settings. The first is ours, and only for admins                 |
+| `findActions`, `createActions`, `updateActions`     | Actions. A request to an API is for admins, as in the dashboard          |
+| `createSources`, `updateSources`                    | Import sources                                                           |
+| `findConversations`, `findMessages`, `updateConversations` | Read what visitors asked and got, and archive                     |
+| `findSubmissions`, `updateSubmissions`              | Read requests, set their status, and archive                             |
+| `testAction`, `resendRequest`, `weeklyNumbers`      | Ours. The same as the buttons and the numbers in the dashboard           |
+
+These changes are live at once, because only entries have drafts. No tool deletes for good. None returns users, connections or the value of a secret header. Without full access, none returns submissions or conversations either (FR-MCP-05). The plugin's own API keys are off.
 
 - The rules stand in the entries collection. Whatever a call asks for, a change is a draft, unless it publishes and the connection has the right.
 - Publishing puts the whole draft live. Archiving a published entry needs the same right.
-- Changing many entries in one call is refused.
+- Changing many entries in one call is refused. The same goes for all that full access opens.
 - Linking a missed question adds it to the entry as a draft, also when the connection may publish.
 - `runImport` updates imported entries at once, as the nightly import does. It never agrees to archive more than 30% of them: a person does that in the dashboard.
 - A draft of an imported entry counts as changed by hand, so that the import does not throw it away. When only example questions were added, publishing over MCP lets the import go on with the entry.
@@ -284,11 +295,12 @@ No tool deletes, and none returns submissions, conversations or users (FR-MCP-05
 
 | Action                              | Admin | Editor            | MCP                          |
 | ----------------------------------- | ----- | ----------------- | ---------------------------- |
-| Create or delete projects and users | Yes   | No                | No                           |
-| Project settings, actions, sources  | Yes   | Assigned projects | No                           |
+| Create projects                     | Yes   | No                | With full access, for admins |
+| Delete projects, manage users       | Yes   | No                | No                           |
+| Project settings, actions, sources  | Yes   | Assigned projects | With full access             |
 | Edit entries                        | Yes   | Assigned projects | Drafts, assigned projects    |
 | Publish entries                     | Yes   | Assigned projects | If allowed on the connection |
-| Read submissions and conversations  | Yes   | Assigned projects | No                           |
+| Read submissions and conversations  | Yes   | Assigned projects | With full access             |
 
 ## 7. Screens
 
@@ -433,7 +445,7 @@ The top risk is answer quality, so the engine is built and measured before any a
 
 ### M7: Claude access
 
-- **Builds:** FR-MCP-01, FR-MCP-02, FR-MCP-03, FR-MCP-04, FR-MCP-05
+- **Builds:** FR-MCP-01, FR-MCP-02, FR-MCP-03, FR-MCP-04, FR-MCP-05. FR-MCP-06 came in M8
 - **Tasks:** first connect a single tool to both Claude Code and Claude Cowork, using Almanac's sign-in code. Then add the other tools, the publish right, and the skill in `skills/site-answers-content/`.
 - **Exit criteria:** in a new session, "go through this week's missed questions for abdulkadersafi" produces drafts that pass `testQuestion`. An editor of one project cannot reach another.
 
@@ -490,7 +502,8 @@ The top risk is answer quality, so the engine is built and measured before any a
 - [x] **FR-MCP-02** Every MCP call is limited to the projects of the user who connected, and an entry never moves to another project. Check: an editor of Binafold gets the same "project not found" for abdulkadersafi as for a project that does not exist.
 - [x] **FR-MCP-03** Entries written over MCP are saved as drafts, whatever the call asks for. Publishing works only for connections allowed to publish. Check: without that permission, publishing is refused.
 - [x] **FR-MCP-04** The project ships a skill for Claude Code and Claude Cowork that explains how to write a good entry, how to work through missed questions, and how to turn a page into entries. Check: in a new session with only the skill and the MCP connected, "go through this week's missed questions" produces drafts that match the missed questions when tested.
-- [x] **FR-MCP-05** Visitor names, emails, phone numbers and form submissions are not available over MCP. Check: no tool returns submissions, and missed questions have emails and phone numbers masked.
+- [x] **FR-MCP-05** Visitor names, emails, phone numbers and form submissions are not available over MCP, unless the connection has full access. Check: without it no tool returns submissions, and missed questions have emails and phone numbers masked.
+- [x] **FR-MCP-06** A connection with full access can also work on project settings, actions, sources, conversations and requests. Check: without full access the tools are not listed. With it, an editor of one project still reaches nothing of another.
 - [x] **FR-LOG-01** The dashboard lists submissions per project with status new, replied or closed. Check: a new request appears at the top as "new".
 - [x] **FR-LOG-02** Conversations can be read per project, showing which entry gave each answer. Check: each bot message links to its entry.
 - [x] **FR-LOG-04** Conversations and submissions are kept forever by default. The owner can archive them, one or many at a time, and restore them. An admin can also delete one for good. Check: nothing is removed by a scheduled job. Archived items leave the normal lists and can be brought back. A permanent delete asks for confirmation and removes the visitor's details.

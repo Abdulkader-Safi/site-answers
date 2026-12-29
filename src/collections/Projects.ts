@@ -7,6 +7,7 @@ import { newContentVersion } from '../lib/contentVersion'
 import { PROJECT_COLLECTIONS } from '../lib/forProject'
 import { isColour, isOrigin, isPicture, isSlug, isTimezone, isWebAddress } from '../lib/validate'
 import { visibleProject } from '../lib/visibleProject'
+import { oneAtATime } from '../mcp/rules'
 
 /** 18 random bytes are exactly 24 characters of base64url. */
 const newKey = () => `pk_${randomBytes(18).toString('base64url')}`
@@ -62,6 +63,7 @@ export const Projects: CollectionConfig = {
     update: ({ req }) => isAdmin(req.user) || (req.user ? { id: { in: projectIds(req.user) } } : false),
   },
   hooks: {
+    beforeOperation: [oneAtATime],
     beforeChange: [({ data, operation }) => (operation === 'create' ? { ...data, publicKey: newKey() } : data)],
     afterChange: [({ doc, req }) => newContentVersion(doc.id, req)],
     beforeDelete: [

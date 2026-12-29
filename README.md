@@ -119,7 +119,7 @@ claude mcp add --transport http site-answers https://bot.example.com/mcp
 claude mcp login site-answers
 ```
 
-In Claude Cowork, add the same address as a connector. It needs a public https address. Either way a page opens where you sign in to the dashboard and choose whether the app may publish. You can change that later, or sign the app out, under Claude connections.
+In Claude Cowork, add the same address as a connector. It needs a public https address. Either way a page opens where you sign in to the dashboard and choose whether the app may publish, and whether it gets full access: also requests, conversations, actions, sources and project settings. Both are off at first. You can change that later, or sign the app out, under Claude connections.
 
 The skill in `skills/site-answers-content` teaches Claude how to write a good entry. For Claude Code, copy that folder to `~/.claude/skills/`. For Claude Cowork, zip it and upload it as a skill. Then ask, for example: "go through this week's missed questions for my-site".
 
